@@ -1,5 +1,12 @@
 import argparse
+import json
+import sys
+import traceback
+from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
+from typing import TextIO
 
 import joblib
 import numpy as np
@@ -15,43 +22,173 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-import sys
-import traceback
-from contextlib import redirect_stdout, redirect_stderr
-from datetime import datetime
-from typing import TextIO
+from features.config import FEATURE_NAMES, FeatureConfig
 
 
-# 파일 위치: 프로젝트/src/train_baseline.py
+# ============================================================
+# 1. 프로젝트 경로와 설정
+# ============================================================
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 SPLIT_DIR = PROJECT_ROOT / "data" / "splits"
-OUTPUT_DIR = PROJECT_ROOT / "outputs" / "baseline"
+OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "baseline"
 
 PATH_COLUMN = "path"
 LABEL_COLUMN = "label"
 
+# 동작 특징을 사용하는 경우 실제 task에 맞게 수정하세요.
+# 통계 모드에서는 source만 입력 관절 선택에 사용됩니다.
+FEATURE_CONFIG = FeatureConfig(
+    hand="right",
+    source="action",
+    timestamp_scale_to_seconds=1.0,
+    position_unit="unconfirmed",
+    opening_start_ratio=0.1,
+    opening_complete_ratio=0.9,
+    opening_hold_seconds=0.1,
+    pre_opening_window_seconds=0.5,
+    post_opening_window_seconds=0.5,
+    post_velocity_group="wrist",
 
-def read_joint_columns() -> list[str]:
-    """사용할 관절 컬럼명 26개를 읽습니다."""
-    path = PROJECT_ROOT / "data" / "joint_columns.txt"
+    # 동작 특징을 사용할 때 확인된 기준값을 입력하세요.
+    # 키는 "hand_index" 등의 손가락 suffix입니다.
+    closed_positions={},
+    open_positions={},
+)
 
-    columns = [
-        line.strip()
-        for line in path.read_text(encoding="utf-8-sig").splitlines()
-        if line.strip()
-    ]
+USE_CUSTOM_FEATURES = bool(FEATURE_NAMES)
 
-    if len(columns) != 26 or len(set(columns)) != 26:
+FEATURE_MODE = (
+    "custom"
+    if USE_CUSTOM_FEATURES
+    else "statistics"
+)
+
+FEATURE_VERSION = (
+    "motion_v1"
+    if USE_CUSTOM_FEATURES
+    else "statistics_v1"
+)
+
+# 한쪽 관절 13개
+STAT_JOINT_SUFFIXES = (
+    "sh_p",
+    "sh_r",
+    "sh_y",
+    "el_p",
+    "wr_y",
+    "wr_p",
+    "wr_r",
+    "hand_index",
+    "hand_middle",
+    "hand_pinky",
+    "hand_ring",
+    "hand_thumb_y",
+    "hand_thumb_p",
+)
+
+# 좌우 관절 전체 26개
+STAT_JOINT_COLUMNS = tuple(
+    f"{FEATURE_CONFIG.source}.{side}_{suffix}"
+    for side in ("l", "r")
+    for suffix in STAT_JOINT_SUFFIXES
+)
+
+# 실제 학습에 사용할 특징 이름과 순서
+ACTIVE_FEATURE_NAMES = (
+    tuple(FEATURE_NAMES)
+    if USE_CUSTOM_FEATURES
+    else tuple(
+        f"{statistic}__{column}"
+        for statistic in ("mean", "std", "min", "max")
+        for column in STAT_JOINT_COLUMNS
+    )
+)
+
+METRIC_NAMES = (
+    "accuracy",
+    "balanced_accuracy",
+    "macro_f1",
+    "failure_recall",
+)
+
+
+# ============================================================
+# 2. 콘솔과 Markdown 동시 출력
+# ============================================================
+
+class Tee:
+    """출력을 터미널과 로그 파일에 동시에 기록합니다."""
+
+    def __init__(
+        self,
+        terminal: TextIO,
+        log_file: TextIO,
+    ) -> None:
+        self.terminal = terminal
+        self.log_file = log_file
+
+    def write(self, text: str) -> int:
+        self.terminal.write(text)
+        self.log_file.write(text)
+        return len(text)
+
+    def flush(self) -> None:
+        self.terminal.flush()
+        self.log_file.flush()
+
+
+# ============================================================
+# 3. 설정 검사
+# ============================================================
+
+def validate_feature_settings() -> None:
+    """특징 이름과 선택한 모드의 설정을 검사합니다."""
+    if not ACTIVE_FEATURE_NAMES:
+        raise ValueError("사용할 특징이 없습니다.")
+
+    if any(
+        not isinstance(name, str) or not name.strip()
+        for name in ACTIVE_FEATURE_NAMES
+    ):
         raise ValueError(
-            "joint_columns.txt에 서로 다른 관절 컬럼명 26개가 필요합니다."
+            "특징 이름은 비어 있지 않은 문자열이어야 합니다."
         )
 
-    return columns
+    if len(ACTIVE_FEATURE_NAMES) != len(
+        set(ACTIVE_FEATURE_NAMES)
+    ):
+        raise ValueError("특징 이름에 중복이 있습니다.")
 
+    reserved_names = {
+        PATH_COLUMN,
+        LABEL_COLUMN,
+        "prediction",
+        "fold",
+    }
+
+    conflicts = set(ACTIVE_FEATURE_NAMES) & reserved_names
+
+    if conflicts:
+        raise ValueError(
+            f"결과 저장용 컬럼과 특징 이름이 겹칩니다: {conflicts}"
+        )
+
+    # 통계 모드에서는 개방 기준값을 검사하지 않습니다.
+    if USE_CUSTOM_FEATURES:
+        FEATURE_CONFIG.validate_opening_calibration()
+
+
+# ============================================================
+# 4. 분할 CSV 읽기와 검사
+# ============================================================
 
 def read_manifest(path: Path) -> pd.DataFrame:
-    """분할 CSV를 읽고 경로·라벨을 검사합니다."""
+    """분할 CSV를 읽고 경로와 라벨을 검사합니다."""
+    if not path.is_file():
+        raise FileNotFoundError(path)
+
     df = pd.read_csv(path)
 
     required = [PATH_COLUMN, LABEL_COLUMN]
@@ -61,9 +198,14 @@ def read_manifest(path: Path) -> pd.DataFrame:
             f"{path}: 필요한 컬럼은 {required}입니다."
         )
 
-    if df.empty or df[required].isna().any().any():
+    if df.empty:
         raise ValueError(
-            f"{path}: 빈 목록 또는 누락된 값이 있습니다."
+            f"{path}: 분할 목록이 비어 있습니다."
+        )
+
+    if df[required].isna().any().any():
+        raise ValueError(
+            f"{path}: 경로 또는 라벨에 누락된 값이 있습니다."
         )
 
     if not df[LABEL_COLUMN].isin([0, 1]).all():
@@ -96,65 +238,235 @@ def read_manifest(path: Path) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-def extract_features(
-    path: str,
-    joint_columns: list[str],
-) -> np.ndarray:
-    """
-    에피소드 하나의 T×26 시계열에서 104개 특징을 추출합니다.
+def manifest_mapping(
+    df: pd.DataFrame,
+) -> dict[str, int]:
+    """에피소드 경로와 라벨의 대응 관계를 반환합니다."""
+    return {
+        str(path): int(label)
+        for path, label in zip(
+            df[PATH_COLUMN],
+            df[LABEL_COLUMN],
+        )
+    }
 
-    특징 순서:
-    1. 관절별 평균 26개
-    2. 관절별 표준편차 26개
-    3. 관절별 최솟값 26개
-    4. 관절별 최댓값 26개
+
+def validate_class_counts(
+    manifest: pd.DataFrame,
+    expected: dict[int, int],
+    name: str,
+) -> None:
+    """클래스별 에피소드 수를 검사합니다."""
+    counts = manifest[
+        LABEL_COLUMN
+    ].value_counts().to_dict()
+
+    if counts != expected:
+        raise ValueError(
+            f"{name}: 클래스별 개수가 다릅니다. "
+            f"예상={expected}, 실제={counts}"
+        )
+
+
+# ============================================================
+# 5. 기존 통계 특징 추출
+# ============================================================
+
+def extract_statistical_features(
+    path: Path,
+) -> dict[str, float]:
+    """
+    좌우 관절 26개에서 통계 특징 104개를 계산합니다.
+
+    순서:
+    - 평균 26개
+    - 표준편차 26개
+    - 최솟값 26개
+    - 최댓값 26개
     """
     df = pd.read_csv(path)
 
-    missing = set(joint_columns) - set(df.columns)
+    missing = [
+        column
+        for column in STAT_JOINT_COLUMNS
+        if column not in df.columns
+    ]
 
     if missing:
         raise ValueError(
-            f"{path}: 관절 컬럼이 없습니다: {sorted(missing)}"
+            f"{path}: 관절 컬럼이 없습니다: {missing}"
         )
 
-    q = df[joint_columns].to_numpy(dtype=np.float64)
-
-    if q.shape[0] < 2:
+    if len(df) < 2:
         raise ValueError(
             f"{path}: 최소 2개 시점이 필요합니다."
         )
 
+    try:
+        q = df[
+            list(STAT_JOINT_COLUMNS)
+        ].to_numpy(dtype=np.float64)
+
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            f"{path}: 관절값은 숫자여야 합니다."
+        ) from error
+
     if not np.isfinite(q).all():
         raise ValueError(
-            f"{path}: NaN 또는 무한대 값이 있습니다."
+            f"{path}: 관절값에 NaN 또는 무한대가 있습니다."
         )
 
-    return np.concatenate([
-        q.mean(axis=0),
-        q.std(axis=0, ddof=0),
-        q.min(axis=0),
-        q.max(axis=0),
-    ])
+    statistics = {
+        "mean": q.mean(axis=0),
+        "std": q.std(axis=0, ddof=0),
+        "min": q.min(axis=0),
+        "max": q.max(axis=0),
+    }
 
+    features: dict[str, float] = {}
+
+    for statistic, values in statistics.items():
+        for column, value in zip(
+            STAT_JOINT_COLUMNS,
+            values,
+        ):
+            name = f"{statistic}__{column}"
+            features[name] = float(value)
+
+    return features
+
+
+# ============================================================
+# 6. 선택한 특징으로 X, y 생성
+# ============================================================
 
 def load_dataset(
     manifest: pd.DataFrame,
-    joint_columns: list[str],
 ) -> tuple[np.ndarray, np.ndarray]:
-    """에피소드별 특징을 행으로 쌓아 X, y를 만듭니다."""
-    X = np.stack([
-        extract_features(path, joint_columns)
-        for path in manifest[PATH_COLUMN]
-    ])
+    """
+    실험 전체에 동일한 특징 추출 방식을 적용합니다.
 
+    동작 특징이 설정되어 있으면 동작 특징을 사용하고,
+    비어 있으면 통계 특징 104개를 사용합니다.
+    """
+    rows: list[list[float]] = []
+
+    for filename in manifest[PATH_COLUMN]:
+        path = Path(str(filename))
+
+        if USE_CUSTOM_FEATURES:
+            # 통계 모드에서는 extractor.py가 없어도 됩니다.
+            from features.extractor import (
+                extract_episode_features,
+            )
+
+            features = extract_episode_features(
+                path,
+                FEATURE_CONFIG,
+            )
+
+        else:
+            features = extract_statistical_features(path)
+
+        missing = [
+            name
+            for name in ACTIVE_FEATURE_NAMES
+            if name not in features
+        ]
+
+        if missing:
+            raise ValueError(
+                f"{path}: 추출되지 않은 특징입니다: {missing}"
+            )
+
+        row: list[float] = []
+
+        for name in ACTIVE_FEATURE_NAMES:
+            try:
+                value = float(features[name])
+
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    f"{path}: 특징 '{name}'은 "
+                    "숫자 하나여야 합니다."
+                ) from error
+
+            if not np.isfinite(value):
+                raise ValueError(
+                    f"{path}: 특징 '{name}'이 "
+                    f"유효하지 않습니다: {value}. "
+                    "개방 미완료 또는 관찰 구간 부족 등의 "
+                    "처리 정책을 확인하세요."
+                )
+
+            row.append(value)
+
+        rows.append(row)
+
+    X = np.asarray(rows, dtype=np.float64)
     y = manifest[LABEL_COLUMN].to_numpy(dtype=np.int64)
+
+    expected_shape = (
+        len(manifest),
+        len(ACTIVE_FEATURE_NAMES),
+    )
+
+    if X.shape != expected_shape:
+        raise ValueError(
+            f"특징 배열 크기가 잘못되었습니다. "
+            f"예상={expected_shape}, 실제={X.shape}"
+        )
 
     return X, y
 
 
+def make_feature_table(
+    manifest: pd.DataFrame,
+    X: np.ndarray,
+) -> pd.DataFrame:
+    """에피소드 경로·라벨·실제 입력 특징을 표로 구성합니다."""
+    expected_shape = (
+        len(manifest),
+        len(ACTIVE_FEATURE_NAMES),
+    )
+
+    if X.shape != expected_shape:
+        raise ValueError(
+            f"저장할 특징 배열 크기가 잘못되었습니다: {X.shape}"
+        )
+
+    metadata = manifest[
+        [PATH_COLUMN, LABEL_COLUMN]
+    ].reset_index(drop=True)
+
+    feature_table = pd.DataFrame(
+        X,
+        columns=list(ACTIVE_FEATURE_NAMES),
+    )
+
+    return pd.concat(
+        [metadata, feature_table],
+        axis=1,
+    )
+
+
+def save_feature_table(
+    manifest: pd.DataFrame,
+    X: np.ndarray,
+    output_path: Path,
+) -> None:
+    """계산된 특징을 CSV로 저장합니다."""
+    result = make_feature_table(manifest, X)
+    result.to_csv(output_path, index=False)
+
+
+# ============================================================
+# 7. 모델 생성과 예측
+# ============================================================
+
 def make_model() -> Pipeline:
-    """새로운 정규화기와 LDA 모델을 생성합니다."""
+    """호출할 때마다 새로운 정규화기와 LDA를 생성합니다."""
     return Pipeline([
         ("scaler", StandardScaler()),
         (
@@ -171,12 +483,7 @@ def predict_labels(
     model: Pipeline,
     X: np.ndarray,
 ) -> np.ndarray:
-    """
-    예측 결과의 타입과 형태를 확인합니다.
-
-    반환값을 ndarray로 명확히 하여
-    DataFrame 컬럼 할당 시 타입 경고를 방지합니다.
-    """
+    """예측 결과의 타입과 형태를 검사합니다."""
     prediction = model.predict(X)
 
     if not isinstance(prediction, np.ndarray):
@@ -201,6 +508,10 @@ def predict_labels(
 
     return prediction.astype(np.int64)
 
+
+# ============================================================
+# 8. 평가
+# ============================================================
 
 def evaluate(
     title: str,
@@ -239,42 +550,27 @@ def evaluate(
     for name, value in metrics.items():
         print(f"{name}: {value:.4f}")
 
-    print("혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]")
-    print(confusion_matrix(y_true, y_pred, labels=[0, 1]))
+    print(
+        "혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]"
+    )
+
+    print(
+        confusion_matrix(
+            y_true,
+            y_pred,
+            labels=[0, 1],
+        )
+    )
 
     return metrics
 
 
-def manifest_mapping(
-    df: pd.DataFrame,
-) -> dict[str, int]:
-    """에피소드 경로와 라벨의 대응 관계를 반환합니다."""
-    return {
-        str(path): int(label)
-        for path, label in zip(
-            df[PATH_COLUMN],
-            df[LABEL_COLUMN],
-        )
-    }
+# ============================================================
+# 9. 5-fold 학습·검증
+# ============================================================
 
-
-def validate_class_counts(
-    manifest: pd.DataFrame,
-    expected: dict[int, int],
-    name: str,
-) -> None:
-    """클래스별 에피소드 수를 검사합니다."""
-    counts = manifest[LABEL_COLUMN].value_counts().to_dict()
-
-    if counts != expected:
-        raise ValueError(
-            f"{name}: 클래스별 개수가 다릅니다. "
-            f"예상={expected}, 실제={counts}"
-        )
-
-
-def run_cv(joint_columns: list[str]) -> None:
-    """고정 Test를 사용하지 않고 5-fold 학습·검증을 진행합니다."""
+def run_cv(output_dir: Path) -> None:
+    """Test를 사용하지 않고 기존 5-fold로 학습·검증합니다."""
     development = read_manifest(
         SPLIT_DIR / "development.csv"
     )
@@ -287,10 +583,13 @@ def run_cv(joint_columns: list[str]) -> None:
 
     dev_mapping = manifest_mapping(development)
 
-    folds: list[tuple[int, pd.DataFrame, pd.DataFrame]] = []
+    folds: list[
+        tuple[int, pd.DataFrame, pd.DataFrame]
+    ] = []
+
     all_valid_paths: list[str] = []
 
-    # 학습 전에 모든 Fold를 검사합니다.
+    # 학습 전에 모든 Fold의 분할을 검사합니다.
     for fold in range(1, 6):
         fold_dir = SPLIT_DIR / f"fold_{fold}"
 
@@ -312,61 +611,82 @@ def run_cv(joint_columns: list[str]) -> None:
 
         if manifest_mapping(combined) != dev_mapping:
             raise ValueError(
-                f"Fold {fold}: Development의 경로나 라벨과 다릅니다."
+                f"Fold {fold}: Development의 "
+                "경로나 라벨과 다릅니다."
             )
 
         if len(train) != 32 or len(valid) != 8:
             raise ValueError(
-                f"Fold {fold}: Train=32개, Valid=8개여야 합니다."
+                f"Fold {fold}: "
+                "Train=32개, Valid=8개여야 합니다."
             )
 
         if set(train[LABEL_COLUMN]) != {0, 1}:
             raise ValueError(
-                f"Fold {fold}: Train에 두 클래스가 모두 필요합니다."
+                f"Fold {fold}: Train에 "
+                "성공·실패가 모두 필요합니다."
             )
 
         if set(valid[LABEL_COLUMN]) != {0, 1}:
             raise ValueError(
-                f"Fold {fold}: Valid에 두 클래스가 모두 필요합니다."
+                f"Fold {fold}: Valid에 "
+                "성공·실패가 모두 필요합니다."
             )
 
         folds.append((fold, train, valid))
-        all_valid_paths.extend(valid[PATH_COLUMN].tolist())
 
-    # 모든 Development 에피소드가 Valid에 정확히 한 번 포함되는지 확인
+        all_valid_paths.extend(
+            valid[PATH_COLUMN].tolist()
+        )
+
     if (
         len(all_valid_paths) != len(development)
         or set(all_valid_paths) != set(dev_mapping)
     ):
         raise ValueError(
-            "각 Development 에피소드는 Valid에 정확히 한 번 필요합니다."
+            "각 Development 에피소드는 "
+            "Valid에 정확히 한 번 필요합니다."
         )
 
     fold_scores: list[dict[str, int | float]] = []
     oof_results: list[pd.DataFrame] = []
 
     for fold, train, valid in folds:
-        X_train, y_train = load_dataset(
-            train,
-            joint_columns,
-        )
-        X_valid, y_valid = load_dataset(
-            valid,
-            joint_columns,
-        )
+        X_train, y_train = load_dataset(train)
+        X_valid, y_valid = load_dataset(valid)
 
         print(f"\n{'=' * 40}")
         print(f"Fold {fold}")
         print(f"Train: {X_train.shape}")
         print(f"Valid: {X_valid.shape}")
 
-        # Fold마다 모델과 정규화기를 새로 만듭니다.
+        fold_output_dir = output_dir / f"fold_{fold}"
+
+        fold_output_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        save_feature_table(
+            train,
+            X_train,
+            fold_output_dir / "train_features.csv",
+        )
+
+        save_feature_table(
+            valid,
+            X_valid,
+            fold_output_dir / "valid_features.csv",
+        )
+
+        # Fold마다 정규화기와 모델을 새로 생성합니다.
         model = make_model()
 
-        # 정규화 통계와 LDA 모두 Train에서만 학습합니다.
+        # Train에서만 정규화와 LDA를 학습합니다.
         model.fit(X_train, y_train)
 
         train_pred = predict_labels(model, X_train)
+
         print(
             "Train accuracy: "
             f"{accuracy_score(y_train, train_pred):.4f}"
@@ -386,91 +706,117 @@ def run_cv(joint_columns: list[str]) -> None:
             **metrics,
         })
 
-        result = valid[[PATH_COLUMN, LABEL_COLUMN]].copy()
+        result = make_feature_table(valid, X_valid)
         result["prediction"] = valid_pred
         result["fold"] = fold
+
         oof_results.append(result)
 
     scores = pd.DataFrame(fold_scores)
-    oof = pd.concat(oof_results, ignore_index=True)
+
+    oof = pd.concat(
+        oof_results,
+        ignore_index=True,
+    )
 
     print("\n[5-fold 평균 ± 표본 표준편차]")
 
-    metric_names = [
-        "accuracy",
-        "balanced_accuracy",
-        "macro_f1",
-        "failure_recall",
-    ]
-
-    for name in metric_names:
+    for name in METRIC_NAMES:
         mean = float(scores[name].mean())
         std = float(scores[name].std(ddof=1))
-        print(f"{name}: {mean:.4f} ± {std:.4f}")
+
+        print(
+            f"{name}: {mean:.4f} ± {std:.4f}"
+        )
 
     oof_metrics = evaluate(
         "Development 전체 OOF",
-        oof[LABEL_COLUMN].to_numpy(dtype=np.int64),
-        oof["prediction"].to_numpy(dtype=np.int64),
+        oof[LABEL_COLUMN].to_numpy(
+            dtype=np.int64
+        ),
+        oof["prediction"].to_numpy(
+            dtype=np.int64
+        ),
     )
 
     scores.to_csv(
-        OUTPUT_DIR / "cv_metrics.csv",
+        output_dir / "cv_metrics.csv",
         index=False,
     )
+
     oof.to_csv(
-        OUTPUT_DIR / "oof_predictions.csv",
+        output_dir / "oof_predictions.csv",
         index=False,
     )
+
     pd.DataFrame([oof_metrics]).to_csv(
-        OUTPUT_DIR / "oof_metrics.csv",
+        output_dir / "oof_metrics.csv",
         index=False,
     )
 
-    print(f"\n검증 결과 저장 위치: {OUTPUT_DIR}")
+    print(
+        f"\n검증 결과 저장 위치: {output_dir}"
+    )
 
 
-def run_final_test(joint_columns: list[str]) -> None:
+# ============================================================
+# 10. 최종 학습·Test 평가
+# ============================================================
+
+def run_final_test(output_dir: Path) -> None:
     """Development 전체로 학습한 뒤 고정 Test를 평가합니다."""
     development = read_manifest(
         SPLIT_DIR / "development.csv"
     )
-    test = read_manifest(SPLIT_DIR / "test.csv")
+
+    test = read_manifest(
+        SPLIT_DIR / "test.csv"
+    )
 
     validate_class_counts(
         development,
         expected={0: 17, 1: 23},
         name="Development",
     )
+
     validate_class_counts(
         test,
         expected={0: 4, 1: 4},
         name="Test",
     )
 
-    if set(development[PATH_COLUMN]) & set(test[PATH_COLUMN]):
+    if (
+        set(development[PATH_COLUMN])
+        & set(test[PATH_COLUMN])
+    ):
         raise ValueError(
             "Development와 Test가 겹칩니다."
         )
 
-    X_dev, y_dev = load_dataset(
-        development,
-        joint_columns,
-    )
-    X_test, y_test = load_dataset(
-        test,
-        joint_columns,
-    )
+    X_dev, y_dev = load_dataset(development)
+    X_test, y_test = load_dataset(test)
 
     print(f"Development: {X_dev.shape}")
     print(f"Test: {X_test.shape}")
+
+    save_feature_table(
+        development,
+        X_dev,
+        output_dir / "development_features.csv",
+    )
+
+    save_feature_table(
+        test,
+        X_test,
+        output_dir / "test_features.csv",
+    )
 
     model = make_model()
 
     # Development 40개 전체로 최종 학습합니다.
     model.fit(X_dev, y_dev)
 
-    # 고정 Test 8개로 최종 평가합니다.
+    # 고정 Test 8개를 평가합니다.
     prediction = predict_labels(model, X_test)
 
     metrics = evaluate(
@@ -480,87 +826,161 @@ def run_final_test(joint_columns: list[str]) -> None:
     )
 
     pd.DataFrame([metrics]).to_csv(
-        OUTPUT_DIR / "test_metrics.csv",
+        output_dir / "test_metrics.csv",
         index=False,
     )
 
-    result = test[[PATH_COLUMN, LABEL_COLUMN]].copy()
+    result = make_feature_table(test, X_test)
     result["prediction"] = prediction
+
     result.to_csv(
-        OUTPUT_DIR / "test_predictions.csv",
+        output_dir / "test_predictions.csv",
         index=False,
     )
 
-    # 정규화기, LDA, 특징 추출 정보를 함께 저장합니다.
     joblib.dump(
         {
             "model": model,
-            "joint_columns": joint_columns,
-            "feature_order": ["mean", "std", "min", "max"],
-            "labels": {"fail": 0, "success": 1},
+            "feature_mode": FEATURE_MODE,
+            "feature_names": list(ACTIVE_FEATURE_NAMES),
+            "stat_joint_columns": (
+                list(STAT_JOINT_COLUMNS)
+                if not USE_CUSTOM_FEATURES
+                else None
+            ),
+            "feature_config": asdict(FEATURE_CONFIG),
+            "feature_version": FEATURE_VERSION,
+            "labels": {
+                "fail": 0,
+                "success": 1,
+            },
         },
-        OUTPUT_DIR / "model.joblib",
+        output_dir / "model.joblib",
     )
 
-    print(f"\n최종 결과 및 모델 저장 위치: {OUTPUT_DIR}")
+    print(
+        f"\n최종 결과 및 모델 저장 위치: {output_dir}"
+    )
 
 
-class Tee:
-    """출력 내용을 터미널과 파일에 동시에 기록합니다."""
+# ============================================================
+# 11. 실행 설정 출력
+# ============================================================
 
-    def __init__(self, terminal: TextIO, log_file: TextIO) -> None:
-        self.terminal = terminal
-        self.log_file = log_file
+def print_experiment_settings() -> None:
+    print(f"특징 버전: {FEATURE_VERSION}")
+    print(f"특징 모드: {FEATURE_MODE}")
+    print(f"입력 종류: {FEATURE_CONFIG.source}")
+    print(f"특징 수: {len(ACTIVE_FEATURE_NAMES)}")
 
-    def write(self, text: str) -> int:
-        self.terminal.write(text)
-        self.log_file.write(text)
-        return len(text)
+    if USE_CUSTOM_FEATURES:
+        print(
+            f"사용하는 손: {FEATURE_CONFIG.hand}"
+        )
+    else:
+        print("사용 범위: 좌우 관절 전체 26개")
 
-    def flush(self) -> None:
-        self.terminal.flush()
-        self.log_file.flush()
+    print("\n사용한 특징:")
 
+    for name in ACTIVE_FEATURE_NAMES:
+        print(f"- {name}")
+
+    print("\n설정:")
+
+    print(
+        json.dumps(
+            asdict(FEATURE_CONFIG),
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False,
+        )
+    )
+
+
+# ============================================================
+# 12. 실행 진입점과 로그 저장
+# ============================================================
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="로봇 성공·실패 분류를 위한 LDA 기준 실험"
+        description=(
+            "통계 특징 또는 동작 특징을 이용한 "
+            "로봇 성공·실패 LDA 분류"
+        )
     )
+
     parser.add_argument(
         "mode",
         choices=["cv", "test"],
-        help="cv: 5-fold 학습·검증 / test: 최종 학습·테스트",
+        help=(
+            "cv: 5-fold 학습·검증 / "
+            "test: 최종 학습·평가"
+        ),
     )
+
     args = parser.parse_args()
-
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    log_dir = OUTPUT_DIR / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
 
     started_at = datetime.now().astimezone()
 
-    # 실행마다 다른 이름으로 저장합니다.
-    timestamp = started_at.strftime("%Y%m%d_%H%M%S_%f")
-    log_path = log_dir / f"{args.mode}_{timestamp}.md"
+    timestamp = started_at.strftime(
+        "%Y%m%d_%H%M%S_%f"
+    )
 
+    # 실행별로 결과를 분리합니다.
+    output_dir = (
+        OUTPUT_ROOT
+        / FEATURE_MODE
+        / f"{args.mode}_{timestamp}"
+    )
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=False,
+    )
+
+    log_path = output_dir / "experiment_log.md"
     status = "실패"
 
-    # x 모드: 같은 이름의 파일이 있으면 덮어쓰지 않습니다.
-    with log_path.open("x", encoding="utf-8") as log_file:
+    with log_path.open(
+        "x",
+        encoding="utf-8",
+    ) as log_file:
         log_file.write("# LDA 기준 실험 로그\n\n")
+
         log_file.write(
-            f"- 시작 시각: {started_at.isoformat(timespec='seconds')}\n"
+            "- 시작 시각: "
+            f"{started_at.isoformat(timespec='seconds')}\n"
         )
-        log_file.write(f"- 실행 모드: `{args.mode}`\n")
+
+        log_file.write(
+            f"- 실행 모드: `{args.mode}`\n"
+        )
+
+        log_file.write(
+            f"- 특징 모드: `{FEATURE_MODE}`\n"
+        )
+
+        log_file.write(
+            f"- 특징 버전: `{FEATURE_VERSION}`\n"
+        )
+
         log_file.write("- 모델: LDA\n")
         log_file.write("- Solver: `lsqr`\n")
         log_file.write("- Shrinkage: `auto`\n")
         log_file.write("- 정규화: `StandardScaler`\n")
-        log_file.write("- 특징: 관절별 평균·표준편차·최솟값·최댓값\n")
-        log_file.write("- 증강: 없음\n\n")
 
-        # Markdown에서 콘솔 출력 형태를 유지합니다.
+        log_file.write(
+            "- 특징 수: "
+            f"{len(ACTIVE_FEATURE_NAMES)}\n"
+        )
+
+        log_file.write(
+            "- 특징: "
+            + ", ".join(ACTIVE_FEATURE_NAMES)
+            + "\n"
+        )
+
+        log_file.write("- 증강: 없음\n\n")
         log_file.write("## 실행 출력\n\n```text\n")
         log_file.flush()
 
@@ -573,47 +993,55 @@ def main() -> None:
                 redirect_stderr(stderr_tee),
             ):
                 try:
-                    joint_columns = read_joint_columns()
-
-                    print(f"관절 컬럼 수: {len(joint_columns)}")
-                    print(f"특징 수: {len(joint_columns) * 4}")
-                    print("\n사용한 관절 컬럼:")
-
-                    for column in joint_columns:
-                        print(f"- {column}")
+                    print_experiment_settings()
+                    validate_feature_settings()
 
                     if args.mode == "cv":
-                        run_cv(joint_columns)
+                        run_cv(output_dir)
                     else:
-                        run_final_test(joint_columns)
+                        run_final_test(output_dir)
 
                     status = "성공"
 
                 except Exception:
-                    # 오류 내용도 화면과 로그에 함께 기록합니다.
                     traceback.print_exc()
                     raise SystemExit(1)
 
                 except KeyboardInterrupt:
                     status = "사용자 중단"
-                    print("\n사용자가 실행을 중단했습니다.")
+
+                    print(
+                        "\n사용자가 실행을 중단했습니다."
+                    )
+
                     raise SystemExit(130)
 
         finally:
             finished_at = datetime.now().astimezone()
-            elapsed = (finished_at - started_at).total_seconds()
+
+            elapsed = (
+                finished_at - started_at
+            ).total_seconds()
 
             log_file.write("\n```\n\n")
             log_file.write("## 실행 상태\n\n")
             log_file.write(f"- 상태: {status}\n")
+
             log_file.write(
-                f"- 종료 시각: "
+                "- 종료 시각: "
                 f"{finished_at.isoformat(timespec='seconds')}\n"
             )
-            log_file.write(f"- 실행 시간: {elapsed:.2f}초\n")
+
+            log_file.write(
+                f"- 실행 시간: {elapsed:.2f}초\n"
+            )
+
             log_file.flush()
 
-            print(f"\nMarkdown 로그 저장 위치: {log_path}")
+            print(
+                "\nMarkdown 로그 저장 위치: "
+                f"{log_path}"
+            )
 
 
 if __name__ == "__main__":
