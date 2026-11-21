@@ -5,8 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "alice_action_project"
 version = "0.1.0"
-description = "Episode-level dataset splitting for robot success classification"
+description = "Episode-level dataset splitting and robot action success classification"
 requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "joblib",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
