@@ -40,7 +40,7 @@ LABEL_COLUMN = "label"
 # 동작 특징을 사용하는 경우 실제 task에 맞게 수정하세요.
 # 통계 모드에서는 source만 입력 관절 선택에 사용됩니다.
 FEATURE_CONFIG = FeatureConfig(
-    hand="right",
+    hand="left",
     source="action",
     timestamp_scale_to_seconds=1.0,
     position_unit="unconfirmed",

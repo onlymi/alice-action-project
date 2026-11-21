@@ -9,7 +9,7 @@ FEATURE_NAMES: tuple[str, ...] = ()
 @dataclass(frozen=True)
 class FeatureConfig:
     # 실제 사용하는 손으로 변경하세요.
-    hand: Literal["left", "right"] = "right"
+    hand: Literal["left", "right"] = "left"
 
     # action: 명령 궤적 / state: 기록된 관절 상태
     source: Literal["action", "state"] = "action"
@@ -148,13 +148,13 @@ class FeatureConfig:
 
     @property
     def required_columns(self) -> tuple[str, ...]:
-        """今回の特徴計算に必要な関節列を重複なく返します。"""
+        """특징 계산에 필요한 관절 컬럼을 중복 없이 반환합니다."""
         return tuple(dict.fromkeys(
             self.finger_columns + self.velocity_columns
         ))
 
     def validate_opening_calibration(self) -> None:
-        """開放検出を実装した際、計算前に呼び出します。"""
+        """개방 탐지 전에 손가락별 닫힘·열림 기준값을 검사합니다."""
         for suffix in self.finger_joint_suffixes:
             if (
                 suffix not in self.closed_positions
