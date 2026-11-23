@@ -1,41 +1,140 @@
+from __future__ import annotations
+
+from dataclasses import replace
 from pathlib import Path
+from typing import Literal
+
+import numpy as np
 
 from .config import FeatureConfig
 from .episode import load_episode
+from .events import detect_opening
+from .kinematics import (
+    aggregate_joint_velocity,
+    mean_absolute_velocity,
+)
 
 
 def extract_episode_features(
     path: Path,
     config: FeatureConfig,
+    *,
+    opening_source: Literal["action", "state"] | None = None,
+    velocity_source: Literal["action", "state"] | None = None,
 ) -> dict[str, float]:
-    # 닫힘·열림 기준값이 준비됐는지 확인
-    config.validate_opening_calibration()
+    """
+    에피소드 하나에서 두 특징을 추출합니다.
 
-    # CSV 읽기
-    episode = load_episode(path, config)
+    반환:
+        {
+            "opening_duration_s": 개방 완료 시각 - 개방 시작 시각,
+            "post_opening_joint_speed": 완료 후 평균 관절 속도,
+        }
 
-    # 개방 탐지에 사용할 데이터
-    timestamps = episode.timestamps
-    finger_positions = episode.get_positions(
-        config.finger_columns
+    기존 호출:
+        extract_episode_features(path, config)
+
+    특징별 입력 종류를 다르게 사용하는 호출:
+        extract_episode_features(
+            path,
+            config,
+            opening_source="action",
+            velocity_source="state",
+        )
+
+    source를 생략하면 config.source를 사용합니다.
+
+    전제:
+        - 기존 FeatureConfig와 load_episode를 사용합니다.
+        - 왼손 실험이면 config.hand="left"로 설정합니다.
+        - 닫힘·열림 기준값은 선택한 opening_source 기준입니다.
+        - action과 state는 동일한 timestamp에 정렬되어 있어야 합니다.
+        - 누락된 특징을 통계 특징이나 0으로 대체하지 않습니다.
+    """
+    path = Path(path)
+
+    opening_config = replace(
+        config,
+        source=(
+            config.source
+            if opening_source is None
+            else opening_source
+        ),
+    )
+    velocity_config = replace(
+        config,
+        source=(
+            config.source
+            if velocity_source is None
+            else velocity_source
+        ),
     )
 
-    # 완료 후 속도 계산에 사용할 데이터
-    velocity_positions = episode.get_positions(
-        config.velocity_columns
-    )
+    try:
+        opening_episode = load_episode(
+            path,
+            opening_config,
+        )
 
-    # 여기부터 직접 구현하시면 됩니다.
-    #
-    # 1. 손가락 개방 진행률 계산
-    # 2. 개방 시작·완료 시각 탐지
-    # 3. 완료 후 관찰 구간 선택
-    # 4. 해당 구간의 평균 절대 관절속도 계산
-    #
-    # 반환할 키:
-    # {
-    #     "opening_duration_s": ...,
-    #     "post_opening_joint_speed": ...,
-    # }
+        if opening_config.source == velocity_config.source:
+            velocity_episode = opening_episode
+        else:
+            velocity_episode = load_episode(
+                path,
+                velocity_config,
+            )
 
-    raise NotImplementedError("동작 특징 추출 로직을 구현해 주세요.")
+        finger_positions = opening_episode.get_positions(
+            opening_config.finger_columns
+        )
+
+        event = detect_opening(
+            opening_episode.timestamps,
+            finger_positions,
+            opening_config,
+        )
+
+        if event.status != "completed":
+            raise ValueError(
+                "개방을 확정할 수 없습니다. "
+                f"검출 상태: {event.status}"
+            )
+
+        start_time = event.start_time
+        complete_time = event.complete_time
+
+        if start_time is None or complete_time is None:
+            raise ValueError("개방 시작·완료 시점이 누락되었습니다.")
+
+        opening_duration = complete_time - start_time
+
+        velocity_positions = velocity_episode.get_positions(
+            velocity_config.velocity_columns
+        )
+
+        joint_speeds = mean_absolute_velocity(
+            timestamps=velocity_episode.timestamps,
+            positions=velocity_positions,
+            start_time=complete_time,
+            end_time=(
+                complete_time
+                + config.post_opening_window_seconds
+            ),
+        )
+
+        post_opening_speed = aggregate_joint_velocity(
+            joint_speeds
+        )
+
+        features = {
+            "opening_duration_s": float(opening_duration),
+            "post_opening_joint_speed": post_opening_speed,
+        }
+
+        if not np.isfinite(list(features.values())).all():
+            raise ValueError("특징값에 NaN 또는 무한대가 있습니다.")
+
+        return features
+
+    except ValueError as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
