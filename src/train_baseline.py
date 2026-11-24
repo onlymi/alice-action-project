@@ -662,6 +662,12 @@ def run_cv(output_dir: Path) -> None:
         # 학습에 사용하지 않은 Valid를 평가합니다.
         valid_pred = predict_labels(model, X_valid)
 
+        from kmeans_visualization import save_kmeans_visualization
+        save_kmeans_visualization(
+            model, X_train, y_train, train, X_valid, y_valid, valid,
+            ACTIVE_FEATURE_NAMES, fold_output_dir, FEATURE_CONFIG,
+        )
+
         metrics = evaluate(
             f"Fold {fold} Valid",
             y_valid,
@@ -785,6 +791,12 @@ def run_final_test(output_dir: Path) -> None:
 
     # 고정 Test 8개를 평가합니다.
     prediction = predict_labels(model, X_test)
+
+    from kmeans_visualization import save_kmeans_visualization
+    save_kmeans_visualization(
+        model, X_dev, y_dev, development, X_test, y_test, test,
+        ACTIVE_FEATURE_NAMES, output_dir, FEATURE_CONFIG, eval_name="test",
+    )
 
     metrics = evaluate(
         "최종 Test",

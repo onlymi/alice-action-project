@@ -80,6 +80,17 @@ def save_summary(rows, groups, models, output_dir, metrics, snapshot):
                   "|---|" + "---|" * len(models)]
         lines += ["| " + str(name) + " | " + " | ".join(report_matrix.loc[name]) + " |" for name in groups]
         lines.append("")
+    cluster_reports = []
+    for row in rows:
+        if row['model'] != 'kmeans':
+            continue
+        folder = output_dir / row['feature_group'] / row['model_variant']
+        links = [f"[{report.parent.name}]({report.relative_to(output_dir).as_posix()})"
+                 for report in sorted(folder.glob('fold_*/kmeans_visualization.md'))]
+        if links:
+            cluster_reports.append(f"- {row['feature_group']} / {row['model_variant']}: " + ', '.join(links))
+    if cluster_reports:
+        lines += ['## K-means Fold별 군집 그림', '', *cluster_reports, '']
     lines += configuration_sections(snapshot)
     (output_dir / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
 

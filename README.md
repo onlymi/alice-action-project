@@ -175,3 +175,25 @@ outputs/baseline/
 
 최신의 사용 가능한 `C_wrist_arm/rbf_svm` OOF 결과로 성공·실패 분포와 오분류 강조 PNG를 만듭니다.
 입력 선택, 결과 파일, 점 이름 표시와 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
+
+## K-means 군집 그림
+
+K-means 실행은 각 Fold에 Train·Valid 군집 분할, 군집 중심, 실제 라벨과 오류 그림을 자동 저장합니다.
+2·3개 군집 모두 지원합니다. [K-means 시각화 사용법](docs/kmeans_visualization.md)을 참고하세요.
+
+## 라이브러리 버전 고정
+
+현재 검증 환경은 **Python 3.14.4**입니다. 고정된 라이브러리의 최소 요구 버전에 맞춰
+프로젝트 Python 조건은 `>=3.12`입니다. 직접·하위 실행 의존성은 `requirements.txt`와
+`pyproject.toml`에 같은 `==` 버전으로 고정했고, 빌드 백엔드 setuptools도 고정했습니다.
+Python 자체는 위 파일의 패키지 버전 고정과 별개이므로 같은 환경을 재현하려면 3.14.4를 사용하세요.
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-build-isolation -e .
+.venv/bin/python -m pip check
+.venv/bin/python -m unittest discover -s tests -q
+```
+
+패키지 버전을 의도적으로 변경할 때는 두 파일을 함께 갱신하고 테스트하세요.
