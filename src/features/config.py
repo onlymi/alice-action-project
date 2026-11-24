@@ -68,8 +68,8 @@ class FeatureConfig:
     opening_complete_ratio: float = 0.9
     opening_hold_seconds: float = 0.1
 
-    pre_opening_window_seconds: float = 1
-    post_opening_window_seconds: float = 2
+    pre_opening_window_seconds: float = 2
+    post_opening_window_seconds: float = 1
 
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
     # post_opening_wrist_speed / post_opening_arm_speed는 이름에 지정한 부위 사용.
