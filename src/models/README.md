@@ -9,6 +9,7 @@
 |---|---|
 | `config.py` | `MODEL_CONFIG`에서 모델 이름과 파라미터를 선택합니다. `ModelConfig`가 설정 구조입니다. |
 | `lda.py` | 기존 LDA 생성 함수. 기본 solver=lsqr, shrinkage=auto입니다. |
+| `tree.py` | 최대 깊이와 리프 최소 표본 수를 설정한 결정트리를 생성합니다. |
 | `svm.py` | LinearSVC, NuSVC, RBF SVC 생성 함수와 모델별 기본값을 정의합니다. |
 | `registry.py` | 이름과 생성 함수를 등록하고, 공통 파이프라인과 모델 설정 기록을 생성합니다. |
 | `__init__.py` | 외부에서 사용할 설정·생성·등록 함수를 제공합니다. |
@@ -22,6 +23,7 @@
 | `linear_svm` | LinearSVC | 선형 경계의 SVM. `C=1`, `dual="auto"`, `max_iter=20000`, `random_state=42` |
 | `nu_svm` | NuSVC | ν-SVM. 기본 `nu=0.5`, `kernel="rbf"`, `gamma="scale"`, `random_state=42` |
 | `rbf_svm` | SVC | RBF 커널 C-SVM. `C=1`, `gamma="scale"`, `random_state=42` |
+| `decision_tree` | DecisionTreeClassifier | 조건 분기 기반 분류. `max_depth=3`, `min_samples_leaf=2`, `criterion="gini"`, `random_state=42` |
 
 요청한 `v-svm`은 그리스 문자 ν를 사용하는 Nu-SVM으로 해석했습니다.
 Nu-SVM도 RBF 커널을 사용하지만 C-SVM과 목적함수의 매개변수화가 다릅니다.
@@ -57,6 +59,7 @@ MODEL_CONFIG = ModelConfig(
 .venv/bin/python src/train_baseline.py cv --model linear_svm
 .venv/bin/python src/train_baseline.py cv --model nu_svm
 .venv/bin/python src/train_baseline.py cv --model rbf_svm
+.venv/bin/python src/train_baseline.py cv --model decision_tree
 ```
 
 모델·특징·파라미터 구성을 정한 뒤 최종 고정 Test를 평가할 수 있습니다.
@@ -75,7 +78,8 @@ outputs/baseline/custom/2_features/
 ├── lda/cv_실행시각/
 ├── linear_svm/cv_실행시각/
 ├── nu_svm/cv_실행시각/
-└── rbf_svm/cv_실행시각/
+├── rbf_svm/cv_실행시각/
+└── decision_tree/cv_실행시각/
 ```
 
 특징 수별 폴더 아래 모델 이름을 추가했습니다. 기존 결과는 이동하지 않습니다.
@@ -121,3 +125,17 @@ register_model("logistic", create_logistic, "로지스틱 회귀")
 
 검증: `.venv/bin/python -m unittest discover -s tests -v`
 `__pycache__/`는 Python 자동 생성 캐시입니다.
+
+## 결정트리 설정 예시
+
+```python
+MODEL_CONFIG = ModelConfig(
+    name="decision_tree",
+    parameters={"max_depth": 3, "min_samples_leaf": 2},
+)
+```
+
+`max_depth`는 트리의 최대 깊이, `min_samples_leaf`는 말단 노드의 최소 학습 표본 수입니다.
+기본값은 이번 작업에서 검증 정확도를 탐색해 고른 값이 아닌 초기 설정입니다.
+`max_depth=None`으로 깊이 제한을 해제할 수도 있습니다.
+결정트리는 정규화가 필수는 아니지만 모델 간 실행 인터페이스를 통일하기 위해 공통 StandardScaler 파이프라인을 사용합니다.

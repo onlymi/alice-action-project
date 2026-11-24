@@ -10,6 +10,7 @@ import numpy as np
 from sklearn.dummy import DummyClassifier
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.svm import LinearSVC, NuSVC, SVC
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
@@ -25,7 +26,7 @@ class ModelsTest(unittest.TestCase):
 
     def test_each_model_fit_predict_and_save_reload(self):
         classes = {'lda': LinearDiscriminantAnalysis, 'linear_svm': LinearSVC,
-                   'nu_svm': NuSVC, 'rbf_svm': SVC}
+                   'nu_svm': NuSVC, 'rbf_svm': SVC, 'decision_tree': DecisionTreeClassifier}
         for name, cls in classes.items():
             with self.subTest(model=name), tempfile.TemporaryDirectory() as directory:
                 config = ModelConfig(name=name)
@@ -58,6 +59,20 @@ class ModelsTest(unittest.TestCase):
         self.assertEqual(metadata['resolved_parameters']['gamma'], .2)
         self.assertEqual(metadata['resolved_parameters']['kernel'], 'rbf')
         self.assertEqual(model_metadata(ModelConfig())['resolved_parameters']['shrinkage'], 'auto')
+
+    def test_decision_tree_defaults_and_parameter_override(self):
+        defaults = model_metadata(ModelConfig(name='decision_tree'))['resolved_parameters']
+        self.assertEqual(defaults['max_depth'], 3)
+        self.assertEqual(defaults['min_samples_leaf'], 2)
+        config = ModelConfig(name='decision_tree', parameters={
+            'max_depth': 1, 'min_samples_leaf': 4, 'criterion': 'entropy',
+        })
+        model = create_model(config)
+        model.fit(self.X, self.y)
+        tree = model.named_steps['classifier']
+        self.assertLessEqual(tree.get_depth(), 1)
+        self.assertEqual(tree.min_samples_leaf, 4)
+        self.assertEqual(tree.criterion, 'entropy')
 
     def test_unknown_models_and_parameters(self):
         with self.assertRaisesRegex(ValueError, '알 수 없는 모델'):

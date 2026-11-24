@@ -9,6 +9,7 @@ from sklearn.preprocessing import StandardScaler
 from .config import ModelConfig
 from .lda import create_lda
 from .svm import create_linear_svm, create_nu_svm, create_rbf_svm
+from .tree import create_decision_tree
 
 
 @dataclass(frozen=True)
@@ -66,3 +67,4 @@ register_model("lda", create_lda, "LDA 선형 판별 분석")
 register_model("linear_svm", create_linear_svm, "Linear SVM (LinearSVC)")
 register_model("nu_svm", create_nu_svm, "ν-SVM (NuSVC, 기본 RBF 커널)")
 register_model("rbf_svm", create_rbf_svm, "RBF 커널 C-SVM (SVC)")
+register_model("decision_tree", create_decision_tree, "결정트리 (DecisionTreeClassifier)")
