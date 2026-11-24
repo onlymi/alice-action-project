@@ -96,15 +96,31 @@ stage_names=("approach", "grasp", "lift", "release"),
 outputs/baseline/
 ├── custom/
 │   ├── 1_features/
-│   │   └── cv_실행시각/
+│   │   └── lda/cv_실행시각/
 │   └── 2_features/
-│       ├── cv_실행시각/
-│       └── test_실행시각/
+│       ├── lda/cv_실행시각/
+│       └── lda/test_실행시각/
 └── statistics/
     └── 104_features/
-        └── cv_실행시각/
+        └── lda/cv_실행시각/
 ```
 
 각 실행 폴더에는 기존처럼 로그·지표·예측·특징값 등이 저장됩니다.
 같은 개수의 다른 특징 조합도 실행 시각별로 분리되며, 사용한 특징 이름은 로그에서 확인할 수 있습니다.
 기존 결과 폴더는 이동하지 않고 이후 실행부터 새 구조를 사용합니다.
+
+### 모델 선택: LDA / SVM
+
+`src/models/config.py`의 `MODEL_CONFIG.name`을 `lda`, `linear_svm`, `nu_svm`, `rbf_svm` 중 하나로 설정합니다.
+`parameters`로 해당 모델의 하이퍼파라미터를 지정할 수 있습니다. 특징 선택은 기존 `FEATURE_NAMES`를 사용합니다.
+
+```sh
+.venv/bin/python src/train_baseline.py cv --model linear_svm
+.venv/bin/python src/train_baseline.py cv --model nu_svm
+.venv/bin/python src/train_baseline.py cv --model rbf_svm
+```
+
+`--model`을 생략하면 설정 파일의 이름·파라미터를 사용하고, 지정하면 해당 모델의 기본값을 사용합니다.
+결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
+실제 모델 설정은 `model_config.json`에 남깁니다.
+모델별 설명, 최종 Test 실행, 새 모델 등록 방법은 [models README](src/models/README.md)를 참고하세요.

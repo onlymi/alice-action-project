@@ -1,0 +1,123 @@
+# 분류 모델 패키지
+
+모델 선택·생성을 학습 코드에서 분리합니다. 모든 모델은 `StandardScaler → 분류기` 파이프라인을 반환합니다.
+정규화와 분류기는 각 Fold의 Train에서만 학습하며 Valid·Test에는 학습된 변환만 적용합니다.
+
+## 파일별 역할
+
+| 파일 | 역할 |
+|---|---|
+| `config.py` | `MODEL_CONFIG`에서 모델 이름과 파라미터를 선택합니다. `ModelConfig`가 설정 구조입니다. |
+| `lda.py` | 기존 LDA 생성 함수. 기본 solver=lsqr, shrinkage=auto입니다. |
+| `svm.py` | LinearSVC, NuSVC, RBF SVC 생성 함수와 모델별 기본값을 정의합니다. |
+| `registry.py` | 이름과 생성 함수를 등록하고, 공통 파이프라인과 모델 설정 기록을 생성합니다. |
+| `__init__.py` | 외부에서 사용할 설정·생성·등록 함수를 제공합니다. |
+| `README.md` | 모델 의미, 실행 및 확장 방법을 설명합니다. |
+
+## 지원 모델
+
+| 모델 이름 | 구현 | 의미와 기본 설정 |
+|---|---|---|
+| `lda` | LinearDiscriminantAnalysis | 클래스 분포를 이용한 선형 판별. `solver="lsqr"`, `shrinkage="auto"` |
+| `linear_svm` | LinearSVC | 선형 경계의 SVM. `C=1`, `dual="auto"`, `max_iter=20000`, `random_state=42` |
+| `nu_svm` | NuSVC | ν-SVM. 기본 `nu=0.5`, `kernel="rbf"`, `gamma="scale"`, `random_state=42` |
+| `rbf_svm` | SVC | RBF 커널 C-SVM. `C=1`, `gamma="scale"`, `random_state=42` |
+
+요청한 `v-svm`은 그리스 문자 ν를 사용하는 Nu-SVM으로 해석했습니다.
+Nu-SVM도 RBF 커널을 사용하지만 C-SVM과 목적함수의 매개변수화가 다릅니다.
+`nu`는 학습 오차 비율의 상한과 서포트 벡터 비율의 하한에 관련된 제약 파라미터이며
+Test 오류율의 보장이 아닙니다. 이진 분류에서 가능한 nu는 클래스 수에 제한됩니다.
+각 Train의 클래스 수가 n0, n1일 때 `nu ≤ 2×min(n0,n1)/(n0+n1)` 조건을 고려해야 합니다.
+불가능한 nu를 지정하면 학습 라이브러리의 오류를 로그에 남깁니다. 자동으로 nu를 바꾸지 않습니다.
+
+`C`가 클수록 오분류에 대한 페널티가 커집니다. `gamma`는 RBF의 영향 범위를 조절하며
+`"scale"`은 해당 Train의 정규화된 입력으로 계산됩니다. 현재는 자동 파라미터 탐색을 하지 않습니다.
+예측 출력은 성공·실패 라벨이며 확률 보정은 추가하지 않았습니다.
+
+## 변수로 모델 선택
+
+`src/models/config.py`만 수정합니다. 특징 선택은 기존 `src/features/config.py`에서 합니다.
+
+```python
+MODEL_CONFIG = ModelConfig(
+    name="rbf_svm",
+    parameters={"C": 1.0, "gamma": "scale"},
+)
+```
+
+```sh
+.venv/bin/python src/train_baseline.py cv
+```
+
+기본 파라미터로 모델만 빠르게 바꾸려면 CLI 옵션을 사용합니다.
+`--model`을 지정하면 설정 파일의 이름과 파라미터 대신 해당 모델의 기본값을 사용합니다.
+
+```sh
+.venv/bin/python src/train_baseline.py cv --model lda
+.venv/bin/python src/train_baseline.py cv --model linear_svm
+.venv/bin/python src/train_baseline.py cv --model nu_svm
+.venv/bin/python src/train_baseline.py cv --model rbf_svm
+```
+
+모델·특징·파라미터 구성을 정한 뒤 최종 고정 Test를 평가할 수 있습니다.
+
+```sh
+.venv/bin/python src/train_baseline.py test --model rbf_svm
+```
+
+최종 평가는 Development 전체로 학습하고 Test를 예측합니다. 모델 선택에는 CV를 사용합니다.
+Nu-SVM 파라미터 예시는 `parameters={"nu": 0.3, "gamma": "scale"}`입니다.
+
+## 결과와 저장 모델
+
+```text
+outputs/baseline/custom/2_features/
+├── lda/cv_실행시각/
+├── linear_svm/cv_실행시각/
+├── nu_svm/cv_실행시각/
+└── rbf_svm/cv_실행시각/
+```
+
+특징 수별 폴더 아래 모델 이름을 추가했습니다. 기존 결과는 이동하지 않습니다.
+통계 모드도 같은 구조로 `statistics/104_features/모델명/`에 저장됩니다.
+각 실행의 `model_config.json`에는 이름, 요청 파라미터, 기본값을 포함한 실제 파라미터,
+분류기 클래스와 scikit-learn 버전이 저장됩니다. 로그와 파일명은 LDA에 고정되지 않습니다.
+
+`test` 실행에서 저장하는 `model.joblib`에는 기존 모델·특징 설정과 새 모델 설정이 함께 포함됩니다.
+모델 객체에 StandardScaler가 포함되므로 예측 전에 따로 정규화하지 않습니다.
+
+```python
+import joblib
+
+saved = joblib.load("실제_결과_폴더/model.joblib")
+# X의 각 행은 새 에피소드, 컬럼 순서는 saved["feature_names"]와 동일해야 합니다.
+prediction = saved["model"].predict(X)
+```
+
+## 모델 추가
+
+1. 새 모델 파일에 `**parameters`를 받고 scikit-learn 분류기를 반환하는 생성 함수를 작성합니다.
+2. `registry.py`에서 함수를 import하고 `register_model()`에 등록합니다.
+3. 이후에는 `MODEL_CONFIG.name` 또는 `--model` 값만 바꾸면 기존 CV·Test 코드를 사용합니다.
+
+예를 들어 로지스틱 회귀를 추가한다면:
+
+```python
+# 새 파일 logistic.py
+from sklearn.linear_model import LogisticRegression
+
+
+def create_logistic(**parameters):
+    return LogisticRegression(**{"max_iter": 5000, "random_state": 42, **parameters})
+
+# registry.py에 추가
+from .logistic import create_logistic
+register_model("logistic", create_logistic, "로지스틱 회귀")
+```
+
+생성 함수에는 정규화기를 넣지 않습니다. 공통 파이프라인이 추가합니다.
+모델 이름은 경로에도 쓰이므로 영문 소문자·숫자·밑줄만 허용합니다.
+설정 파라미터는 JSON으로 저장 가능한 값을 사용합니다.
+
+검증: `.venv/bin/python -m unittest discover -s tests -v`
+`__pycache__/`는 Python 자동 생성 캐시입니다.

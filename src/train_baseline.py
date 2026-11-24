@@ -11,7 +11,6 @@ from typing import TextIO
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
@@ -20,9 +19,9 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 from features.config import FEATURE_NAMES, FeatureConfig
+from models import MODEL_CONFIG, ModelConfig, available_models, create_model, model_metadata
 from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
 
 
@@ -493,17 +492,8 @@ def save_feature_table(
 # ============================================================
 
 def make_model() -> Pipeline:
-    """호출할 때마다 새로운 정규화기와 LDA를 생성합니다."""
-    return Pipeline([
-        ("scaler", StandardScaler()),
-        (
-            "lda",
-            LinearDiscriminantAnalysis(
-                solver="lsqr",
-                shrinkage="auto",
-            ),
-        ),
-    ])
+    """선택한 모델로 독립적인 정규화·분류 파이프라인을 생성합니다."""
+    return create_model(MODEL_CONFIG)
 
 
 def predict_labels(
@@ -709,7 +699,7 @@ def run_cv(output_dir: Path) -> None:
         # Fold마다 정규화기와 모델을 새로 생성합니다.
         model = make_model()
 
-        # Train에서만 정규화와 LDA를 학습합니다.
+        # Train에서만 정규화와 선택한 분류기를 학습합니다.
         model.fit(X_train, y_train)
 
         train_pred = predict_labels(model, X_train)
@@ -868,6 +858,7 @@ def run_final_test(output_dir: Path) -> None:
     joblib.dump(
         {
             "model": model,
+            "model_config": model_metadata(MODEL_CONFIG),
             "feature_mode": FEATURE_MODE,
             "feature_names": list(ACTIVE_FEATURE_NAMES),
             "stat_joint_columns": (
@@ -896,6 +887,9 @@ def run_final_test(output_dir: Path) -> None:
 # ============================================================
 
 def print_experiment_settings() -> None:
+    print(f"모델: {MODEL_CONFIG.name}")
+    print("모델 메타데이터:")
+    print(json.dumps(model_metadata(MODEL_CONFIG), ensure_ascii=False, indent=2))
     print(f"특징 버전: {FEATURE_VERSION}")
     print(f"특징 모드: {FEATURE_MODE}")
     print(f"입력 종류: {FEATURE_CONFIG.source}")
@@ -930,10 +924,11 @@ def print_experiment_settings() -> None:
 # ============================================================
 
 def main() -> None:
+    global MODEL_CONFIG
     parser = argparse.ArgumentParser(
         description=(
             "통계 특징 또는 동작 특징을 이용한 "
-            "로봇 성공·실패 LDA 분류"
+            "로봇 성공·실패 분류 (LDA / SVM)"
         )
     )
 
@@ -946,7 +941,14 @@ def main() -> None:
         ),
     )
 
+    parser.add_argument(
+        "--model", choices=available_models(), default=None,
+        help="모델 설정 파일 대신 지정한 모델의 기본 파라미터로 실행",
+    )
     args = parser.parse_args()
+    if args.model is not None:
+        MODEL_CONFIG = ModelConfig(name=args.model)
+    metadata = model_metadata(MODEL_CONFIG)
 
     started_at = datetime.now().astimezone()
 
@@ -954,11 +956,12 @@ def main() -> None:
         "%Y%m%d_%H%M%S_%f"
     )
 
-    # 특징 모드·선택한 특징 수·실행별로 결과를 분리합니다.
+    # 특징 모드·특징 수·모델·실행별로 결과를 분리합니다.
     output_dir = (
         OUTPUT_ROOT
         / FEATURE_MODE
         / f"{len(ACTIVE_FEATURE_NAMES)}_features"
+        / MODEL_CONFIG.name
         / f"{args.mode}_{timestamp}"
     )
 
@@ -971,6 +974,9 @@ def main() -> None:
         json.dumps(robot_metadata(), ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
     )
+    (output_dir / "model_config.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8",
+    )
     log_path = output_dir / "experiment_log.md"
     status = "실패"
 
@@ -978,7 +984,7 @@ def main() -> None:
         "x",
         encoding="utf-8",
     ) as log_file:
-        log_file.write("# LDA 기준 실험 로그\n\n")
+        log_file.write(f"# {MODEL_CONFIG.name} 분류 실험 로그\n\n")
 
         log_file.write(
             "- 시작 시각: "
@@ -997,9 +1003,8 @@ def main() -> None:
             f"- 특징 버전: `{FEATURE_VERSION}`\n"
         )
 
-        log_file.write("- 모델: LDA\n")
-        log_file.write("- Solver: `lsqr`\n")
-        log_file.write("- Shrinkage: `auto`\n")
+        log_file.write(f"- 모델: {MODEL_CONFIG.name}\n")
+        log_file.write("- 모델 설정: `model_config.json`\n")
         log_file.write("- 정규화: `StandardScaler`\n")
 
         log_file.write(
