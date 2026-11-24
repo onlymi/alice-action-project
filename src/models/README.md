@@ -9,6 +9,8 @@
 |---|---|
 | `config.py` | `MODEL_CONFIG`에서 모델 이름과 파라미터를 선택합니다. `ModelConfig`가 설정 구조입니다. |
 | `lda.py` | 기존 LDA 생성 함수. 기본 solver=lsqr, shrinkage=auto입니다. |
+| `knn.py` | 가까운 학습 표본의 라벨로 예측하는 KNN 분류기를 생성합니다. |
+| `kmeans.py` | K-means 군집 중심과 Train 라벨 대응을 학습하는 분류 어댑터입니다. |
 | `tree.py` | 최대 깊이와 리프 최소 표본 수를 설정한 결정트리를 생성합니다. |
 | `svm.py` | LinearSVC, NuSVC, RBF SVC 생성 함수와 모델별 기본값을 정의합니다. |
 | `registry.py` | 이름과 생성 함수를 등록하고, 공통 파이프라인과 모델 설정 기록을 생성합니다. |
@@ -36,6 +38,27 @@ Test 오류율의 보장이 아닙니다. 이진 분류에서 가능한 nu는 �
 `"scale"`은 해당 Train의 정규화된 입력으로 계산됩니다. 현재는 자동 파라미터 탐색을 하지 않습니다.
 예측 출력은 성공·실패 라벨이며 확률 보정은 추가하지 않았습니다.
 
+## KNN과 K-means
+
+| 모델 이름 | 구현 | 기본 설정 |
+|---|---|---|
+| `knn` | KNeighborsClassifier | `n_neighbors=5`, `weights="uniform"`, `metric="minkowski"`, `p=2`(유클리드 거리) |
+| `kmeans` | KMeansClassifier + KMeans | `n_clusters=2`, `n_init=10`, `max_iter=300`, `tol=1e-4`, `random_state=42` |
+
+KNN은 정규화된 특징 공간에서 가까운 Train 표본 k개의 라벨로 예측합니다.
+`n_neighbors`는 각 Fold의 Train 표본 수보다 클 수 없습니다.
+`weights="distance"`로 가까운 표본의 투표 비중을 키울 수 있습니다.
+
+K-means는 원래 비지도 군집화입니다. 이 프로젝트의 `kmeans`는 Train 특징으로 군집을 만들고
+각 군집에 속한 Train 표본의 다수 라벨을 연결하는 **분류용 어댑터**입니다.
+군집 번호 0·1을 실패·성공으로 직접 해석하지 않습니다.
+Valid·Test 라벨로 군집 대응을 바꾸지 않고, 예측 시 이미 학습한 중심과 대응표만 사용합니다.
+따라서 전체 파이프라인은 라벨을 이용한 군집→클래스 대응 단계를 포함하며 순수 비지도 평가가 아닙니다.
+빈 군집은 Train 전체 다수 라벨을 사용합니다. 군집 내 동률은 전체 다수 라벨을 우선하고,
+그것이 동률 후보에 없으면 정렬된 첫 라벨을 선택합니다. 전체 동률도 정렬 순서로 처리합니다.
+`n_clusters`는 클래스 수와 달라도 되지만 Train 표본 수를 초과할 수 없습니다.
+두 군집 모두 같은 다수 라벨로 연결될 수 있습니다.
+
 ## 변수로 모델 선택
 
 `src/models/config.py`만 수정합니다. 특징 선택은 기존 `src/features/config.py`에서 합니다.
@@ -60,6 +83,8 @@ MODEL_CONFIG = ModelConfig(
 .venv/bin/python src/train_baseline.py cv --model nu_svm
 .venv/bin/python src/train_baseline.py cv --model rbf_svm
 .venv/bin/python src/train_baseline.py cv --model decision_tree
+.venv/bin/python src/train_baseline.py cv --model knn
+.venv/bin/python src/train_baseline.py cv --model kmeans
 ```
 
 모델·특징·파라미터 구성을 정한 뒤 최종 고정 Test를 평가할 수 있습니다.
@@ -79,7 +104,9 @@ outputs/baseline/custom/2_features/
 ├── linear_svm/cv_실행시각/
 ├── nu_svm/cv_실행시각/
 ├── rbf_svm/cv_실행시각/
-└── decision_tree/cv_실행시각/
+├── decision_tree/cv_실행시각/
+├── knn/cv_실행시각/
+└── kmeans/cv_실행시각/
 ```
 
 특징 수별 폴더 아래 모델 이름을 추가했습니다. 기존 결과는 이동하지 않습니다.
@@ -139,3 +166,25 @@ MODEL_CONFIG = ModelConfig(
 기본값은 이번 작업에서 검증 정확도를 탐색해 고른 값이 아닌 초기 설정입니다.
 `max_depth=None`으로 깊이 제한을 해제할 수도 있습니다.
 결정트리는 정규화가 필수는 아니지만 모델 간 실행 인터페이스를 통일하기 위해 공통 StandardScaler 파이프라인을 사용합니다.
+
+## 옵션 없이 KNN 또는 K-means 실행
+
+`src/models/config.py`에서 아래 중 원하는 설정을 지정합니다.
+
+```python
+MODEL_CONFIG = ModelConfig(
+    name="knn",
+    parameters={"n_neighbors": 5, "weights": "uniform"},
+)
+```
+
+```python
+MODEL_CONFIG = ModelConfig(
+    name="kmeans",
+    parameters={"n_clusters": 2, "n_init": 10, "random_state": 42},
+)
+```
+
+이후 `.venv/bin/python src/train_baseline.py cv`로 실행하면 됩니다.
+다른 모델로 바꿀 때 `parameters={}`로 두면 선택한 모델의 기본값을 사용합니다.
+이전 모델 전용 파라미터를 남기면 설정 오류가 발생합니다.

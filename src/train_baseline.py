@@ -928,7 +928,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "통계 특징 또는 동작 특징을 이용한 "
-            "로봇 성공·실패 분류 (LDA / SVM / 결정트리)"
+            "로봇 성공·실패 분류 (LDA / SVM / 결정트리 / KNN / K-means)"
         )
     )
 

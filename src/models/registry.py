@@ -8,6 +8,8 @@ from sklearn.preprocessing import StandardScaler
 
 from .config import ModelConfig
 from .lda import create_lda
+from .knn import create_knn
+from .kmeans import create_kmeans
 from .svm import create_linear_svm, create_nu_svm, create_rbf_svm
 from .tree import create_decision_tree
 
@@ -68,3 +70,6 @@ register_model("linear_svm", create_linear_svm, "Linear SVM (LinearSVC)")
 register_model("nu_svm", create_nu_svm, "ν-SVM (NuSVC, 기본 RBF 커널)")
 register_model("rbf_svm", create_rbf_svm, "RBF 커널 C-SVM (SVC)")
 register_model("decision_tree", create_decision_tree, "결정트리 (DecisionTreeClassifier)")
+
+register_model("knn", create_knn, "KNN 최근접 이웃 분류")
+register_model("kmeans", create_kmeans, "K-means 군집 + Train 다수 라벨 분류")

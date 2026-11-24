@@ -11,11 +11,15 @@ from sklearn.dummy import DummyClassifier
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.svm import LinearSVC, NuSVC, SVC
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.base import clone
+from sklearn.exceptions import NotFittedError
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from models import ModelConfig, available_models, create_model, model_metadata, register_model
 import models.registry as registry
+from models.kmeans import KMeansClassifier
 
 
 class ModelsTest(unittest.TestCase):
@@ -26,7 +30,8 @@ class ModelsTest(unittest.TestCase):
 
     def test_each_model_fit_predict_and_save_reload(self):
         classes = {'lda': LinearDiscriminantAnalysis, 'linear_svm': LinearSVC,
-                   'nu_svm': NuSVC, 'rbf_svm': SVC, 'decision_tree': DecisionTreeClassifier}
+                   'nu_svm': NuSVC, 'rbf_svm': SVC, 'decision_tree': DecisionTreeClassifier,
+                   'knn': KNeighborsClassifier, 'kmeans': KMeansClassifier}
         for name, cls in classes.items():
             with self.subTest(model=name), tempfile.TemporaryDirectory() as directory:
                 config = ModelConfig(name=name)
@@ -73,6 +78,47 @@ class ModelsTest(unittest.TestCase):
         self.assertLessEqual(tree.get_depth(), 1)
         self.assertEqual(tree.min_samples_leaf, 4)
         self.assertEqual(tree.criterion, 'entropy')
+
+    def test_knn_parameter_override(self):
+        model = create_model(ModelConfig(name='knn', parameters={'n_neighbors': 3, 'weights': 'distance'}))
+        model.fit(self.X, self.y)
+        self.assertEqual(model.named_steps['classifier'].n_neighbors, 3)
+        self.assertEqual(model.named_steps['classifier'].weights, 'distance')
+        np.testing.assert_array_equal(model.predict(self.X), self.y)
+
+    def test_kmeans_maps_training_labels_and_predict_does_not_refit(self):
+        model = KMeansClassifier(n_clusters=2)
+        # 군집 번호와 라벨의 숫자가 달라도 Train에서 라벨 대응을 배워야 합니다.
+        labels = np.where(self.y == 0, 7, 3)
+        model.fit(self.X, labels)
+        np.testing.assert_array_equal(model.predict(self.X), labels)
+        centers = model.kmeans_.cluster_centers_.copy()
+        mapping = model.cluster_classes_.copy()
+        model.predict(np.array([[1000., 1000.], [-1000., -1000.]]))
+        np.testing.assert_array_equal(model.kmeans_.cluster_centers_, centers)
+        np.testing.assert_array_equal(model.cluster_classes_, mapping)
+        np.testing.assert_array_equal(model.cluster_class_counts_.sum(axis=0), [16, 16])
+
+    def test_kmeans_ties_and_empty_clusters(self):
+        X = np.arange(8).reshape(4, 2)
+        with patch('models.kmeans.KMeans') as estimator:
+            estimator.return_value.fit_predict.return_value = np.array([0, 0, 0, 0])
+            model = KMeansClassifier(n_clusters=2).fit(X, [0, 1, 1, 1])
+            np.testing.assert_array_equal(model.cluster_classes_, [1, 1])
+            model = KMeansClassifier(n_clusters=2).fit(X, [0, 0, 1, 1])
+            np.testing.assert_array_equal(model.cluster_classes_, [0, 0])
+
+    def test_kmeans_clone_unfitted_and_feature_validation(self):
+        model = KMeansClassifier(n_clusters=3, n_init=4)
+        copied = clone(model)
+        self.assertEqual(copied.get_params(), model.get_params())
+        with self.assertRaises(NotFittedError):
+            model.predict(self.X)
+        model.fit(self.X, self.y)
+        with self.assertRaises(ValueError):
+            model.predict(np.ones((2, 3)))
+        with self.assertRaises(ValueError):
+            KMeansClassifier(n_clusters=100).fit(self.X, self.y)
 
     def test_unknown_models_and_parameters(self):
         with self.assertRaisesRegex(ValueError, '알 수 없는 모델'):

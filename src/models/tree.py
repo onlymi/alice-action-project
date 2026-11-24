@@ -8,7 +8,7 @@ def create_decision_tree(**parameters):
         "criterion": "gini",
         "max_depth": 3,
         "min_samples_leaf": 2,
-        "ccp_alpha": 0.0,
+        "ccp_alpha": 0.01,
         "random_state": 42,
         **parameters,
     })
