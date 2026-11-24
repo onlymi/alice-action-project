@@ -127,3 +127,40 @@ outputs/baseline/
 결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
 실제 모델 설정은 `model_config.json`에 남깁니다.
 모델별 설명, 최종 Test 실행, 새 모델 등록 방법은 [models README](src/models/README.md)를 참고하세요.
+
+## 특징 그룹 × 모델 일괄 CV
+
+설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/batch_cv_usage.md)을 참고하세요.
+
+기존 `cv`·`test`와 별도로 `batch-cv` 모드를 사용합니다.
+`src/batch_config.py`에서 `FEATURE_GROUPS`에 N개 특징 묶음,
+`MODEL_VARIANTS`에 M개 모델 설정을 남기면 N×M개 조합을 실행합니다.
+각 조합에서 기존과 동일한 5-fold CV를 수행하며 고정 Test는 사용하지 않습니다.
+단일 실행의 `FEATURE_NAMES`·`MODEL_CONFIG`는 변경하지 않습니다.
+손·입력 종류·개방 기준·관찰 길이는 기존 `train_baseline.py`의 `FEATURE_CONFIG`를 공유합니다.
+
+```sh
+.venv/bin/python src/train_baseline.py batch-cv
+# 일부 그룹과 모델만 선택 (키는 batch_config.py 기준)
+.venv/bin/python src/train_baseline.py batch-cv --feature-groups A_arm C_wrist_arm --models lda nu_svm_linear nu_svm_rbf
+```
+
+기본 설정은 A: 팔, B: 손목, C: 손목+팔, D: 개방 시간+손목+팔의 4그룹과
+7개 모델 설정으로 총 28개 CV 실험(140개 Fold)을 수행합니다.
+ν-SVM은 `ModelConfig(name="nu_svm", parameters={"kernel": "linear"})`와
+`parameters={"kernel": "rbf"}`를 독립된 열로 비교합니다.
+`linear_svm`(LinearSVC), `rbf_svm`(C-SVC)과 각각 별개입니다.
+모델 파라미터도 각 설정의 `parameters`에서 지정할 수 있습니다.
+빈 특징 튜플 `()`은 기존 통계 특징 104개를 의미합니다.
+
+결과는 `outputs/baseline/batch_cv/실행시각/`에 저장됩니다.
+
+- `comparison.md`: 특징 그룹 × 모델 비교 표. 지표별 Fold 평균 ± 표본 표준편차
+- `matrix_지표명.csv`: accuracy, balanced_accuracy, macro_f1, failure_recall 비교 표
+- `summary.csv`: 조합별 상태, 오류, Fold 평균·표준편차 및 전체 OOF 지표
+- `batch_config.json`: 특징 그룹, 모델별 실제 파라미터, 공통 특징 조건 기록
+- `그룹키/모델키/`: 기존 CV 지표·OOF 예측·Fold별 특징 CSV 및 로그
+
+일부 조합이 실패해도 나머지를 실행하고 표에 실패를 표시하며 종료 코드는 1입니다.
+완료한 조합마다 표를 갱신합니다. 평균 ± 표준편차와 전체 OOF 지표는 서로 다른 요약입니다.
+여러 조합을 비교한 CV 점수는 모델 선택용이며, 최종 설정을 정한 후 기존 `test` 모드로 평가합니다.

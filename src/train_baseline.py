@@ -934,10 +934,10 @@ def main() -> None:
 
     parser.add_argument(
         "mode",
-        choices=["cv", "test"],
+        choices=["cv", "test", "batch-cv"],
         help=(
             "cv: 5-fold 학습·검증 / "
-            "test: 최종 학습·평가"
+            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교"
         ),
     )
 
@@ -945,7 +945,20 @@ def main() -> None:
         "--model", choices=available_models(), default=None,
         help="모델 설정 파일 대신 지정한 모델의 기본 파라미터로 실행",
     )
+    parser.add_argument("--feature-groups", nargs="+", help="batch-cv에서 사용할 그룹 키")
+    parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
     args = parser.parse_args()
+    if args.mode == "batch-cv":
+        if args.model is not None:
+            parser.error("batch-cv에서는 --model 대신 --models를 사용하세요.")
+        from batch_cv import run_batch_cv
+        try:
+            status = run_batch_cv(sys.modules[__name__], args.feature_groups, args.models)
+        except ValueError as exc:
+            parser.error(str(exc))
+        raise SystemExit(status)
+    if args.feature_groups is not None or args.models is not None:
+        parser.error("--feature-groups와 --models는 batch-cv 전용입니다.")
     if args.model is not None:
         MODEL_CONFIG = ModelConfig(name=args.model)
     metadata = model_metadata(MODEL_CONFIG)
