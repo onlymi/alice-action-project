@@ -26,8 +26,8 @@ def window_segments(times, positions, start, end):
 def extended_features(path, config, opening_config, velocity_config,
                       opening_episode, start, complete, names):
     result = {}
-    # 추가 운동 특징은 선택한 손의 손목과 팔 전체를 사용합니다.
-    motion_config = replace(velocity_config, post_velocity_group="wrist_and_arm")
+    # 일반 운동·추종 특징은 사용자가 선택한 관절 부위를 따릅니다.
+    motion_config = velocity_config
     motion_names = set(names) - {
         "finger_completion_spread_s", "opening_progress_reversal",
         "tracking_error_mae", "tracking_error_max_abs",

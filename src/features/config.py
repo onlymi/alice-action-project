@@ -10,16 +10,18 @@ from robot.joints import (
 # 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
 # 모든 항목이 주석이면 기존 통계 특징을 사용합니다.
 FEATURE_NAMES: tuple[str, ...] = (
-    "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    # "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
+    # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
-    # "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
-    # "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도
+    # "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    # "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
     # "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
-    # "pre_opening_still_duration_s",  # 개방 직전 모든 손목·팔 관절이 정지 기준을 유지한 시간(초)
-    # "post_opening_mean_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 평균 절댓값 가속도
-    # "post_opening_max_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 가속도
+    # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    # "post_opening_mean_abs_acceleration",  # 개방 완료 후 선택한 부위의 평균 절댓값 가속도
+    # "post_opening_max_abs_acceleration",  # 개방 완료 후 선택한 부위의 최대 절댓값 가속도
     # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
     # "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
     # "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
@@ -69,7 +71,8 @@ class FeatureConfig:
     pre_opening_window_seconds: float = 0.5
     post_opening_window_seconds: float = 0.5
 
-    # 완료 후 속도를 어느 부위에서 계산할지 지정합니다.
+    # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
+    # post_opening_wrist_speed / post_opening_arm_speed는 이름에 지정한 부위 사용.
     post_velocity_group: Literal[
         "wrist", "arm", "wrist_and_arm"
     ] = "wrist"
@@ -207,6 +210,23 @@ class FeatureConfig:
         return tuple(dict.fromkeys(
             self.finger_columns + self.velocity_columns
         ))
+
+    def validate_feature_selection(self, names: tuple[str, ...]) -> None:
+        """같은 부위·같은 고정 구간의 평균 속력과 이동량 중복을 방지합니다."""
+        if not names or len(set(names)) != len(names):
+            raise ValueError("특징 이름은 비어 있거나 중복되면 안 됩니다.")
+        if "post_opening_joint_travel" not in names:
+            return
+        speed_names = {"post_opening_joint_speed"}
+        if self.post_velocity_group == "wrist":
+            speed_names.add("post_opening_wrist_speed")
+        elif self.post_velocity_group == "arm":
+            speed_names.add("post_opening_arm_speed")
+        if speed_names.intersection(names):
+            raise ValueError(
+                "같은 부위의 완료 후 평균 속력과 누적 이동량은 "
+                "고정 관찰 시간의 배율 관계이므로 둘 중 하나만 선택하세요."
+            )
 
     def opening_reference_positions(self) -> tuple[dict[str, float], dict[str, float]]:
         """실제 파지 기준 또는 명시적으로 선택한 URDF 끝점을 반환합니다."""

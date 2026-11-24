@@ -7,15 +7,17 @@
 
 ```python
 FEATURE_NAMES = (
+    "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
+    "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
-    "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
-    "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도
-    "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
+    "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
+    # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
     "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
-    "pre_opening_still_duration_s",  # 개방 직전 모든 손목·팔 관절이 정지 기준을 유지한 시간(초)
-    "post_opening_mean_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 평균 절댓값 가속도
-    "post_opening_max_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 가속도
+    "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    "post_opening_mean_abs_acceleration",  # 개방 완료 후 선택한 부위의 평균 절댓값 가속도
+    "post_opening_max_abs_acceleration",  # 개방 완료 후 선택한 부위의 최대 절댓값 가속도
     "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
     "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
     "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
@@ -24,6 +26,9 @@ FEATURE_NAMES = (
 
 | 이름 | 계산 규칙 |
 |---|---|
+| `post_opening_wrist_speed` | 완료 후 창에서 손목 관절 3개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
+| `post_opening_arm_speed` | 완료 후 창에서 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
+| `post_opening_joint_speed` | 완료 후 창에서 `post_velocity_group`으로 선택한 부위의 평균 절댓값 속도 |
 | `pre_opening_joint_speed` | 시작 전 창에서 시간 가중 평균 절댓값 속도, 관절 간 평균 |
 | `post_opening_max_joint_speed` | 완료 후 창에 걸치는 시간 간격과 모든 관절의 최대 절댓값 속도 |
 | `post_opening_joint_travel` | 완료 후 창에서 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
@@ -36,8 +41,16 @@ FEATURE_NAMES = (
 | `opening_joint_velocity_std` | 시작 전 창~완료 후 창의 부호 있는 속도에 대한 시간 가중 모집단 표준편차, 관절 간 평균 |
 | `stage_duration_s__단계이름` | CSV 단계 주석이 해당 이름인 시간 간격의 길이 합; 재시도 구간도 합산 |
 
-추가 운동·추종 특징은 설정한 손의 **손목과 팔 전체**를 사용합니다.
-기존 `post_opening_joint_speed`는 기존처럼 `post_velocity_group`을 따릅니다.
+일반 운동·추종 특징은 모두 `post_velocity_group` 설정을 따릅니다.
+`"wrist"`는 손목 3개, `"arm"`은 어깨 3개·팔꿈치 1개, `"wrist_and_arm"`은 7개 전체입니다.
+`post_opening_wrist_speed`와 `post_opening_arm_speed`는 일반 설정과 관계없이 이름에 지정한 부위를 각각 계산합니다.
+따라서 두 특징을 함께 선택하면 손목과 팔의 움직임을 구분할 수 있습니다.
+
+같은 부위의 고정 관찰 구간에서는 **누적 이동량 = 관찰 시간 × 평균 절댓값 속도**입니다.
+`post_opening_joint_speed`와 `post_opening_joint_travel`은 둘 중 하나만 선택하세요.
+이동량의 선택 부위가 손목 또는 팔이면 해당 부위의 이름 있는 속력 특징과 함께 선택하는 것도 오류로 처리합니다.
+이전 실험에서 이동량은 설정과 달리 7개 전체를 사용했습니다. 수정 후에는 설정을 따르므로 이전 결과와 의미가 달라질 수 있습니다.
+실험의 특징 버전을 `motion_v3`로 변경했으며, 이전 결과는 그대로 보관됩니다.
 전후 창은 각각 `pre_opening_window_seconds`, `post_opening_window_seconds`로 정하며 기본값은 0.5초입니다.
 관절 위치는 샘플 사이에서 선형으로 변한다고 가정합니다. 위치 단위가 동일한 관절끼리 집계해야 합니다.
 가속도는 완료 후 창에 온전히 들어오는 시간 간격이 최소 2개 필요합니다.

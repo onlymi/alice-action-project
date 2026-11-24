@@ -77,6 +77,54 @@ class ExtendedFeaturesTest(unittest.TestCase):
                 self.assertAlmostEqual(values['opening_duration_s'], duration)
                 self.assertAlmostEqual(values['post_opening_joint_speed'], 2)
 
+    def test_wrist_still_arm_moving(self):
+        t = self.df.timestamp.to_numpy()
+        for source in ('action', 'state'):
+            for suffix in self.config.wrist_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = 0
+            for suffix in self.config.arm_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = 3 * t
+        self.df.to_csv(self.path, index=False)
+        # 이름으로 지정한 부위는 일반 설정이 wrist여도 각각 독립적으로 계산합니다.
+        values = self.extract(('post_opening_wrist_speed', 'post_opening_arm_speed'))
+        self.assertAlmostEqual(values['post_opening_wrist_speed'], 0)
+        self.assertAlmostEqual(values['post_opening_arm_speed'], 3)
+        for group, speed in (('wrist', 0), ('arm', 3), ('wrist_and_arm', 12 / 7)):
+            config = replace(self.config, post_velocity_group=group)
+            values = extract_episode_features(self.path, config, feature_names=(
+                'pre_opening_joint_speed', 'post_opening_joint_travel', 'post_opening_max_joint_speed'))
+            self.assertAlmostEqual(values['pre_opening_joint_speed'], speed)
+            self.assertAlmostEqual(values['post_opening_joint_travel'], .5 * speed)
+            self.assertAlmostEqual(values['post_opening_max_joint_speed'], 0 if group == 'wrist' else 3)
+
+    def test_travel_is_speed_times_window_for_every_group(self):
+        # 비선형 위치·불규칙 시간 간격에서 경계의 부분 구간까지 검증합니다.
+        self.df['timestamp'] = np.arange(len(self.df)) ** 1.2 / 10
+        t = self.df.timestamp.to_numpy()
+        for source in ('action', 'state'):
+            for i, suffix in enumerate(self.config.wrist_joint_suffixes + self.config.arm_joint_suffixes):
+                self.df[f'{source}.l_{suffix}'] = np.sin(t * (i + 1))
+        self.df.to_csv(self.path, index=False)
+        for group in ('wrist', 'arm', 'wrist_and_arm'):
+            for window in (.37, .5, .73):
+                with self.subTest(group=group, window=window):
+                    config = replace(self.config, post_velocity_group=group, post_opening_window_seconds=window)
+                    speed = extract_episode_features(self.path, config, feature_names=('post_opening_joint_speed',))
+                    travel = extract_episode_features(self.path, config, feature_names=('post_opening_joint_travel',))
+                    self.assertAlmostEqual(travel['post_opening_joint_travel'],
+                                           window * speed['post_opening_joint_speed'])
+
+    def test_redundant_speed_and_travel_rejected(self):
+        for speed in ('post_opening_joint_speed', 'post_opening_wrist_speed'):
+            with self.assertRaisesRegex(ValueError, '둘 중 하나'):
+                self.extract((speed, 'post_opening_joint_travel'))
+        # 서로 다른 부위는 중복되지 않으므로 함께 선택할 수 있습니다.
+        self.extract(('post_opening_arm_speed', 'post_opening_joint_travel'))
+        config = replace(self.config, post_velocity_group='arm')
+        with self.assertRaisesRegex(ValueError, '둘 중 하나'):
+            extract_episode_features(self.path, config, feature_names=(
+                'post_opening_arm_speed', 'post_opening_joint_travel'))
+
     def test_unknown_feature(self):
         with self.assertRaisesRegex(ValueError, "지원하지 않는 특징"):
             self.extract(("unknown_feature",))

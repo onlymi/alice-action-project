@@ -54,6 +54,11 @@ def extract_episode_features(
         - action과 state는 동일한 timestamp에 정렬되어 있어야 합니다.
         - 누락된 특징을 통계 특징이나 0으로 대체하지 않습니다.
     """
+    names = (
+        ("opening_duration_s", "post_opening_joint_speed")
+        if feature_names is None else tuple(feature_names)
+    )
+    config.validate_feature_selection(names)
     path = Path(path)
 
     opening_config = replace(
@@ -111,12 +116,6 @@ def extract_episode_features(
 
         opening_duration = complete_time - start_time
 
-        names = (
-            ("opening_duration_s", "post_opening_joint_speed")
-            if feature_names is None else tuple(feature_names)
-        )
-        if not names or len(set(names)) != len(names):
-            raise ValueError("특징 이름은 비어 있거나 중복되면 안 됩니다.")
         features = {}
         if "opening_duration_s" in names:
             features["opening_duration_s"] = float(opening_duration)
@@ -128,8 +127,24 @@ def extract_episode_features(
                 complete_time + config.post_opening_window_seconds,
             )
             features["post_opening_joint_speed"] = aggregate_joint_velocity(joint_speeds)
+        separate_speeds = {
+            "post_opening_wrist_speed": "wrist",
+            "post_opening_arm_speed": "arm",
+        }
+        for name, group in separate_speeds.items():
+            if name not in names:
+                continue
+            group_config = replace(velocity_config, post_velocity_group=group)
+            group_episode = load_episode(path, group_config)
+            joint_speeds = mean_absolute_velocity(
+                group_episode.timestamps,
+                group_episode.get_positions(group_config.velocity_columns),
+                complete_time,
+                complete_time + config.post_opening_window_seconds,
+            )
+            features[name] = aggregate_joint_velocity(joint_speeds)
         extra_names = tuple(name for name in names if name not in {
-            "opening_duration_s", "post_opening_joint_speed"
+            "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
         })
         if extra_names:
             features.update(extended_features(

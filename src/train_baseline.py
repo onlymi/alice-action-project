@@ -98,7 +98,7 @@ FEATURE_MODE = (
 )
 
 FEATURE_VERSION = (
-    "motion_v2"
+    "motion_v3"
     if USE_CUSTOM_FEATURES
     else "statistics_v1"
 )
@@ -195,6 +195,7 @@ def validate_feature_settings() -> None:
 
     # 통계 모드에서는 개방 기준값을 검사하지 않습니다.
     if USE_CUSTOM_FEATURES:
+        FEATURE_CONFIG.validate_feature_selection(ACTIVE_FEATURE_NAMES)
         FEATURE_CONFIG.validate_opening_calibration()
 
 
