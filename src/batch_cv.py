@@ -11,6 +11,7 @@ import traceback
 import pandas as pd
 
 from batch_config import FEATURE_GROUPS, MODEL_VARIANTS
+from batch_report import configuration_sections
 from models import model_metadata
 
 
@@ -47,7 +48,7 @@ def experiment_settings(baseline, features, model):
             setattr(baseline, key, value)
 
 
-def save_summary(rows, groups, models, output_dir, metrics):
+def save_summary(rows, groups, models, output_dir, metrics, snapshot):
     summary = pd.DataFrame(rows)
     summary.to_csv(output_dir / "summary.csv", index=False)
     lines = ["# 특징 그룹 × 모델 5-fold CV", "",
@@ -66,6 +67,7 @@ def save_summary(rows, groups, models, output_dir, metrics):
                   "|---|" + "---|" * len(models)]
         lines += ["| " + str(name) + " | " + " | ".join(matrix.loc[name]) + " |" for name in groups]
         lines.append("")
+    lines += configuration_sections(snapshot)
     (output_dir / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -117,7 +119,7 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
                         row["error"] = f"{type(exc).__name__}: {exc}"
                         traceback.print_exc()
             rows.append(row)
-            save_summary(rows, groups, models, output_dir, baseline.METRIC_NAMES)
+            save_summary(rows, groups, models, output_dir, baseline.METRIC_NAMES, config)
     failures = sum(row['status'] != 'success' for row in rows)
     print(f"\n비교 결과: {output_dir / 'comparison.md'} (성공 {total - failures}, 실패 {failures})")
     return 1 if failures else 0

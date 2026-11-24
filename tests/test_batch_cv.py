@@ -1,4 +1,5 @@
 import sys
+from dataclasses import asdict, replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,9 +12,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import train_baseline as baseline
 from batch_cv import experiment_settings, run_batch_cv, select_entries
 from models import ModelConfig, create_model
+from models import model_metadata
+from features.config import FEATURE_CONFIG, FEATURE_NAMES
+from batch_report import configuration_sections
 
 
 class BatchCVTest(unittest.TestCase):
+    def test_shared_feature_configuration(self):
+        self.assertIs(baseline.FEATURE_CONFIG, FEATURE_CONFIG)
+        self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, FEATURE_NAMES)
+
+    def test_report_uses_saved_settings_and_all_model_defaults(self):
+        config = asdict(replace(FEATURE_CONFIG, pre_opening_window_seconds=1.25,
+                                post_opening_window_seconds=2.75))
+        snapshot = {
+            'feature_config': config,
+            'feature_groups': {'motion': ('opening_duration_s', 'post_opening_arm_speed'),
+                               'statistics': ()},
+            'models': {'nu_linear': model_metadata(ModelConfig('nu_svm', {'kernel': 'linear'})),
+                       'nu_rbf': model_metadata(ModelConfig('nu_svm', {'kernel': 'rbf'}))},
+        }
+        report = '\n'.join(configuration_sections(snapshot))
+        self.assertIn('개방 완료 후 2.75초', report)
+        self.assertIn('개방 완료 시각 − 시작 시각', report)
+        self.assertIn('| `pre_opening_window_seconds` | `1.25` |', report)
+        self.assertIn('closed_positions', report)
+        self.assertIn('통계 특징 104개', report)
+        self.assertIn('"kernel": "linear"', report)
+        self.assertIn('"kernel": "rbf"', report)
+        self.assertIn('"nu": 0.5', report)
+        self.assertIn('resolved_parameters', report)
+
     def test_settings_restore_after_error_and_statistics_fallback(self):
         before = (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE)
         with self.assertRaises(RuntimeError):
@@ -59,6 +88,7 @@ class BatchCVTest(unittest.TestCase):
             self.assertAlmostEqual(summary.iloc[1].accuracy_std, np.std([.5, .75], ddof=1))
             self.assertEqual(pd.read_csv(folder / 'matrix_accuracy.csv', index_col=0).shape, (2, 2))
             self.assertIn('실패', (folder / 'comparison.md').read_text())
+            self.assertIn('특징 계산 기준 (실제 적용값)', (folder / 'comparison.md').read_text())
         self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, original)
 
 

@@ -18,6 +18,9 @@ class ExtendedFeaturesTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / 'episode.csv'
         self.config = FeatureConfig(
+            # 합성 데이터는 전후 0.5초 창에 맞춰 만들어져 있습니다.
+            pre_opening_window_seconds=0.5,
+            post_opening_window_seconds=0.5,
             finger_joint_suffixes=('hand_index', 'hand_middle'),
             closed_positions={'hand_index': 0, 'hand_middle': 0},
             open_positions={'hand_index': 1, 'hand_middle': 1},

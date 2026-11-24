@@ -1,0 +1,31 @@
+"""보고서에서 사용하는 특징 의미와 실제 관찰 구간 설명."""
+
+
+def describe_feature(name, config):
+    unit = config['position_unit']
+    pre = config['pre_opening_window_seconds']
+    post = config['post_opening_window_seconds']
+    group = {'wrist': '손목', 'arm': '팔', 'wrist_and_arm': '손목+팔'}[config['post_velocity_group']]
+    before = f'개방 시작 직전 {pre}초'
+    after = f'개방 완료 후 {post}초'
+    descriptions = {
+        'opening_duration_s': '개방 완료 시각 − 시작 시각. 단위: 초.',
+        'post_opening_wrist_speed': f'{after}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_arm_speed': f'{after}, 팔 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_joint_speed': f'{after}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_joint_speed': f'{before}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_max_joint_speed': f'{after}, {group}의 모든 구간·관절 중 최대 절댓값 속력. 단위: {unit}/s.',
+        'post_opening_joint_travel': f'{after}, {group} 관절별 누적 절대 이동량의 관절 간 평균. 단위: {unit}. 같은 부위 평균 속력 × 관찰 길이와 동일.',
+        'finger_completion_spread_s': '손가락별 완료 유지 조건을 만족한 최초 시각의 최대 − 최소. 단위: 초.',
+        'opening_progress_reversal': '개방 시작~완료 사이 손가락별 진행도 감소량 합계의 평균. 무차원.',
+        'pre_opening_still_duration_s': f'에피소드 시작~개방 시작 범위에서, 개방 직전 {group}의 모든 관절이 정지 속력 기준 이하로 연속 유지된 시간. pre 창 길이로 제한하지 않음. 단위: 초.',
+        'post_opening_mean_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도를 중점에 배치하여 차분. {group} 관절별 시간 가중 평균 절댓값 가속도의 평균. 단위: {unit}/s².',
+        'post_opening_max_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도의 중점 차분으로 구한 {group} 최대 절댓값 가속도. 단위: {unit}/s².',
+        'tracking_error_mae': f'개방 시작~완료 샘플에서 {group}의 action − state 절댓값 평균. 단위: {unit}.',
+        'tracking_error_max_abs': f'개방 시작~완료 샘플에서 {group}의 action − state 최대 절댓값. 단위: {unit}.',
+        'opening_joint_velocity_std': f'{before}~{after}, {group} 관절별 부호 있는 속도의 시간 가중 표준편차 평균. 단위: {unit}/s.',
+    }
+    if name.startswith('stage_duration_s__'):
+        stage = name.removeprefix('stage_duration_s__')
+        return f'단계 주석 컬럼 {config["stage_column"]}에서 {stage}로 표시된 샘플부터 다음 샘플까지의 시간 합. 단위: 초.'
+    return descriptions.get(name, '사용자 정의 특징: 추출 구현에서 계산 정의를 확인하세요.')

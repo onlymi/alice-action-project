@@ -22,7 +22,7 @@
 |---|---|
 | `src/batch_config.py`의 `FEATURE_GROUPS` | 일괄 실행에 사용할 특징 묶음 |
 | `src/batch_config.py`의 `MODEL_VARIANTS` | 일괄 실행에 사용할 모델과 파라미터 |
-| `src/train_baseline.py`의 `FEATURE_CONFIG` | 공통 계산 조건: 손, action/state, 단위, 개방 기준, 관찰 길이 |
+| `src/features/config.py`의 `FEATURE_CONFIG` | 공통 계산 조건: 손, action/state, 단위, 개방 기준, 관찰 길이 |
 | `src/features/config.py`의 `FEATURE_NAMES` | 기존 단일 `cv`·`test`에서 사용할 특징 |
 | `src/models/config.py`의 `MODEL_CONFIG` | 기존 단일 `cv`·`test`에서 사용할 모델 |
 
@@ -54,7 +54,7 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
 그룹 안의 특징 순서가 모델 입력 순서입니다.
 `opening_duration_s`는 에피소드 전체 시간이 아니라 **개방 완료 시각 − 개방 시작 시각**입니다.
 손목·팔 속력은 각 부위 관절의 개방 완료 후 평균 절댓값 속력입니다.
-기본 관찰 길이는 `FEATURE_CONFIG.post_opening_window_seconds`의 0.5초입니다.
+현재 완료 후 관찰 길이는 `FEATURE_CONFIG.post_opening_window_seconds`의 2초입니다.
 
 통계 특징 104개도 비교하려면 다음 항목을 추가합니다.
 
@@ -227,3 +227,21 @@ OOF는 각 에피소드를 학습에 사용하지 않은 Fold에서 얻은 예�
 이때 `--model nu_svm`을 붙이면 설정 파일의 파라미터 대신 기본 RBF 커널로 실행하므로,
 선택한 linear 커널 설정을 사용하려면 위처럼 옵션 없이 실행합니다.
 CV는 모델 선택에 사용하고, 고정 Test 결과를 보면서 특징·파라미터를 반복 조정하지 않습니다.
+
+## 9. 비교 보고서의 설정·설명
+
+`comparison.md`에는 점수 표 아래에 다음 내용을 함께 기록합니다.
+
+- 그룹별 입력 특징과 순서, 선택한 각 특징의 의미·실제 관찰 구간·단위
+- 개방 시작·완료 비율, 유지 시간, 개방 전후 관찰 길이
+- 사용 손, 입력 종류, 관절 목록, 시간 배율, 닫힘·열림 기준값 등 전체 공통 설정
+- 각 모델의 명시 파라미터와 기본값을 포함한 실제 전체 파라미터, 구현 및 라이브러리 버전
+
+공통 특징 설정은 `src/features/config.py`에서만 관리합니다.
+`FeatureConfig`의 기본값을 사용하고, 같은 파일 아래 `FEATURE_CONFIG`에는 데이터 고유의
+source·관절·보정값 등 필요한 예외만 지정합니다. `train_baseline.py`에서는 값을 재지정하지 않습니다.
+현재 개방 전 1초·완료 후 2초 설정은 실제 실행에도 적용됩니다.
+완료 후 2초가 원본 에피소드에 남아 있지 않으면 기존 정책대로 오류를 기록합니다.
+
+보고서 설정은 해당 실행의 `batch_config.json`과 같은 스냅샷입니다.
+이 변경은 새 실행부터 적용되며 기존 결과 파일은 자동으로 다시 작성하지 않습니다.

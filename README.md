@@ -3,7 +3,7 @@
 
 `src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면
 `train_baseline.py`가 해당 특징만 추출합니다. 빈 튜플은 기존 통계 모드를 유지합니다.
-동작 특징에는 `train_baseline.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
+동작 특징에는 `features/config.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
 
 ```python
 FEATURE_NAMES = (
@@ -51,7 +51,7 @@ FEATURE_NAMES = (
 이동량의 선택 부위가 손목 또는 팔이면 해당 부위의 이름 있는 속력 특징과 함께 선택하는 것도 오류로 처리합니다.
 이전 실험에서 이동량은 설정과 달리 7개 전체를 사용했습니다. 수정 후에는 설정을 따르므로 이전 결과와 의미가 달라질 수 있습니다.
 실험의 특징 버전을 `motion_v3`로 변경했으며, 이전 결과는 그대로 보관됩니다.
-전후 창은 각각 `pre_opening_window_seconds`, `post_opening_window_seconds`로 정하며 기본값은 0.5초입니다.
+전후 창은 각각 `pre_opening_window_seconds`, `post_opening_window_seconds`로 정하며 현재 기본값은 개방 전 1초, 개방 완료 후 2초입니다.
 관절 위치는 샘플 사이에서 선형으로 변한다고 가정합니다. 위치 단위가 동일한 관절끼리 집계해야 합니다.
 가속도는 완료 후 창에 온전히 들어오는 시간 간격이 최소 2개 필요합니다.
 실제 관절 단위·샘플링 노이즈에 따라 해석이 달라지므로 단위와 필터링 조건을 확인하세요.
@@ -63,7 +63,7 @@ FEATURE_NAMES = (
 CSV에 `stage` 같은 단계 주석 컬럼을 추가하고 다음과 같이 설정합니다.
 
 ```python
-# train_baseline.py의 FEATURE_CONFIG에 추가
+# features/config.py의 FEATURE_CONFIG에 추가
 stage_column="stage",
 stage_names=("approach", "grasp", "lift", "release"),
 # config.py의 FEATURE_NAMES에는 원하는 항목 추가
@@ -137,7 +137,7 @@ outputs/baseline/
 `MODEL_VARIANTS`에 M개 모델 설정을 남기면 N×M개 조합을 실행합니다.
 각 조합에서 기존과 동일한 5-fold CV를 수행하며 고정 Test는 사용하지 않습니다.
 단일 실행의 `FEATURE_NAMES`·`MODEL_CONFIG`는 변경하지 않습니다.
-손·입력 종류·개방 기준·관찰 길이는 기존 `train_baseline.py`의 `FEATURE_CONFIG`를 공유합니다.
+손·입력 종류·개방 기준·관찰 길이는 기존 `features/config.py`의 `FEATURE_CONFIG`를 공유합니다.
 
 ```sh
 .venv/bin/python src/train_baseline.py batch-cv
@@ -155,7 +155,7 @@ outputs/baseline/
 
 결과는 `outputs/baseline/batch_cv/실행시각/`에 저장됩니다.
 
-- `comparison.md`: 특징 그룹 × 모델 비교 표. 지표별 Fold 평균 ± 표본 표준편차
+- `comparison.md`: 지표별 비교 표, 특징 설명·계산 기준, 모델별 전체 적용 파라미터
 - `matrix_지표명.csv`: accuracy, balanced_accuracy, macro_f1, failure_recall 비교 표
 - `summary.csv`: 조합별 상태, 오류, Fold 평균·표준편차 및 전체 OOF 지표
 - `batch_config.json`: 특징 그룹, 모델별 실제 파라미터, 공통 특징 조건 기록
