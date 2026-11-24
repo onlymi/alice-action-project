@@ -61,7 +61,11 @@ def read_settings():
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
         if 'model' in data:
-            data['model'] = validate_model(data['model'], 'model')
+            # 단독 모델 미선택은 CLI에서 안내합니다. batch-cv는 독립 목록을 사용합니다.
+            if data['model'] is None or data['model'] == {}:
+                data['model'] = None
+            else:
+                data['model'] = validate_model(data['model'], 'model')
         if 'feature_names' in data:
             data['feature_names'] = validate_value(data['feature_names'], tuple[str, ...], 'feature_names')
         if 'feature_config' in data and not isinstance(data['feature_config'], dict):

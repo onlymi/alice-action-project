@@ -125,7 +125,8 @@ outputs/baseline/
 .venv/bin/python src/train_baseline.py cv --model kmeans
 ```
 
-`--model`을 생략하면 설정 파일의 이름·파라미터를 사용하고, 지정하면 해당 모델의 기본값을 사용합니다.
+`--model`을 생략하면 로컬 설정 파일의 이름·파라미터를 사용하고, 지정하면 해당 모델의 기본 파라미터를 사용합니다.
+단독 실행의 기본 모델은 없습니다. 로컬 모델이 없거나 이름이 비어 있으면 “모델을 선택하세요” 안내 후 학습 전에 종료합니다.
 결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
 실제 모델 설정은 `model_config.json`에 남깁니다.
 모델별 설명, 최종 Test 실행, 새 모델 등록 방법은 [models README](src/models/README.md)를 참고하세요.

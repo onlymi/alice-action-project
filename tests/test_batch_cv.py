@@ -46,7 +46,7 @@ class BatchCVTest(unittest.TestCase):
     def test_settings_restore_after_error_and_statistics_fallback(self):
         before = (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE)
         with self.assertRaises(RuntimeError):
-            with experiment_settings(baseline, (), ModelConfig()):
+            with experiment_settings(baseline, (), ModelConfig(name="lda")):
                 self.assertEqual(len(baseline.ACTIVE_FEATURE_NAMES), 104)
                 self.assertEqual(baseline.FEATURE_MODE, 'statistics')
                 raise RuntimeError('test')
@@ -69,7 +69,7 @@ class BatchCVTest(unittest.TestCase):
 
     def test_cartesian_product_failure_summary_and_restore(self):
         groups = {'a': ('post_opening_arm_speed',), 'b': ('post_opening_wrist_speed',)}
-        models = {'lda': ModelConfig(), 'nu_linear': ModelConfig('nu_svm', {'kernel': 'linear'})}
+        models = {'lda': ModelConfig(name="lda"), 'nu_linear': ModelConfig('nu_svm', {'kernel': 'linear'})}
         calls = []
         original = baseline.ACTIVE_FEATURE_NAMES
         def fake_cv(folder):

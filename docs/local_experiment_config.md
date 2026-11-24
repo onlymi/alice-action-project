@@ -13,6 +13,8 @@
 cp -n experiment.example.json experiment.local.json
 ```
 
+템플릿의 `model.name`은 비어 있습니다. 단독 실행 전에 사용할 모델을 명시적으로 선택하세요.
+
 JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표를 허용하지 않습니다.
 `experiment.example.json`은 Git으로 공유되는 템플릿, `experiment.local.json`은 개인 실행 설정입니다.
 
@@ -91,7 +93,9 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 2. `experiment.local.json`의 설정
 3. CLI 옵션 (`--model` 또는 비교 목록 선택 옵션)
 
-최상위 항목을 생략하면 해당 기본값을 유지합니다.
+단독 모델에는 기본값이 없습니다. `model` 생략·null·빈 객체 또는 빈 `model.name`이면
+`cv`·`test`는 “모델을 선택하세요” 안내 후 종료합니다. `--model`로 선택할 수도 있습니다.
+그 외 최상위 항목을 생략하면 해당 기본값을 유지합니다.
 `feature_config`는 필드별로 덮어쓰지만, `closed_positions` 같은 딕셔너리 필드는
 필드 전체를 교체하므로 필요한 관절 값을 모두 적어야 합니다.
 단독 `model`을 지정하면 `parameters` 생략 시 그 모델의 기본 파라미터를 사용합니다.
@@ -116,6 +120,7 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 
 `experiment.*.local.json`도 Git에서 제외됩니다.
 환경변수로 파일을 지정했는데 파일이 없으면 오류로 종료합니다.
-기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 기존 코드 기본값으로 실행합니다.
+기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 특징·비교 목록은 코드 기본값을 사용합니다.
+단독 `cv`·`test`는 모델을 선택해야 하며, `batch-cv`는 독립된 비교 모델 목록을 사용합니다.
 
 설정 구조·계산 로직을 변경할 때만 소스 코드를 수정하고 커밋하면 됩니다.

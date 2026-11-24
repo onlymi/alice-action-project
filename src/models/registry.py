@@ -38,6 +38,8 @@ def available_models() -> tuple[str, ...]:
 
 def create_model(config: ModelConfig) -> Pipeline:
     """호출할 때마다 독립적인 정규화기와 분류기를 반환합니다."""
+    if config is None or not config.name.strip():
+        raise ValueError("모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
     if config.name not in _REGISTRY:
         raise ValueError(f"알 수 없는 모델: {config.name}. 선택 가능: {', '.join(available_models())}")
     try:

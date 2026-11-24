@@ -49,8 +49,8 @@ class ModelsTest(unittest.TestCase):
                 json.dumps(restored['model_config'], allow_nan=False)
 
     def test_new_pipelines_do_not_share_fitted_state(self):
-        a = create_model(ModelConfig())
-        b = create_model(ModelConfig())
+        a = create_model(ModelConfig(name="lda"))
+        b = create_model(ModelConfig(name="lda"))
         a.fit(self.X, self.y)
         self.assertFalse(hasattr(b.named_steps['scaler'], 'mean_'))
         np.testing.assert_allclose(a.named_steps['scaler'].mean_, self.X.mean(axis=0))
@@ -63,7 +63,7 @@ class ModelsTest(unittest.TestCase):
         self.assertEqual(metadata['resolved_parameters']['C'], 2)
         self.assertEqual(metadata['resolved_parameters']['gamma'], .2)
         self.assertEqual(metadata['resolved_parameters']['kernel'], 'rbf')
-        self.assertEqual(model_metadata(ModelConfig())['resolved_parameters']['shrinkage'], 'auto')
+        self.assertEqual(model_metadata(ModelConfig(name="lda"))['resolved_parameters']['shrinkage'], 'auto')
 
     def test_decision_tree_defaults_and_parameter_override(self):
         defaults = model_metadata(ModelConfig(name='decision_tree'))['resolved_parameters']
@@ -121,6 +121,9 @@ class ModelsTest(unittest.TestCase):
             KMeansClassifier(n_clusters=100).fit(self.X, self.y)
 
     def test_unknown_models_and_parameters(self):
+        for config in (None, ModelConfig(name=''), ModelConfig(name='   ')):
+            with self.assertRaisesRegex(ValueError, '모델을 선택하세요'):
+                create_model(config)
         with self.assertRaisesRegex(ValueError, '알 수 없는 모델'):
             create_model(ModelConfig(name='unknown'))
         with self.assertRaisesRegex(ValueError, '파라미터'):

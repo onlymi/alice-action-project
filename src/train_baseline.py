@@ -923,7 +923,12 @@ def main() -> None:
         parser.error("--feature-groups와 --models는 batch-cv 전용입니다.")
     if args.model is not None:
         MODEL_CONFIG = ModelConfig(name=args.model)
-    metadata = model_metadata(MODEL_CONFIG)
+    if MODEL_CONFIG is None or not MODEL_CONFIG.name.strip():
+        parser.error("모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+    try:
+        metadata = model_metadata(MODEL_CONFIG)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     started_at = datetime.now().astimezone()
 

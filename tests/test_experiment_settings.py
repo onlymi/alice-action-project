@@ -14,6 +14,47 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ExperimentSettingsTest(unittest.TestCase):
+    def test_single_run_requires_explicit_model_before_creating_outputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'experiment.json'
+            for config in ({}, {'model': None}, {'model': {}},
+                           {'model': {'name': ''}}, {'model': {'name': '   '}}):
+                path.write_text(json.dumps(config))
+                for mode in ('cv', 'test'):
+                    result = subprocess.run([sys.executable, 'src/train_baseline.py', mode],
+                        cwd=ROOT, env={**os.environ, 'ALICE_EXPERIMENT_CONFIG': str(path)},
+                        capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn('모델을 선택하세요', result.stderr)
+                    self.assertNotIn('Traceback', result.stderr)
+
+    def test_cli_selection_and_batch_do_not_require_single_model(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'experiment.json'
+            path.write_text('{}')
+            result = subprocess.run([sys.executable, '-c', '''
+import sys
+sys.path.insert(0, 'src')
+import train_baseline as b
+from unittest.mock import patch
+assert b.MODEL_CONFIG is None
+# batch-cv는 단독 모델 미선택 상태에서도 비교 실행기로 전달합니다.
+sys.argv = ['train_baseline.py', 'batch-cv']
+with patch('batch_cv.run_batch_cv', return_value=0) as run:
+    try: b.main()
+    except SystemExit as exc: assert exc.code == 0
+    run.assert_called_once()
+# CLI로 선택한 모델은 메타데이터 검사까지 통과합니다. 실제 학습은 하지 않습니다.
+sys.argv = ['train_baseline.py', 'cv', '--model', 'lda']
+with patch.object(b, 'model_metadata', side_effect=RuntimeError('selected')) as metadata:
+    try: b.main()
+    except RuntimeError as exc: assert str(exc) == 'selected'
+    else: raise AssertionError('CLI model not selected')
+    assert metadata.call_args.args[0].name == 'lda'
+'''], cwd=ROOT, env={**os.environ, 'ALICE_EXPERIMENT_CONFIG': str(path)},
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_local_file_controls_all_execution_settings(self):
         config = {
             'model': {'name': 'kmeans', 'parameters': {'n_clusters': 3}},
