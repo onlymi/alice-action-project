@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from features.config import EXTENDED_FEATURE_NAMES, FeatureConfig
+from features.config import FeatureConfig
 from features.extractor import extract_episode_features
 
 
@@ -37,7 +37,14 @@ class ExtendedFeaturesTest(unittest.TestCase):
         return extract_episode_features(self.path, self.config, feature_names=names)
 
     def test_constant_velocity_and_stages(self):
-        names = EXTENDED_FEATURE_NAMES + ('stage_duration_s__approach', 'stage_duration_s__release')
+        names = (
+            "pre_opening_joint_speed", "post_opening_max_joint_speed",
+            "post_opening_joint_travel", "finger_completion_spread_s",
+            "opening_progress_reversal", "pre_opening_still_duration_s",
+            "post_opening_mean_abs_acceleration", "post_opening_max_abs_acceleration",
+            "tracking_error_mae", "tracking_error_max_abs", "opening_joint_velocity_std",
+            "stage_duration_s__approach", "stage_duration_s__release",
+        )
         values = self.extract(names)
         self.assertEqual(tuple(values), names)
         expected = {
@@ -52,6 +59,10 @@ class ExtendedFeaturesTest(unittest.TestCase):
         for name, value in expected.items():
             with self.subTest(name=name):
                 self.assertAlmostEqual(values[name], value)
+
+    def test_unknown_feature(self):
+        with self.assertRaisesRegex(ValueError, "지원하지 않는 특징"):
+            self.extract(("unknown_feature",))
 
     def test_original_call(self):
         values = extract_episode_features(self.path, self.config)

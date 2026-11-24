@@ -2,26 +2,22 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 
-# 선택 가능한 추가 특징입니다. FEATURE_NAMES에 필요한 이름을 넣으세요.
-EXTENDED_FEATURE_NAMES = (
-    "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
-    "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도
-    "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
-    "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
-    "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
-    "pre_opening_still_duration_s",  # 개방 직전 모든 손목·팔 관절이 정지 기준을 유지한 시간(초)
-    "post_opening_mean_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 평균 절댓값 가속도
-    "post_opening_max_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 가속도
-    "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
-    "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
-    "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
-)
-
-# 모델 입력에 사용할 특징 순서입니다.
+# 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
+# 모든 항목이 주석이면 기존 통계 특징을 사용합니다.
 FEATURE_NAMES: tuple[str, ...] = (
     # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
     # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
-    # 추가 특징은 위 EXTENDED_FEATURE_NAMES에서 골라 넣으세요.
+    # "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
+    # "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도
+    # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
+    # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
+    # "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
+    # "pre_opening_still_duration_s",  # 개방 직전 모든 손목·팔 관절이 정지 기준을 유지한 시간(초)
+    # "post_opening_mean_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 평균 절댓값 가속도
+    # "post_opening_max_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 가속도
+    # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
+    # "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
+    # "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
     # "stage_duration_s__approach",  # 접근 단계의 총 소요 시간(초)
     # "stage_duration_s__grasp",  # 잡기 단계의 총 소요 시간(초)
     # "stage_duration_s__lift",  # 들기 단계의 총 소요 시간(초)

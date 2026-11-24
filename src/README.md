@@ -1,0 +1,21 @@
+# 소스 코드
+
+관절 시계열 데이터의 분할, 특징 추출, 성공·실패 분류 실험을 담당합니다.
+
+| 파일·폴더 | 역할 |
+|---|---|
+| `train_baseline.py` | 분할 CSV를 읽고 특징을 추출한 뒤 StandardScaler와 LDA로 교차검증 또는 최종 테스트를 실행합니다. 특징표·예측·평가 지표·모델·설정·로그를 저장합니다. |
+| [dataset_split/](dataset_split/README.md) | 원본 에피소드를 고정 Test와 Development 및 5개 교차검증 Fold로 나눕니다. |
+| [features/](features/README.md) | 에피소드의 개방 이벤트와 관절 움직임에서 숫자 특징을 계산합니다. |
+| [data_augmentation/](data_augmentation/README.md) | 데이터 증강 설계 문서와 향후 구현용 파일을 보관합니다. 현재 증강 코드는 미구현입니다. |
+| `README.md` | 소스 폴더의 구성 안내입니다. |
+
+프로젝트 루트에서 실행합니다.
+
+```sh
+.venv/bin/python src/train_baseline.py cv
+.venv/bin/python src/train_baseline.py test
+```
+
+`cv`는 Development 교차검증, `test`는 Development 전체 학습 후 고정 Test 평가입니다.
+실험 결과는 `outputs/baseline/` 아래 실행별 폴더에 저장됩니다.

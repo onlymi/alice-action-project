@@ -4,7 +4,6 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from .config import EXTENDED_FEATURE_NAMES
 from .episode import load_episode
 from .events import calculate_opening_progress
 from .kinematics import calculate_joint_velocity, validate_time_positions
@@ -26,11 +25,6 @@ def window_segments(times, positions, start, end):
 
 def extended_features(path, config, opening_config, velocity_config,
                       opening_episode, start, complete, names):
-    unknown = set(names) - set(EXTENDED_FEATURE_NAMES) - {
-        f"stage_duration_s__{name}" for name in config.stage_names
-    }
-    if unknown:
-        raise ValueError(f"지원하지 않는 특징: {sorted(unknown)}")
     result = {}
     # 추가 운동 특징은 선택한 손의 손목과 팔 전체를 사용합니다.
     motion_config = replace(velocity_config, post_velocity_group="wrist_and_arm")
@@ -130,7 +124,12 @@ def extended_features(path, config, opening_config, velocity_config,
         dt = np.diff(opening_episode.timestamps)
         for name in stage_names:
             stage = name.removeprefix("stage_duration_s__")
+            if stage not in config.stage_names:
+                raise ValueError(f"설정되지 않은 단계: {stage}")
             if not (labels.astype(str) == stage).any():
                 raise ValueError(f"단계 주석에서 {stage} 단계를 찾지 못했습니다.")
             result[name] = dt[labels.astype(str).to_numpy()[:-1] == stage].sum()
+    unknown = set(names) - result.keys()
+    if unknown:
+        raise ValueError(f"지원하지 않는 특징: {sorted(unknown)}")
     return {name: float(result[name]) for name in names}
