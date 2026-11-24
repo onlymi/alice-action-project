@@ -9,6 +9,7 @@ import numpy as np
 from .config import FeatureConfig
 from .episode import load_episode
 from .events import detect_opening
+from .extended import extended_features
 from .kinematics import (
     aggregate_joint_velocity,
     mean_absolute_velocity,
@@ -19,11 +20,13 @@ def extract_episode_features(
     path: Path,
     config: FeatureConfig,
     *,
+    feature_names: tuple[str, ...] | None = None,
     opening_source: Literal["action", "state"] | None = None,
     velocity_source: Literal["action", "state"] | None = None,
 ) -> dict[str, float]:
     """
-    에피소드 하나에서 두 특징을 추출합니다.
+    에피소드 하나에서 선택한 특징을 추출합니다.
+    feature_names를 생략하면 기존 두 특징을 반환합니다.
 
     반환:
         {
@@ -108,28 +111,32 @@ def extract_episode_features(
 
         opening_duration = complete_time - start_time
 
-        velocity_positions = velocity_episode.get_positions(
-            velocity_config.velocity_columns
+        names = (
+            ("opening_duration_s", "post_opening_joint_speed")
+            if feature_names is None else tuple(feature_names)
         )
-
-        joint_speeds = mean_absolute_velocity(
-            timestamps=velocity_episode.timestamps,
-            positions=velocity_positions,
-            start_time=complete_time,
-            end_time=(
-                complete_time
-                + config.post_opening_window_seconds
-            ),
-        )
-
-        post_opening_speed = aggregate_joint_velocity(
-            joint_speeds
-        )
-
-        features = {
-            "opening_duration_s": float(opening_duration),
-            "post_opening_joint_speed": post_opening_speed,
-        }
+        if not names or len(set(names)) != len(names):
+            raise ValueError("특징 이름은 비어 있거나 중복되면 안 됩니다.")
+        features = {}
+        if "opening_duration_s" in names:
+            features["opening_duration_s"] = float(opening_duration)
+        if "post_opening_joint_speed" in names:
+            joint_speeds = mean_absolute_velocity(
+                velocity_episode.timestamps,
+                velocity_episode.get_positions(velocity_config.velocity_columns),
+                complete_time,
+                complete_time + config.post_opening_window_seconds,
+            )
+            features["post_opening_joint_speed"] = aggregate_joint_velocity(joint_speeds)
+        extra_names = tuple(name for name in names if name not in {
+            "opening_duration_s", "post_opening_joint_speed"
+        })
+        if extra_names:
+            features.update(extended_features(
+                path, config, opening_config, velocity_config,
+                opening_episode, start_time, complete_time, extra_names,
+            ))
+        features = {name: features[name] for name in names}
 
         if not np.isfinite(list(features.values())).all():
             raise ValueError("특징값에 NaN 또는 무한대가 있습니다.")

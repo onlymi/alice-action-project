@@ -1,1 +1,66 @@
 # alice-action-project
+### 추가 동작 특징 선택
+
+`src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면
+`train_baseline.py`가 해당 특징만 추출합니다. 빈 튜플은 기존 통계 모드를 유지합니다.
+동작 특징에는 `train_baseline.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
+
+```python
+FEATURE_NAMES = (
+    "opening_duration_s",
+    "pre_opening_joint_speed",
+    "post_opening_max_joint_speed",
+    "post_opening_joint_travel",
+    "finger_completion_spread_s",
+    "opening_progress_reversal",
+    "pre_opening_still_duration_s",
+    "post_opening_mean_abs_acceleration",
+    "post_opening_max_abs_acceleration",
+    "tracking_error_mae",
+    "tracking_error_max_abs",
+    "opening_joint_velocity_std",
+)
+```
+
+| 이름 | 계산 규칙 |
+|---|---|
+| `pre_opening_joint_speed` | 시작 전 창에서 시간 가중 평균 절댓값 속도, 관절 간 평균 |
+| `post_opening_max_joint_speed` | 완료 후 창에 걸치는 시간 간격과 모든 관절의 최대 절댓값 속도 |
+| `post_opening_joint_travel` | 완료 후 창에서 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
+| `finger_completion_spread_s` | 시작 이후 손가락별 완료 기준·유지 시간을 처음 충족한 구간 시작 시각의 범위 |
+| `opening_progress_reversal` | 개방 시작~완료 샘플에서 진행도 감소량의 합, 손가락 간 평균 |
+| `pre_opening_still_duration_s` | 시작 직전 모든 관절 속력이 기준 이하인 연속 구간 길이; 에피소드 시작까지 탐색 |
+| `post_opening_mean_abs_acceleration` | 구간 속도를 시간 중점에 놓고 차분; 중점 사이 시간으로 가중 평균 후 관절 간 평균 |
+| `post_opening_max_abs_acceleration` | 위 가속도의 모든 관절·시간 최대 절댓값 |
+| `tracking_error_mae` / `tracking_error_max_abs` | 개방 시작~완료 샘플에서 같은 관절의 action−state 절댓값 평균 / 최대 |
+| `opening_joint_velocity_std` | 시작 전 창~완료 후 창의 부호 있는 속도에 대한 시간 가중 모집단 표준편차, 관절 간 평균 |
+| `stage_duration_s__단계이름` | CSV 단계 주석이 해당 이름인 시간 간격의 길이 합; 재시도 구간도 합산 |
+
+추가 운동·추종 특징은 설정한 손의 **손목과 팔 전체**를 사용합니다.
+기존 `post_opening_joint_speed`는 기존처럼 `post_velocity_group`을 따릅니다.
+전후 창은 각각 `pre_opening_window_seconds`, `post_opening_window_seconds`로 정하며 기본값은 0.5초입니다.
+관절 위치는 샘플 사이에서 선형으로 변한다고 가정합니다. 위치 단위가 동일한 관절끼리 집계해야 합니다.
+가속도는 완료 후 창에 온전히 들어오는 시간 간격이 최소 2개 필요합니다.
+실제 관절 단위·샘플링 노이즈에 따라 해석이 달라지므로 단위와 필터링 조건을 확인하세요.
+
+정지 시간을 선택할 때는 `FEATURE_CONFIG`에 `still_speed_threshold`를 지정하세요.
+기준 단위는 관절 위치 단위/초이며 임의의 기본 임계값은 사용하지 않습니다.
+
+작업 단계 시간은 관절값만으로 접근·잡기·들기를 추정하지 않습니다.
+CSV에 `stage` 같은 단계 주석 컬럼을 추가하고 다음과 같이 설정합니다.
+
+```python
+# train_baseline.py의 FEATURE_CONFIG에 추가
+stage_column="stage",
+stage_names=("approach", "grasp", "lift", "release"),
+# config.py의 FEATURE_NAMES에는 원하는 항목 추가
+# "stage_duration_s__approach", "stage_duration_s__grasp", ...
+```
+
+각 행의 단계는 해당 시각부터 다음 행 시각까지 적용됩니다. 마지막 행 이후 시간은 계산하지 않습니다.
+요청한 단계가 없거나 주석·관절 데이터가 누락되거나 관찰 창이 부족하면 오류를 반환합니다.
+`action`과 `state`는 같은 시각에 정렬되고 같은 단위여야 하며, 추종 오차에 별도 지연 보정은 적용하지 않습니다.
+직접 호출할 때는 `extract_episode_features(path, config, feature_names=(...))`로 선택합니다.
+`feature_names`를 생략하면 기존 두 특징을 반환합니다.
+
+검증: `.venv/bin/python -m unittest discover -s tests -v`

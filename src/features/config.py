@@ -2,6 +2,16 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 
+# 선택 가능한 추가 특징입니다. FEATURE_NAMES에 필요한 이름을 넣으세요.
+EXTENDED_FEATURE_NAMES = (
+    "pre_opening_joint_speed", "post_opening_max_joint_speed",
+    "post_opening_joint_travel", "finger_completion_spread_s",
+    "opening_progress_reversal", "pre_opening_still_duration_s",
+    "post_opening_mean_abs_acceleration", "post_opening_max_abs_acceleration",
+    "tracking_error_mae", "tracking_error_max_abs",
+    "opening_joint_velocity_std",
+)
+
 # 모델 입력에 사용할 특징 순서입니다.
 FEATURE_NAMES: tuple[str, ...] = ()
 
@@ -59,6 +69,14 @@ class FeatureConfig:
         "wrist", "arm", "wrist_and_arm"
     ] = "wrist"
 
+    # 정지 판정: 선택한 모든 손목·팔 관절의 절댓값 속도가 이 값 이하.
+    # 관절 위치 단위/초로, 실제 단위를 확인해 지정하세요.
+    still_speed_threshold: float | None = None
+
+    # 단계별 시간은 CSV의 명시적 단계 주석을 사용합니다.
+    stage_column: str | None = None
+    stage_names: tuple[str, ...] = ()
+
     # 손가락별 닫힘·열림 기준 위치입니다.
     # 키는 "hand_index" 같은 suffix를 사용합니다.
     # 값을 임의로 넣지 않고, 확인 후 입력하세요.
@@ -66,6 +84,26 @@ class FeatureConfig:
     open_positions: dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        import math
+
+        for value in (
+            self.timestamp_scale_to_seconds, self.opening_hold_seconds,
+            self.pre_opening_window_seconds, self.post_opening_window_seconds,
+        ):
+            if not math.isfinite(value):
+                raise ValueError("시간 설정은 유한해야 합니다.")
+        if self.still_speed_threshold is not None and (
+            not math.isfinite(self.still_speed_threshold)
+            or self.still_speed_threshold < 0
+        ):
+            raise ValueError("정지 속력 기준은 유한한 0 이상 값이어야 합니다.")
+        if len(set(self.stage_names)) != len(self.stage_names) or any(
+            not isinstance(name, str) or not name.strip() for name in self.stage_names
+        ):
+            raise ValueError("단계 이름은 비어 있지 않고 중복되지 않아야 합니다.")
+        if self.stage_names and not self.stage_column:
+            raise ValueError("단계 이름을 사용하려면 stage_column이 필요합니다.")
+
         if self.hand not in {"left", "right"}:
             raise ValueError("hand는 left 또는 right여야 합니다.")
 

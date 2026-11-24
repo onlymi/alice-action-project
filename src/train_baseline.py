@@ -66,7 +66,7 @@ FEATURE_MODE = (
 )
 
 FEATURE_VERSION = (
-    "motion_v1"
+    "motion_v2"
     if USE_CUSTOM_FEATURES
     else "statistics_v1"
 )
@@ -364,6 +364,7 @@ def load_dataset(
             features = extract_episode_features(
                 path,
                 FEATURE_CONFIG,
+                feature_names=ACTIVE_FEATURE_NAMES,
             )
 
         else:
