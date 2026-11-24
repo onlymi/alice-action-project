@@ -319,3 +319,21 @@ FEATURE_CONFIG = FeatureConfig(
         "hand_thumb_p": 0.0,
     },
 )
+
+
+# 로컬 실험 설정을 모든 실행 모드에 공통 적용합니다.
+from dataclasses import replace
+from typing import get_type_hints
+from experiment_settings import read_settings, validate_value
+
+_local = read_settings()
+if "feature_names" in _local:
+    FEATURE_NAMES = _local["feature_names"]
+if "feature_config" in _local:
+    _hints = get_type_hints(FeatureConfig)
+    _overrides = {}
+    for _key, _value in _local["feature_config"].items():
+        if _key not in _hints:
+            raise ValueError(f"알 수 없는 feature_config 설정: {_key}")
+        _overrides[_key] = validate_value(_value, _hints[_key], f"feature_config.{_key}")
+    FEATURE_CONFIG = replace(FEATURE_CONFIG, **_overrides)

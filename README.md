@@ -1,4 +1,6 @@
 # alice-action-project
+
+실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요.
 ### 추가 동작 특징 선택
 
 `src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면

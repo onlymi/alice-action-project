@@ -1,5 +1,7 @@
 # 분류 모델 패키지
 
+> 실험 설정은 이제 Git에서 제외되는 `experiment.local.json`에서 변경할 수 있습니다. [로컬 실험 설정 사용법](../../docs/local_experiment_config.md)을 먼저 참고하세요. 아래 코드 config 설명은 로컬 파일에서 생략한 항목의 기본값에 해당합니다.
+
 모델 선택·생성을 학습 코드에서 분리합니다. 모든 모델은 `StandardScaler → 분류기` 파이프라인을 반환합니다.
 정규화와 분류기는 각 Fold의 Train에서만 학습하며 Valid·Test에는 학습된 변환만 적용합니다.
 

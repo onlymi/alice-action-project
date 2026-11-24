@@ -15,3 +15,10 @@ MODEL_CONFIG = ModelConfig(
     name="decision_tree",
     parameters={},
 )
+
+# 로컬 실험 파일이 있으면 해당 모델 설정을 사용합니다.
+from experiment_settings import read_settings
+
+_local = read_settings()
+if "model" in _local:
+    MODEL_CONFIG = ModelConfig(**_local["model"])

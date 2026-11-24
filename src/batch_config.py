@@ -24,3 +24,12 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
     "knn_3": ModelConfig(name="knn", parameters={"n_neighbors": 3}),
     "knn_5": ModelConfig(name="knn", parameters={"n_neighbors": 5}),
 }
+
+
+from experiment_settings import read_settings
+
+_local_batch = read_settings().get("batch", {})
+if "feature_groups" in _local_batch:
+    FEATURE_GROUPS = _local_batch["feature_groups"]
+if "models" in _local_batch:
+    MODEL_VARIANTS = {key: ModelConfig(**value) for key, value in _local_batch["models"].items()}
