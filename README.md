@@ -7,18 +7,18 @@
 
 ```python
 FEATURE_NAMES = (
-    "opening_duration_s",
-    "pre_opening_joint_speed",
-    "post_opening_max_joint_speed",
-    "post_opening_joint_travel",
-    "finger_completion_spread_s",
-    "opening_progress_reversal",
-    "pre_opening_still_duration_s",
-    "post_opening_mean_abs_acceleration",
-    "post_opening_max_abs_acceleration",
-    "tracking_error_mae",
-    "tracking_error_max_abs",
-    "opening_joint_velocity_std",
+    "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
+    "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도
+    "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
+    "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
+    "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
+    "pre_opening_still_duration_s",  # 개방 직전 모든 손목·팔 관절이 정지 기준을 유지한 시간(초)
+    "post_opening_mean_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 평균 절댓값 가속도
+    "post_opening_max_abs_acceleration",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 가속도
+    "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
+    "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
+    "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
 )
 ```
 
@@ -54,7 +54,10 @@ CSV에 `stage` 같은 단계 주석 컬럼을 추가하고 다음과 같이 설�
 stage_column="stage",
 stage_names=("approach", "grasp", "lift", "release"),
 # config.py의 FEATURE_NAMES에는 원하는 항목 추가
-# "stage_duration_s__approach", "stage_duration_s__grasp", ...
+# "stage_duration_s__approach",  # 접근 단계의 총 소요 시간(초)
+# "stage_duration_s__grasp",     # 잡기 단계의 총 소요 시간(초)
+# "stage_duration_s__lift",      # 들기 단계의 총 소요 시간(초)
+# "stage_duration_s__release",   # 놓기 단계의 총 소요 시간(초)
 ```
 
 각 행의 단계는 해당 시각부터 다음 행 시각까지 적용됩니다. 마지막 행 이후 시간은 계산하지 않습니다.
