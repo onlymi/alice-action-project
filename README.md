@@ -164,3 +164,12 @@ outputs/baseline/
 일부 조합이 실패해도 나머지를 실행하고 표에 실패를 표시하며 종료 코드는 1입니다.
 완료한 조합마다 표를 갱신합니다. 평균 ± 표준편차와 전체 OOF 지표는 서로 다른 요약입니다.
 여러 조합을 비교한 CV 점수는 모델 선택용이며, 최종 설정을 정한 후 기존 `test` 모드로 평가합니다.
+
+## 손목·팔 특징 산점도
+
+```bash
+.venv/bin/python src/plot_feature_scatter.py
+```
+
+최신의 사용 가능한 `C_wrist_arm/rbf_svm` OOF 결과로 성공·실패 분포와 오분류 강조 PNG를 만듭니다.
+입력 선택, 결과 파일, 점 이름 표시와 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
