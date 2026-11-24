@@ -87,3 +87,24 @@ stage_names=("approach", "grasp", "lift", "release"),
 범위 검사 활성화 및 URDF 끝점 개방 기준 선택 방법은 [robot README](src/robot/README.md)를 참고하세요.
 실험 결과에는 `robot_joint_info.json`이 추가되며 최종 모델에도 사양이 저장됩니다.
 기본 수동 모드의 파지 기준값은 실제 데이터에서 지정해야 합니다.
+
+### 특징 수별 결과 폴더
+
+선택한 특징 수에 따라 결과를 분리합니다. 특징 수는 실제 모델 입력인 `ACTIVE_FEATURE_NAMES`의 길이입니다.
+
+```text
+outputs/baseline/
+├── custom/
+│   ├── 1_features/
+│   │   └── cv_실행시각/
+│   └── 2_features/
+│       ├── cv_실행시각/
+│       └── test_실행시각/
+└── statistics/
+    └── 104_features/
+        └── cv_실행시각/
+```
+
+각 실행 폴더에는 기존처럼 로그·지표·예측·특징값 등이 저장됩니다.
+같은 개수의 다른 특징 조합도 실행 시각별로 분리되며, 사용한 특징 이름은 로그에서 확인할 수 있습니다.
+기존 결과 폴더는 이동하지 않고 이후 실행부터 새 구조를 사용합니다.

@@ -954,10 +954,11 @@ def main() -> None:
         "%Y%m%d_%H%M%S_%f"
     )
 
-    # 실행별로 결과를 분리합니다.
+    # 특징 모드·선택한 특징 수·실행별로 결과를 분리합니다.
     output_dir = (
         OUTPUT_ROOT
         / FEATURE_MODE
+        / f"{len(ACTIVE_FEATURE_NAMES)}_features"
         / f"{args.mode}_{timestamp}"
     )
 

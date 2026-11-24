@@ -19,4 +19,5 @@
 ```
 
 `cv`는 Development 교차검증, `test`는 Development 전체 학습 후 고정 Test 평가입니다.
-실험 결과는 `outputs/baseline/` 아래 실행별 폴더에 저장됩니다.
+실험 결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{cv 또는 test}_실행시각/`에 저장됩니다.
+예를 들어 동작 특징 2개는 `custom/2_features/`, 통계 특징은 `statistics/104_features/` 아래에 저장됩니다.
