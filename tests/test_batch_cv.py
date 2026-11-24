@@ -89,6 +89,12 @@ class BatchCVTest(unittest.TestCase):
             self.assertEqual(pd.read_csv(folder / 'matrix_accuracy.csv', index_col=0).shape, (2, 2))
             self.assertIn('실패', (folder / 'comparison.md').read_text())
             self.assertIn('특징 계산 기준 (실제 적용값)', (folder / 'comparison.md').read_text())
+            self.assertIn('0.6250 ± 0.1768<br>범위: 0.5000~0.7500',
+                          (folder / 'comparison.md').read_text())
+            matrix = pd.read_csv(folder / 'matrix_accuracy.csv', index_col=0)
+            self.assertEqual(matrix.loc['a', 'lda'], '실패')
+            self.assertEqual(matrix.loc['b', 'lda'], '0.6250 ± 0.1768')
+            self.assertFalse(any('_min' in c or '_max' in c for c in summary.columns))
         self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, original)
 
 

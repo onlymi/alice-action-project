@@ -51,8 +51,15 @@ def experiment_settings(baseline, features, model):
 def save_summary(rows, groups, models, output_dir, metrics, snapshot):
     summary = pd.DataFrame(rows)
     summary.to_csv(output_dir / "summary.csv", index=False)
+    fold_scores = {
+        (row['feature_group'], row['model_variant']): pd.read_csv(
+            output_dir / row['feature_group'] / row['model_variant'] / 'cv_metrics.csv'
+        )
+        for row in rows if row['status'] == 'success'
+    }
     lines = ["# 특징 그룹 × 모델 5-fold CV", "",
-             "각 셀은 Fold 점수의 평균 ± 표본 표준편차입니다. 실패 원인은 summary.csv와 개별 로그에 기록합니다.", ""]
+             "각 셀의 첫 줄은 Fold 점수의 평균 ± 표본 표준편차, 둘째 줄은 관측된 Fold 점수의 최소~최대입니다. "
+             "이 범위는 미래 성능의 보장 구간이 아닙니다. 실패 원인은 summary.csv와 개별 로그에 기록합니다.", ""]
     for metric in metrics:
         matrix = pd.DataFrame("미실행", index=list(groups), columns=list(models))
         matrix.index.name = "feature_group"
@@ -62,10 +69,16 @@ def save_summary(rows, groups, models, output_dir, metrics, snapshot):
                 if row['status'] == 'success' else "실패"
             )
         matrix.to_csv(output_dir / f"matrix_{metric}.csv")
+        # 줄바꿈과 범위는 Markdown 보고서에만 추가합니다. CSV 형식은 유지합니다.
+        report_matrix = matrix.copy()
+        for (group, model), scores in fold_scores.items():
+            report_matrix.loc[group, model] += (
+                f"<br>범위: {scores[metric].min():.4f}~{scores[metric].max():.4f}"
+            )
         lines += [f"## {metric}", "",
                   "| 특징 묶음 | " + " | ".join(models) + " |",
                   "|---|" + "---|" * len(models)]
-        lines += ["| " + str(name) + " | " + " | ".join(matrix.loc[name]) + " |" for name in groups]
+        lines += ["| " + str(name) + " | " + " | ".join(report_matrix.loc[name]) + " |" for name in groups]
         lines.append("")
     lines += configuration_sections(snapshot)
     (output_dir / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
