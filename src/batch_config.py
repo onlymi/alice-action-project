@@ -3,7 +3,7 @@ from models import ModelConfig
 
 # 사용할 그룹/모델만 남기거나 주석 처리하세요. CLI에서 일부만 선택할 수도 있습니다.
 # 키는 결과 폴더와 비교 표에 사용하므로 영문·숫자·밑줄·하이픈으로 지정합니다.
-# 빈 튜플 ()은 기존 통계 특징 104개를 뜻합니다.
+# 빈 그룹은 오류입니다. 통계 특징 104개는 ("statistics",)로 명시합니다.
 FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "A_arm": ("post_opening_arm_speed",),
     "B_wrist": ("post_opening_wrist_speed",),

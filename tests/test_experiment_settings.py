@@ -28,10 +28,26 @@ class ExperimentSettingsTest(unittest.TestCase):
                     self.assertIn('모델을 선택하세요', result.stderr)
                     self.assertNotIn('Traceback', result.stderr)
 
+    def test_single_run_requires_explicit_features(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'experiment.json'
+            for features in (None, [], ['   ']):
+                config = {'model': {'name': 'lda'}}
+                if features is not None:
+                    config['feature_names'] = features
+                path.write_text(json.dumps(config))
+                for mode in ('cv', 'test'):
+                    result = subprocess.run([sys.executable, 'src/train_baseline.py', mode],
+                        cwd=ROOT, env={**os.environ, 'ALICE_EXPERIMENT_CONFIG': str(path)},
+                        capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn('특징을 선택하세요', result.stderr)
+                    self.assertNotIn('Traceback', result.stderr)
+
     def test_cli_selection_and_batch_do_not_require_single_model(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'experiment.json'
-            path.write_text('{}')
+            path.write_text('{"feature_names": ["statistics"]}')
             result = subprocess.run([sys.executable, '-c', '''
 import sys
 sys.path.insert(0, 'src')
@@ -64,7 +80,7 @@ with patch.object(b, 'model_metadata', side_effect=RuntimeError('selected')) as 
                                'finger_joint_suffixes': ['hand_index'],
                                'closed_positions': {'hand_index': 1},
                                'open_positions': {'hand_index': 0}},
-            'batch': {'feature_groups': {'arm': ['post_opening_arm_speed'], 'stats': []},
+            'batch': {'feature_groups': {'arm': ['post_opening_arm_speed'], 'stats': ['statistics']},
                       'models': {'knn3': {'name': 'knn', 'parameters': {'n_neighbors': 3}}}},
         }
         with tempfile.TemporaryDirectory() as folder:
@@ -81,7 +97,7 @@ assert b.ACTIVE_FEATURE_NAMES == ('post_opening_arm_speed',)
 assert b.FEATURE_CONFIG.post_opening_window_seconds == .75
 assert b.FEATURE_CONFIG.finger_joint_suffixes == ('hand_index',)
 assert b.FEATURE_CONFIG.closed_positions == {'hand_index': 1.0}
-assert FEATURE_GROUPS == {'arm': ('post_opening_arm_speed',), 'stats': ()}
+assert FEATURE_GROUPS == {'arm': ('post_opening_arm_speed',), 'stats': ('statistics',)}
 assert MODEL_VARIANTS['knn3'].parameters['n_neighbors'] == 3
 '''], cwd=ROOT, env={**os.environ, 'ALICE_EXPERIMENT_CONFIG': str(path)},
                 capture_output=True, text=True)

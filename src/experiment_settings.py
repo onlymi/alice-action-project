@@ -67,7 +67,8 @@ def read_settings():
             else:
                 data['model'] = validate_model(data['model'], 'model')
         if 'feature_names' in data:
-            data['feature_names'] = validate_value(data['feature_names'], tuple[str, ...], 'feature_names')
+            data['feature_names'] = () if data['feature_names'] is None else validate_value(
+                data['feature_names'], tuple[str, ...], 'feature_names')
         if 'feature_config' in data and not isinstance(data['feature_config'], dict):
             raise ValueError('feature_config는 객체여야 합니다.')
         if 'batch' in data:

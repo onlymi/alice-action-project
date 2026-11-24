@@ -28,7 +28,7 @@ class BatchCVTest(unittest.TestCase):
         snapshot = {
             'feature_config': config,
             'feature_groups': {'motion': ('opening_duration_s', 'post_opening_arm_speed'),
-                               'statistics': ()},
+                               'statistics': ('statistics',)},
             'models': {'nu_linear': model_metadata(ModelConfig('nu_svm', {'kernel': 'linear'})),
                        'nu_rbf': model_metadata(ModelConfig('nu_svm', {'kernel': 'rbf'}))},
         }
@@ -43,14 +43,21 @@ class BatchCVTest(unittest.TestCase):
         self.assertIn('"nu": 0.5', report)
         self.assertIn('resolved_parameters', report)
 
-    def test_settings_restore_after_error_and_statistics_fallback(self):
+    def test_settings_restore_after_error_and_explicit_statistics(self):
         before = (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE)
         with self.assertRaises(RuntimeError):
-            with experiment_settings(baseline, (), ModelConfig(name="lda")):
+            with experiment_settings(baseline, ('statistics',), ModelConfig(name="lda")):
                 self.assertEqual(len(baseline.ACTIVE_FEATURE_NAMES), 104)
                 self.assertEqual(baseline.FEATURE_MODE, 'statistics')
                 raise RuntimeError('test')
         self.assertEqual(before, (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE))
+
+    def test_empty_feature_group_is_rejected_before_training(self):
+        with tempfile.TemporaryDirectory() as directory, patch('batch_cv.FEATURE_GROUPS', {'empty': ()}), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv') as train:
+            with self.assertRaisesRegex(ValueError, '특징을 선택하세요'):
+                run_batch_cv(baseline, model_names=['lda'])
+            train.assert_not_called()
+            self.assertEqual(list(Path(directory).iterdir()), [])
 
     def test_invalid_selection(self):
         for selection in ([], ['a', 'a'], ['unknown']):

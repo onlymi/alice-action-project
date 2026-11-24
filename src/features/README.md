@@ -26,7 +26,7 @@
 4. `kinematics.py`와 `extended.py`가 선택한 특징을 계산합니다.
 5. 반환된 숫자를 `FEATURE_NAMES` 순서로 배열화하여 모델에 전달합니다.
 
-`FEATURE_NAMES`가 비어 있으면 학습 코드는 자체 통계 특징 104개를 사용합니다.
+기본 특징은 없으며 `FEATURE_NAMES`가 비어 있으면 실행 전에 안내 후 종료합니다. 통계 특징 104개는 로컬 `feature_names`에서 `["statistics"]`로 명시합니다.
 `extract_episode_features()`를 직접 호출하면서 `feature_names`를 생략하면 기존 두 동작 특징을 반환합니다.
 추가 계산 파일인 `extended.py`는 별도 특징 선택 목록을 갖지 않습니다.
 

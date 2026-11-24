@@ -4,7 +4,7 @@
 ### 추가 동작 특징 선택
 
 `src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면
-`train_baseline.py`가 해당 특징만 추출합니다. 빈 튜플은 기존 통계 모드를 유지합니다.
+`train_baseline.py`가 해당 특징만 추출합니다. 기본 특징은 없습니다. 선택하지 않으면 안내 후 종료합니다.
 동작 특징에는 `features/config.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
 
 ```python
@@ -154,7 +154,7 @@ outputs/baseline/
 `parameters={"kernel": "rbf"}`를 독립된 열로 비교합니다.
 `linear_svm`(LinearSVC), `rbf_svm`(C-SVC)과 각각 별개입니다.
 모델 파라미터도 각 설정의 `parameters`에서 지정할 수 있습니다.
-빈 특징 튜플 `()`은 기존 통계 특징 104개를 의미합니다.
+빈 특징 목록·그룹은 오류입니다. 통계 특징 104개는 `["statistics"]`로 명시합니다.
 
 결과는 `outputs/baseline/batch_cv/실행시각/`에 저장됩니다.
 

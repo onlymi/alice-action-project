@@ -61,10 +61,10 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
 통계 특징 104개도 비교하려면 다음 항목을 추가합니다.
 
 ```python
-"E_statistics": (),
+"E_statistics": ("statistics",),
 ```
 
-빈 튜플은 그룹을 건너뛰라는 뜻이 아니라 기존 통계 특징으로 실행하라는 뜻입니다.
+빈 그룹은 미선택 오류로 처리합니다. 통계 특징을 사용하려면 위처럼 `statistics`를 명시하세요.
 통계 특징은 좌우 관절 26개 각각의 mean·std·min·max입니다.
 전체 특징 목록과 계산 조건은 [features README](../src/features/README.md)를 참고하세요.
 동일 부위·동일 고정 구간의 평균 속력과 누적 이동량은 중복이므로 함께 선택할 수 없습니다.

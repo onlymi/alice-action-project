@@ -38,7 +38,7 @@ PATH_COLUMN = "path"
 LABEL_COLUMN = "label"
 
 
-USE_CUSTOM_FEATURES = bool(FEATURE_NAMES)
+USE_CUSTOM_FEATURES = tuple(FEATURE_NAMES) != ("statistics",)
 
 FEATURE_MODE = (
     "custom"
@@ -113,15 +113,16 @@ class Tee:
 def validate_feature_settings() -> None:
     """특징 이름과 선택한 모드의 설정을 검사합니다."""
     if not ACTIVE_FEATURE_NAMES:
-        raise ValueError("사용할 특징이 없습니다.")
+        raise ValueError("특징을 선택하세요. experiment.local.json의 feature_names에 사용할 특징을 지정하세요.")
 
     if any(
         not isinstance(name, str) or not name.strip()
         for name in ACTIVE_FEATURE_NAMES
     ):
-        raise ValueError(
-            "특징 이름은 비어 있지 않은 문자열이어야 합니다."
-        )
+        raise ValueError("특징을 선택하세요. 특징 이름은 비어 있지 않은 문자열이어야 합니다.")
+
+    if USE_CUSTOM_FEATURES and "statistics" in ACTIVE_FEATURE_NAMES:
+        raise ValueError('통계 특징은 feature_names=["statistics"]로 단독 선택하세요.')
 
     if len(ACTIVE_FEATURE_NAMES) != len(
         set(ACTIVE_FEATURE_NAMES)
@@ -926,6 +927,7 @@ def main() -> None:
     if MODEL_CONFIG is None or not MODEL_CONFIG.name.strip():
         parser.error("모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
     try:
+        validate_feature_settings()
         metadata = model_metadata(MODEL_CONFIG)
     except ValueError as exc:
         parser.error(str(exc))

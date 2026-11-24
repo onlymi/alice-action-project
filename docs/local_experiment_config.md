@@ -48,7 +48,7 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 ```
 
 2-means로 바꾸려면 `n_clusters`만 2로 수정합니다.
-`feature_names: []`는 통계 특징 104개를 뜻합니다.
+`feature_names` 생략 또는 `[]`는 미선택으로 오류입니다. 통계 특징 104개는 `feature_names: ["statistics"]`로 명시하세요.
 `feature_config`의 손·source·보정값·관찰 길이는 cv/test/batch-cv에 공통 적용됩니다.
 지원 항목은 `FeatureConfig` 필드와 동일하며 전체 템플릿에서 확인할 수 있습니다.
 기존 수동 보정값은 source·손·관절 대응을 확인한 뒤 변경하세요.
@@ -95,7 +95,9 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 
 단독 모델에는 기본값이 없습니다. `model` 생략·null·빈 객체 또는 빈 `model.name`이면
 `cv`·`test`는 “모델을 선택하세요” 안내 후 종료합니다. `--model`로 선택할 수도 있습니다.
-그 외 최상위 항목을 생략하면 해당 기본값을 유지합니다.
+특징도 기본 선택이 없습니다. `feature_names`를 생략하거나 비우면 `cv`·`test`는 안내 후 종료합니다.
+`batch-cv`는 비교 그룹의 특징을 사용하며, 빈 그룹은 오류입니다.
+그 외 계산 조건을 생략하면 해당 기본값을 유지합니다.
 `feature_config`는 필드별로 덮어쓰지만, `closed_positions` 같은 딕셔너리 필드는
 필드 전체를 교체하므로 필요한 관절 값을 모두 적어야 합니다.
 단독 `model`을 지정하면 `parameters` 생략 시 그 모델의 기본 파라미터를 사용합니다.
@@ -120,7 +122,7 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 
 `experiment.*.local.json`도 Git에서 제외됩니다.
 환경변수로 파일을 지정했는데 파일이 없으면 오류로 종료합니다.
-기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 특징·비교 목록은 코드 기본값을 사용합니다.
+기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 특징 계산 조건·비교 목록은 코드 기본값을 사용합니다.
 단독 `cv`·`test`는 모델을 선택해야 하며, `batch-cv`는 독립된 비교 모델 목록을 사용합니다.
 
 설정 구조·계산 로직을 변경할 때만 소스 코드를 수정하고 커밋하면 됩니다.

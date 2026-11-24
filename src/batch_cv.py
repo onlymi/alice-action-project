@@ -35,10 +35,12 @@ def experiment_settings(baseline, features, model):
     previous = {key: getattr(baseline, key) for key in keys}
     try:
         baseline.MODEL_CONFIG = model
-        baseline.USE_CUSTOM_FEATURES = bool(features)
-        baseline.FEATURE_MODE = "custom" if features else "statistics"
-        baseline.FEATURE_VERSION = "motion_v3" if features else "statistics_v1"
-        baseline.ACTIVE_FEATURE_NAMES = tuple(features) if features else tuple(
+        if not features or any(not name.strip() for name in features):
+            raise ValueError("특징을 선택하세요. batch.feature_groups의 각 그룹에 사용할 특징을 지정하세요.")
+        baseline.USE_CUSTOM_FEATURES = tuple(features) != ("statistics",)
+        baseline.FEATURE_MODE = "custom" if baseline.USE_CUSTOM_FEATURES else "statistics"
+        baseline.FEATURE_VERSION = "motion_v3" if baseline.USE_CUSTOM_FEATURES else "statistics_v1"
+        baseline.ACTIVE_FEATURE_NAMES = tuple(features) if baseline.USE_CUSTOM_FEATURES else tuple(
             f"{stat}__{column}" for stat in ("mean", "std", "min", "max")
             for column in baseline.STAT_JOINT_COLUMNS
         )

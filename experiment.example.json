@@ -3,10 +3,7 @@
     "name": "",
     "parameters": {}
   },
-  "feature_names": [
-    "post_opening_wrist_speed",
-    "post_opening_arm_speed"
-  ],
+  "feature_names": [],
   "feature_config": {
     "hand": "left",
     "source": "state",
