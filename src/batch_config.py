@@ -21,5 +21,6 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
     "nu_svm_rbf": ModelConfig(name="nu_svm", parameters={"kernel": "rbf"}),
     "rbf_svm": ModelConfig(name="rbf_svm"),
     "decision_tree": ModelConfig(name="decision_tree"),
-    "knn": ModelConfig(name="knn"),
+    "knn_3": ModelConfig(name="knn", parameters={"n_neighbors": 3}),
+    "knn_5": ModelConfig(name="knn", parameters={"n_neighbors": 5}),
 }

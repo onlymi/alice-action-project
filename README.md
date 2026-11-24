@@ -146,7 +146,7 @@ outputs/baseline/
 ```
 
 기본 설정은 A: 팔, B: 손목, C: 손목+팔, D: 개방 시간+손목+팔의 4그룹과
-7개 모델 설정으로 총 28개 CV 실험(140개 Fold)을 수행합니다.
+3-NN·5-NN을 각각 포함한 8개 모델 설정으로 총 32개 CV 실험(160개 Fold)을 수행합니다.
 ν-SVM은 `ModelConfig(name="nu_svm", parameters={"kernel": "linear"})`와
 `parameters={"kernel": "rbf"}`를 독립된 열로 비교합니다.
 `linear_svm`(LinearSVC), `rbf_svm`(C-SVC)과 각각 별개입니다.

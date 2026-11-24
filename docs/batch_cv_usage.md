@@ -13,7 +13,7 @@
 .venv/bin/python src/train_baseline.py batch-cv
 ```
 
-기본 설정은 특징 4그룹 × 모델 7설정 = **28개 실험, 총 140개 Fold**입니다.
+기본 설정은 특징 4그룹 × 모델 8설정 = **32개 실험, 총 160개 Fold**입니다.
 실험은 순서대로 실행됩니다.
 
 ## 2. 어떤 파일에서 무엇을 설정하나요?
@@ -79,7 +79,8 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
     "nu_svm_rbf": ModelConfig(name="nu_svm", parameters={"kernel": "rbf"}),
     "rbf_svm": ModelConfig(name="rbf_svm"),
     "decision_tree": ModelConfig(name="decision_tree"),
-    "knn": ModelConfig(name="knn"),
+    "knn_3": ModelConfig(name="knn", parameters={"n_neighbors": 3}),
+    "knn_5": ModelConfig(name="knn", parameters={"n_neighbors": 5}),
 }
 ```
 
@@ -103,6 +104,9 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
 ),
 ```
 
+`knn_3`과 `knn_5`는 비교 표의 별도 열로 표시되며 각각 이웃 3개·5개를 사용합니다.
+단독 실행의 모델 이름은 기존대로 `knn`입니다.
+
 `parameters`를 생략하거나 `{}`로 지정하면 해당 모델의 기본 파라미터를 사용합니다.
 지원 모델과 파라미터 설명은 [models README](../src/models/README.md)를 참고하세요.
 
@@ -122,10 +126,10 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
 .venv/bin/python src/train_baseline.py batch-cv --feature-groups C_wrist_arm
 ```
 
-등록된 모든 그룹과 모델 두 개:
+등록된 모든 그룹과 3-NN·5-NN 두 개:
 
 ```bash
-.venv/bin/python src/train_baseline.py batch-cv --models lda knn
+.venv/bin/python src/train_baseline.py batch-cv --models knn_3 knn_5
 ```
 
 옵션을 생략한 쪽은 설정 파일의 전체 목록을 사용합니다.
