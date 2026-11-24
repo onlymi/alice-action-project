@@ -67,3 +67,10 @@ stage_names=("approach", "grasp", "lift", "release"),
 `feature_names`를 생략하면 기존 두 특징을 반환합니다.
 
 검증: `.venv/bin/python -m unittest discover -s tests -v`
+
+### 로봇 관절 사양과 기준값
+
+관절 하한·상한, 속도·effort, 회전축과 mimic 관계는 `src/robot/joints.py`에서 URDF를 읽어 제공합니다.
+범위 검사 활성화 및 URDF 끝점 개방 기준 선택 방법은 [robot README](src/robot/README.md)를 참고하세요.
+실험 결과에는 `robot_joint_info.json`이 추가되며 최종 모델에도 사양이 저장됩니다.
+기본 수동 모드의 파지 기준값은 실제 데이터에서 지정해야 합니다.

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .config import FeatureConfig
+from robot.joints import validate_joint_positions
 
 
 @dataclass(frozen=True)
@@ -131,6 +132,16 @@ def load_episode(
         raise ValueError(
             f"{path}: 관절값에 NaN 또는 무한대가 있습니다."
         )
+
+    if config.validate_urdf_limits:
+        try:
+            validate_joint_positions(
+                positions, joint_columns, position_unit=config.position_unit,
+                finger_mapping_confirmed=config.finger_mapping_confirmed,
+                tolerance=config.joint_limit_tolerance_rad,
+            )
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from exc
 
     # 시간 단위를 초로 변환합니다.
     timestamps = (

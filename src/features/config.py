@@ -1,6 +1,11 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
+from robot.joints import (
+    ARM_SUFFIXES, WRIST_SUFFIXES, FINGER_SUFFIXES,
+    limit_opening_calibration, validate_joint_positions,
+)
+
 
 # 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
 # 모든 항목이 주석이면 기존 통계 특징을 사용합니다.
@@ -43,27 +48,18 @@ class FeatureConfig:
     position_unit: str = "unconfirmed"
 
     # 실제 파지에 참여하는 관절만 포함하도록 조정하세요.
-    finger_joint_suffixes: tuple[str, ...] = (
-        "hand_index",
-        "hand_middle",
-        "hand_pinky",
-        "hand_ring",
-        "hand_thumb_y",
-        "hand_thumb_p",
-    )
+    finger_joint_suffixes: tuple[str, ...] = FINGER_SUFFIXES
+    wrist_joint_suffixes: tuple[str, ...] = WRIST_SUFFIXES
+    arm_joint_suffixes: tuple[str, ...] = ARM_SUFFIXES
 
-    wrist_joint_suffixes: tuple[str, ...] = (
-        "wr_y",
-        "wr_p",
-        "wr_r",
-    )
+    # CSV 단위와 손가락 별칭 대응을 확인한 뒤 범위 검사를 활성화하세요.
+    validate_urdf_limits: bool = False
+    finger_mapping_confirmed: bool = False
+    joint_limit_tolerance_rad: float = 1e-6
 
-    arm_joint_suffixes: tuple[str, ...] = (
-        "sh_p",
-        "sh_r",
-        "sh_y",
-        "el_p",
-    )
+    # 기본 manual은 실제 파지 기준값 사용. urdf_limits는 확인한 방향으로 끝점 사용.
+    opening_calibration: Literal["manual", "urdf_limits"] = "manual"
+    closed_at_upper: dict[str, bool] = field(default_factory=dict)
 
     # 예시 초기 설정입니다. 실제 기록으로 확인해야 합니다.
     opening_start_ratio: float = 0.1
@@ -112,6 +108,18 @@ class FeatureConfig:
             raise ValueError("단계 이름은 비어 있지 않고 중복되지 않아야 합니다.")
         if self.stage_names and not self.stage_column:
             raise ValueError("단계 이름을 사용하려면 stage_column이 필요합니다.")
+
+        if self.opening_calibration not in {"manual", "urdf_limits"}:
+            raise ValueError("잘못된 개방 기준 종류입니다.")
+        if not math.isfinite(self.joint_limit_tolerance_rad) or self.joint_limit_tolerance_rad < 0:
+            raise ValueError("관절 범위 허용 오차는 유한한 0 이상 값이어야 합니다.")
+        if self.validate_urdf_limits and self.position_unit != "rad":
+            raise ValueError('URDF 범위 검사는 position_unit="rad" 설정이 필요합니다.')
+        if self.opening_calibration == "urdf_limits":
+            if self.closed_positions or self.open_positions:
+                raise ValueError("URDF 끝점 기준과 수동 기준을 동시에 지정할 수 없습니다.")
+            # 값을 객체에 저장하지 않고 필요 시 계산하므로 replace()로 손을 바꿔도 안전합니다.
+            self.opening_reference_positions()
 
         if self.hand not in {"left", "right"}:
             raise ValueError("hand는 left 또는 right여야 합니다.")
@@ -200,19 +208,30 @@ class FeatureConfig:
             self.finger_columns + self.velocity_columns
         ))
 
+    def opening_reference_positions(self) -> tuple[dict[str, float], dict[str, float]]:
+        """실제 파지 기준 또는 명시적으로 선택한 URDF 끝점을 반환합니다."""
+        if self.opening_calibration == "urdf_limits":
+            return limit_opening_calibration(
+                self.hand, self.finger_joint_suffixes,
+                closed_at_upper=self.closed_at_upper, position_unit=self.position_unit,
+                finger_mapping_confirmed=self.finger_mapping_confirmed,
+            )
+        return self.closed_positions, self.open_positions
+
     def validate_opening_calibration(self) -> None:
         """개방 탐지 전에 손가락별 닫힘·열림 기준값을 검사합니다."""
+        closed_positions, open_positions = self.opening_reference_positions()
         for suffix in self.finger_joint_suffixes:
             if (
-                suffix not in self.closed_positions
-                or suffix not in self.open_positions
+                suffix not in closed_positions
+                or suffix not in open_positions
             ):
                 raise ValueError(
                     f"{suffix}: 닫힘·열림 기준값이 필요합니다."
                 )
 
-            closed = self.closed_positions[suffix]
-            opened = self.open_positions[suffix]
+            closed = closed_positions[suffix]
+            opened = open_positions[suffix]
 
             # NaN·무한대도 함께 차단합니다.
             import math
@@ -226,3 +245,12 @@ class FeatureConfig:
                 raise ValueError(
                     f"{suffix}: 닫힘·열림 기준값이 같습니다."
                 )
+
+        if self.validate_urdf_limits:
+            validate_joint_positions(
+                [[closed_positions[s] for s in self.finger_joint_suffixes],
+                 [open_positions[s] for s in self.finger_joint_suffixes]],
+                self.finger_columns, position_unit=self.position_unit,
+                finger_mapping_confirmed=self.finger_mapping_confirmed,
+                tolerance=self.joint_limit_tolerance_rad,
+            )

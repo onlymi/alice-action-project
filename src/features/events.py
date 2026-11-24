@@ -60,12 +60,13 @@ def calculate_opening_progress(
             "손가락 위치에 NaN 또는 무한대가 있습니다."
         )
 
+    closed_positions, open_positions = config.opening_reference_positions()
     closed = np.array(
-        [config.closed_positions[s] for s in suffixes],
+        [closed_positions[s] for s in suffixes],
         dtype=float,
     )
     opened = np.array(
-        [config.open_positions[s] for s in suffixes],
+        [open_positions[s] for s in suffixes],
         dtype=float,
     )
 

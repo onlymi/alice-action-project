@@ -23,6 +23,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from features.config import FEATURE_NAMES, FeatureConfig
+from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
 
 
 # ============================================================
@@ -43,7 +44,11 @@ FEATURE_CONFIG = FeatureConfig(
     hand="left",
     source="action",
     timestamp_scale_to_seconds=1.0,
-    position_unit="unconfirmed",
+    position_unit="unconfirmed",  # CSV 단위를 확인한 뒤 rad로 변경
+    validate_urdf_limits=False,  # rad 단위 및 손가락 컬럼 대응 확인 후 활성화
+    finger_mapping_confirmed=False,
+    opening_calibration="manual",  # urdf_limits 선택 시 closed_at_upper도 지정
+    closed_at_upper={},
     opening_start_ratio=0.1,
     opening_complete_ratio=0.9,
     opening_hold_seconds=0.1,
@@ -72,21 +77,7 @@ FEATURE_VERSION = (
 )
 
 # 한쪽 관절 13개
-STAT_JOINT_SUFFIXES = (
-    "sh_p",
-    "sh_r",
-    "sh_y",
-    "el_p",
-    "wr_y",
-    "wr_p",
-    "wr_r",
-    "hand_index",
-    "hand_middle",
-    "hand_pinky",
-    "hand_ring",
-    "hand_thumb_y",
-    "hand_thumb_p",
-)
+STAT_JOINT_SUFFIXES = JOINT_SUFFIXES
 
 # 좌우 관절 전체 26개
 STAT_JOINT_COLUMNS = tuple(
@@ -315,6 +306,13 @@ def extract_statistical_features(
     if not np.isfinite(q).all():
         raise ValueError(
             f"{path}: 관절값에 NaN 또는 무한대가 있습니다."
+        )
+
+    if FEATURE_CONFIG.validate_urdf_limits:
+        validate_joint_positions(
+            q, STAT_JOINT_COLUMNS, position_unit=FEATURE_CONFIG.position_unit,
+            finger_mapping_confirmed=FEATURE_CONFIG.finger_mapping_confirmed,
+            tolerance=FEATURE_CONFIG.joint_limit_tolerance_rad,
         )
 
     statistics = {
@@ -850,6 +848,7 @@ def run_final_test(output_dir: Path) -> None:
                 else None
             ),
             "feature_config": asdict(FEATURE_CONFIG),
+            "robot_metadata": robot_metadata(),
             "feature_version": FEATURE_VERSION,
             "labels": {
                 "fail": 0,
@@ -939,6 +938,10 @@ def main() -> None:
         exist_ok=False,
     )
 
+    (output_dir / "robot_joint_info.json").write_text(
+        json.dumps(robot_metadata(), ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
+    )
     log_path = output_dir / "experiment_log.md"
     status = "실패"
 

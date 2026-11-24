@@ -41,3 +41,6 @@
 
 `__pycache__/`에는 Python이 실행 속도를 위해 생성한 `.pyc` 캐시가 저장됩니다.
 직접 작성하는 소스나 실험 결과가 아니며 수정할 필요가 없습니다.
+
+관절 목록·범위는 [robot 모듈](../robot/README.md)과 연결되어 있습니다.
+`validate_urdf_limits`로 범위 검사를 켜고, `opening_calibration`으로 수동 파지 기준 또는 명시적 URDF 끝점 기준을 선택합니다.
