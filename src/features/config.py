@@ -10,7 +10,7 @@ from robot.joints import (
 # 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
 # 모든 항목이 주석이면 기존 통계 특징을 사용합니다.
 FEATURE_NAMES: tuple[str, ...] = (
-    # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
     # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
     # "pre_opening_joint_speed",  # 개방 직전 손목·팔 관절의 평균 절댓값 속도
     # "post_opening_max_joint_speed",  # 개방 완료 후 손목·팔 관절의 최대 절댓값 속도

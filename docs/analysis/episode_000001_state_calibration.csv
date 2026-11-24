@@ -1,0 +1,7 @@
+joint,closed_median,closed_min,closed_max,open_median,open_min,open_max,used_for_opening
+hand_index,1.5432607,1.541238,1.5495028,9.362675e-08,9.362675e-08,9.362675e-08,True
+hand_middle,1.5707963,1.5707963,1.5707963,0.0,0.0,0.022296088,True
+hand_pinky,1.5707963,1.5707963,1.5707963,0.0,0.0,0.0,True
+hand_ring,1.5707963,1.5707963,1.5707963,0.0,0.0,0.0,True
+hand_thumb_y,1.5707964,1.5707964,1.5707964,0.29592404,0.19705652,0.41778928,False
+hand_thumb_p,0.9540282,0.9249342,1.0223356,0.0,0.0,0.0,True

@@ -42,13 +42,27 @@ LABEL_COLUMN = "label"
 # 통계 모드에서는 source만 입력 관절 선택에 사용됩니다.
 FEATURE_CONFIG = FeatureConfig(
     hand="left",
-    source="action",
+    source="state",
     timestamp_scale_to_seconds=1.0,
-    position_unit="unconfirmed",  # CSV 단위를 확인한 뒤 rad로 변경
-    validate_urdf_limits=False,  # rad 단위 및 손가락 컬럼 대응 확인 후 활성화
-    finger_mapping_confirmed=False,
-    opening_calibration="manual",  # urdf_limits 선택 시 closed_at_upper도 지정
-    closed_at_upper={},
+    position_unit="rad",  # CSV 단위를 확인한 뒤 rad로 변경
+    validate_urdf_limits=False,  # 이 CSV 손가락 범위는 URDF와 불일치: 분석 문서 참고
+    finger_mapping_confirmed=False,  # URDF 손가락 좌표와 직접 대응한다고 가정하지 않음
+    opening_calibration="manual",  # episode_000001 영상·state CSV에서 얻은 실험용 기준
+    # thumb_y는 초기 대립 동작·놓은 뒤 회전이 포함되어 개방 완료 조건에서 제외합니다.
+    finger_joint_suffixes=(
+        "hand_index", "hand_middle", "hand_pinky", "hand_ring", "hand_thumb_p",
+    ),
+    # URDF의 양의 굽힘·엄지 회전 방향을 바탕으로 한 전체 범위 기준 후보입니다.
+    # CSV에서 실제 물병 파지/개방 방향을 검증한 값은 아닙니다.
+    # manual 모드에서는 사용하지 않으며, urdf_limits 모드에서만 적용됩니다.
+    closed_at_upper={
+        "hand_index": True,    # 검지 proximal: 상한 1.41 rad → 닫힘 후보
+        "hand_middle": True,   # 중지 proximal: 상한 1.41 rad → 닫힘 후보
+        "hand_pinky": True,    # 소지 proximal: 상한 1.41 rad → 닫힘 후보
+        "hand_ring": True,     # 약지 proximal: 상한 1.41 rad → 닫힘 후보
+        "hand_thumb_y": True,  # 엄지 metacarpal: 상한 1.57 rad, 대립 회전 후보
+        "hand_thumb_p": True,  # 엄지 proximal: 상한 1.03 rad → 굽힘 후보
+    },
     opening_start_ratio=0.1,
     opening_complete_ratio=0.9,
     opening_hold_seconds=0.1,
@@ -56,10 +70,23 @@ FEATURE_CONFIG = FeatureConfig(
     post_opening_window_seconds=0.5,
     post_velocity_group="wrist",
 
-    # 동작 특징을 사용할 때 확인된 기준값을 입력하세요.
-    # 키는 "hand_index" 등의 손가락 suffix입니다.
-    closed_positions={},
-    open_positions={},
+    # 아래 숫자는 관절 자세의 기준값이며 특정 시각을 나타내지 않습니다.
+    # 각 에피소드의 시작·완료는 해당 CSV의 관절 변화로 독립적으로 탐지합니다.
+    # 기준 출처·구간·한계: docs/analysis/episode_000001_calibration.md
+    closed_positions={
+        "hand_index": 1.5432607,
+        "hand_middle": 1.5707963,
+        "hand_pinky": 1.5707963,
+        "hand_ring": 1.5707963,
+        "hand_thumb_p": 0.9540282,
+    },
+    open_positions={
+        "hand_index": 9.362675e-08,
+        "hand_middle": 0.0,
+        "hand_pinky": 0.0,
+        "hand_ring": 0.0,
+        "hand_thumb_p": 0.0,
+    },
 )
 
 USE_CUSTOM_FEATURES = bool(FEATURE_NAMES)

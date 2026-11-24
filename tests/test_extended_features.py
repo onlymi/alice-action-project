@@ -60,6 +60,23 @@ class ExtendedFeaturesTest(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertAlmostEqual(values[name], value)
 
+    def test_opening_at_different_times_and_durations(self):
+        # 에피소드마다 시작 시각·개방 시간을 바꾸어 고정 시간대에 의존하지 않음을 확인합니다.
+        for start, duration in ((.8, .2), (4.2, .7), (12.0, 1.1)):
+            with self.subTest(start=start, duration=duration):
+                t = np.round(np.arange(201) / 10, 8)
+                df = pd.DataFrame({'timestamp': t})
+                for source in ('action', 'state'):
+                    for suffix in self.config.finger_joint_suffixes:
+                        df[f'{source}.l_{suffix}'] = np.where(
+                            t < start, 0, np.where(t < start + duration - 1e-8, .5, 1))
+                    for suffix in self.config.wrist_joint_suffixes + self.config.arm_joint_suffixes:
+                        df[f'{source}.l_{suffix}'] = 2 * t
+                df.to_csv(self.path, index=False)
+                values = self.extract(('opening_duration_s', 'post_opening_joint_speed'))
+                self.assertAlmostEqual(values['opening_duration_s'], duration)
+                self.assertAlmostEqual(values['post_opening_joint_speed'], 2)
+
     def test_unknown_feature(self):
         with self.assertRaisesRegex(ValueError, "지원하지 않는 특징"):
             self.extract(("unknown_feature",))
