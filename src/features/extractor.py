@@ -128,19 +128,26 @@ def extract_episode_features(
             )
             features["post_opening_joint_speed"] = aggregate_joint_velocity(joint_speeds)
         separate_speeds = {
-            "post_opening_wrist_speed": "wrist",
-            "post_opening_arm_speed": "arm",
+            "post_opening_wrist_speed": ("wrist", "post"),
+            "post_opening_arm_speed": ("arm", "post"),
+            "pre_opening_wrist_speed": ("wrist", "pre"),
+            "pre_opening_arm_speed": ("arm", "pre"),
         }
-        for name, group in separate_speeds.items():
+        for name, (group, timing) in separate_speeds.items():
             if name not in names:
                 continue
             group_config = replace(velocity_config, post_velocity_group=group)
             group_episode = load_episode(path, group_config)
+            window_start, window_end = (
+                (start_time - config.pre_opening_window_seconds, start_time)
+                if timing == "pre" else
+                (complete_time, complete_time + config.post_opening_window_seconds)
+            )
             joint_speeds = mean_absolute_velocity(
                 group_episode.timestamps,
                 group_episode.get_positions(group_config.velocity_columns),
-                complete_time,
-                complete_time + config.post_opening_window_seconds,
+                window_start,
+                window_end,
             )
             features[name] = aggregate_joint_velocity(joint_speeds)
         extra_names = tuple(name for name in names if name not in {

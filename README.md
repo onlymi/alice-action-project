@@ -15,6 +15,8 @@ FEATURE_NAMES = (
     "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
     "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    "pre_opening_wrist_speed",  # 개방 시작 직전 손목 속력
+    "pre_opening_arm_speed",  # 개방 시작 직전 팔 속력
     "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -30,34 +32,44 @@ FEATURE_NAMES = (
 
 | 이름 | 계산 규칙 |
 |---|---|
-| `post_opening_wrist_speed` | 완료 후 창에서 손목 관절 3개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
-| `post_opening_arm_speed` | 완료 후 창에서 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
-| `post_opening_joint_speed` | 완료 후 창에서 `post_velocity_group`으로 선택한 부위의 평균 절댓값 속도 |
-| `pre_opening_joint_speed` | 시작 전 창에서 시간 가중 평균 절댓값 속도, 관절 간 평균 |
-| `post_opening_max_joint_speed` | 완료 후 창에 걸치는 시간 간격과 모든 관절의 최대 절댓값 속도 |
-| `post_opening_joint_travel` | 완료 후 창에서 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
+| `post_opening_wrist_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 손목 관절 3개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
+| `post_opening_arm_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
+| `post_opening_joint_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 `post_velocity_group`으로 선택한 부위의 평균 절댓값 속도 |
+| `pre_opening_wrist_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 손목 3개 관절의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
+| `pre_opening_arm_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
+| `pre_opening_joint_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안 시간 가중 평균 절댓값 속도, 관절 간 평균 |
+| `post_opening_max_joint_speed` | 손가락 개방 완료 후 설정한 관찰 구간과 겹치는 각 기록 구간에서, 선택한 모든 관절의 절댓값 속도 중 최댓값 |
+| `post_opening_joint_travel` | 손가락 개방이 완료된 뒤 설정한 시간 동안 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
 | `finger_completion_spread_s` | 시작 이후 손가락별 완료 기준·유지 시간을 처음 충족한 구간 시작 시각의 범위 |
 | `opening_progress_reversal` | 개방 시작~완료 샘플에서 진행도 감소량의 합, 손가락 간 평균 |
 | `pre_opening_still_duration_s` | 시작 직전 모든 관절 속력이 기준 이하인 연속 구간 길이; 에피소드 시작까지 탐색 |
 | `post_opening_mean_abs_acceleration` | 구간 속도를 시간 중점에 놓고 차분; 중점 사이 시간으로 가중 평균 후 관절 간 평균 |
 | `post_opening_max_abs_acceleration` | 위 가속도의 모든 관절·시간 최대 절댓값 |
 | `tracking_error_mae` / `tracking_error_max_abs` | 개방 시작~완료 샘플에서 같은 관절의 action−state 절댓값 평균 / 최대 |
-| `opening_joint_velocity_std` | 시작 전 창~완료 후 창의 부호 있는 속도에 대한 시간 가중 모집단 표준편차, 관절 간 평균 |
+| `opening_joint_velocity_std` | 개방 시작보다 설정한 시간만큼 앞선 시점부터 개방 완료보다 설정한 시간만큼 뒤인 시점까지, 관절별 부호 있는 속도의 시간 가중 모집단 표준편차를 계산한 뒤 관절 간 평균 |
 | `stage_duration_s__단계이름` | CSV 단계 주석이 해당 이름인 시간 간격의 길이 합; 재시도 구간도 합산 |
 
 일반 운동·추종 특징은 모두 `post_velocity_group` 설정을 따릅니다.
 `"wrist"`는 손목 3개, `"arm"`은 어깨 3개·팔꿈치 1개, `"wrist_and_arm"`은 7개 전체입니다.
-`post_opening_wrist_speed`와 `post_opening_arm_speed`는 일반 설정과 관계없이 이름에 지정한 부위를 각각 계산합니다.
-따라서 두 특징을 함께 선택하면 손목과 팔의 움직임을 구분할 수 있습니다.
+`pre_opening_wrist_speed`·`pre_opening_arm_speed`와 `post_opening_wrist_speed`·`post_opening_arm_speed`는 일반 설정과 관계없이 이름에 지정한 부위를 각각 계산합니다.
+따라서 같은 시점의 손목·팔 특징 두 개를 선택하면 모델 입력도 두 개가 되어 부위별 움직임을 구분할 수 있습니다.
+반면 `pre_opening_joint_speed` 또는 `post_opening_joint_speed`를 `wrist_and_arm`으로 계산하면 **7개 관절을 평균한 값 하나**입니다.
+기본 관절 구성에서는 통합 평균 = `(3 × 손목 평균 + 4 × 팔 평균) / 7`이며, 두 특징을 따로 쓰는 것과 같지 않습니다.
+예를 들어 손목 평균 1, 팔 평균 3이면 별도 입력은 `[1, 3]`, 통합 입력은 약 `[2.143]`입니다.
 
 같은 부위의 고정 관찰 구간에서는 **누적 이동량 = 관찰 시간 × 평균 절댓값 속도**입니다.
 `post_opening_joint_speed`와 `post_opening_joint_travel`은 둘 중 하나만 선택하세요.
 이동량의 선택 부위가 손목 또는 팔이면 해당 부위의 이름 있는 속력 특징과 함께 선택하는 것도 오류로 처리합니다.
 이전 실험에서 이동량은 설정과 달리 7개 전체를 사용했습니다. 수정 후에는 설정을 따르므로 이전 결과와 의미가 달라질 수 있습니다.
 실험의 특징 버전을 `motion_v3`로 변경했으며, 이전 결과는 그대로 보관됩니다.
-전후 창은 각각 `pre_opening_window_seconds`, `post_opening_window_seconds`로 정하며 현재 기본값은 개방 전 1초, 개방 완료 후 2초입니다.
+개방 전후의 관찰 시간은 `experiment.local.json`의 `feature_config`에서 지정합니다.
+
+- `pre_opening_window_seconds`: 손가락이 열리기 **시작하기 직전**에 관찰할 시간. 예를 들어 2초이면 개방 시작 2초 전부터 시작 시각까지 계산합니다.
+- `post_opening_window_seconds`: 손가락이 열린 상태로 **개방이 완료된 뒤**에 관찰할 시간. 예를 들어 0.5초이면 개방 완료 시각부터 0.5초 뒤까지 계산합니다.
+
+실제로 적용된 시간은 해당 실행의 설정 파일과 로그에서 확인하세요.
 관절 위치는 샘플 사이에서 선형으로 변한다고 가정합니다. 위치 단위가 동일한 관절끼리 집계해야 합니다.
-가속도는 완료 후 창에 온전히 들어오는 시간 간격이 최소 2개 필요합니다.
+가속도 계산에는 개방 완료 후 설정한 관찰 구간 안에 완전히 포함되는 기록 구간이 최소 2개 필요합니다.
 실제 관절 단위·샘플링 노이즈에 따라 해석이 달라지므로 단위와 필터링 조건을 확인하세요.
 
 정지 시간을 선택할 때는 `FEATURE_CONFIG`에 `still_speed_threshold`를 지정하세요.
@@ -78,7 +90,7 @@ stage_names=("approach", "grasp", "lift", "release"),
 ```
 
 각 행의 단계는 해당 시각부터 다음 행 시각까지 적용됩니다. 마지막 행 이후 시간은 계산하지 않습니다.
-요청한 단계가 없거나 주석·관절 데이터가 누락되거나 관찰 창이 부족하면 오류를 반환합니다.
+요청한 단계가 없거나 주석·관절 데이터가 누락되거나 설정한 시간만큼의 기록이 없으면 오류를 반환합니다.
 `action`과 `state`는 같은 시각에 정렬되고 같은 단위여야 하며, 추종 오차에 별도 지연 보정은 적용하지 않습니다.
 직접 호출할 때는 `extract_episode_features(path, config, feature_names=(...))`로 선택합니다.
 `feature_names`를 생략하면 기존 두 특징을 반환합니다.

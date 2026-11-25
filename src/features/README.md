@@ -33,7 +33,7 @@
 ## 설정할 때 확인할 사항
 
 - 실제 학습 설정인 `features/config.py`의 `FEATURE_CONFIG`에서 손·입력 종류·손가락별 기준값을 지정합니다.
-- 일반 운동·추종 특징은 `post_velocity_group`을 따릅니다. `post_opening_wrist_speed`와 `post_opening_arm_speed`는 각각 손목과 팔을 독립적으로 계산합니다.
+- 일반 운동·추종 특징은 `post_velocity_group`을 따릅니다. `pre_opening_wrist_speed`·`pre_opening_arm_speed`는 개방 시작 직전, `post_opening_wrist_speed`·`post_opening_arm_speed`는 개방 완료 후에 손목과 팔을 각각 독립적으로 계산합니다. 이름으로 지정한 부위는 `post_velocity_group`을 무시합니다.
 - 정지 유지 시간에는 `still_speed_threshold`가 필요합니다.
 - 단계 시간에는 CSV 단계 주석과 `stage_column`, `stage_names`가 필요합니다. 관절값만으로 작업 단계를 추정하지 않습니다.
 - 누락된 데이터, 개방 탐지 실패, 부족한 관찰 구간은 오류로 처리합니다.

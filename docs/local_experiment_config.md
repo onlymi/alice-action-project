@@ -165,3 +165,16 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 
 `pyproject.toml`의 Pyright 설정은 `src`와 `.venv`를 사용합니다.
 타입 경고는 숨기지 않고 미설정 검사·타입 확정·배열 변환으로 해결했습니다.
+
+
+## 8. 개방 전 손목·팔 속력 따로 선택하기
+
+```json
+"feature_names": ["pre_opening_wrist_speed", "pre_opening_arm_speed"]
+```
+
+`feature_config.pre_opening_window_seconds`가 2이면 개방 시작 직전 2초의 손목·팔 평균 속력을
+각각 계산해 입력 두 개로 사용합니다. 두 특징은 `post_velocity_group`과 관계없이 이름의 부위를 사용합니다.
+팔만 평가하려면 `feature_names`에 `pre_opening_arm_speed` 하나만 넣으세요.
+`batch.feature_groups`에도 같은 특징 이름을 사용할 수 있습니다.
+기존 `pre_opening_joint_speed`는 호환을 위해 유지하며, 이 특징만 일반 관절 부위 설정을 따릅니다.

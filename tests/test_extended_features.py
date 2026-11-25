@@ -117,6 +117,38 @@ class ExtendedFeaturesTest(unittest.TestCase):
                     self.assertAlmostEqual(travel['post_opening_joint_travel'],
                                            window * speed['post_opening_joint_speed'])
 
+    def test_pre_wrist_and_arm_use_pre_window_and_ignore_general_group(self):
+        t = self.df.timestamp.to_numpy()
+        for source in ('action', 'state'):
+            for suffix in self.config.wrist_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = np.where(t <= 1, t, 1 + 2 * (t - 1))
+            for suffix in self.config.arm_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = np.where(t <= 1, 3 * t, 3 + 5 * (t - 1))
+        self.df.to_csv(self.path, index=False)
+        names = ('pre_opening_wrist_speed', 'pre_opening_arm_speed',
+                 'post_opening_wrist_speed', 'post_opening_arm_speed')
+        for group in ('wrist', 'arm', 'wrist_and_arm'):
+            config = replace(self.config, post_velocity_group=group)
+            values = extract_episode_features(self.path, config, feature_names=names)
+            for name, expected in zip(names, (1, 3, 2, 5)):
+                self.assertAlmostEqual(values[name], expected)
+        combined = extract_episode_features(self.path,
+            replace(self.config, post_velocity_group='wrist_and_arm'),
+            feature_names=('pre_opening_joint_speed', 'post_opening_joint_speed'))
+        self.assertAlmostEqual(combined['pre_opening_joint_speed'], (3 * 1 + 4 * 3) / 7)
+        self.assertAlmostEqual(combined['post_opening_joint_speed'], (3 * 2 + 4 * 5) / 7)
+
+    def test_pre_separate_speed_rejects_short_recording_and_reports_description(self):
+        from dataclasses import asdict
+        from features.descriptions import describe_feature
+        config = replace(self.config, pre_opening_window_seconds=2)
+        for name in ('pre_opening_wrist_speed', 'pre_opening_arm_speed'):
+            with self.assertRaisesRegex(ValueError, '관찰 구간'):
+                extract_episode_features(self.path, config, feature_names=(name,))
+            text = describe_feature(name, asdict(config))
+            self.assertIn('개방 시작 직전 2초', text)
+            self.assertIn('손목' if 'wrist' in name else '팔', text)
+
     def test_redundant_speed_and_travel_rejected(self):
         for speed in ('post_opening_joint_speed', 'post_opening_wrist_speed'):
             with self.assertRaisesRegex(ValueError, '둘 중 하나'):

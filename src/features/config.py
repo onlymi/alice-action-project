@@ -15,6 +15,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
     # "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    # "pre_opening_wrist_speed",  # 개방 시작 직전 손목 관절의 평균 절댓값 속력
+    # "pre_opening_arm_speed",  # 개방 시작 직전 팔 관절의 평균 절댓값 속력
     # "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -72,7 +74,7 @@ class FeatureConfig:
     post_opening_window_seconds: float = 1
 
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
-    # post_opening_wrist_speed / post_opening_arm_speed는 이름에 지정한 부위 사용.
+    # pre/post_opening_wrist_speed / pre/post_opening_arm_speed는 이름의 부위 사용.
     post_velocity_group: Literal[
         "wrist", "arm", "wrist_and_arm"
     ] = "wrist"

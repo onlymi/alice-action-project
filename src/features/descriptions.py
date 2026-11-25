@@ -14,6 +14,8 @@ def describe_feature(name, config):
         'post_opening_arm_speed': f'{after}, 팔 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
         'post_opening_joint_speed': f'{after}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
         'pre_opening_joint_speed': f'{before}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_wrist_speed': f'{before}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_arm_speed': f'{before}, 팔 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
         'post_opening_max_joint_speed': f'{after}, {group}의 모든 구간·관절 중 최대 절댓값 속력. 단위: {unit}/s.',
         'post_opening_joint_travel': f'{after}, {group} 관절별 누적 절대 이동량의 관절 간 평균. 단위: {unit}. 같은 부위 평균 속력 × 관찰 길이와 동일.',
         'finger_completion_spread_s': '손가락별 완료 유지 조건을 만족한 최초 시각의 최대 − 최소. 단위: 초.',
