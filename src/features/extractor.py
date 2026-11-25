@@ -13,6 +13,7 @@ from .extended import extended_features
 from .kinematics import (
     aggregate_joint_velocity,
     mean_absolute_velocity,
+    mean_position,
 )
 
 
@@ -150,9 +151,22 @@ def extract_episode_features(
                 window_end,
             )
             features[name] = aggregate_joint_velocity(joint_speeds)
+        finger_position_prefix = "pre_opening_mean_finger_position__"
+        finger_position_names = tuple(name for name in names if name.startswith(finger_position_prefix))
+        if finger_position_names:
+            suffixes = opening_config.finger_joint_suffixes
+            for name in finger_position_names:
+                if name.removeprefix(finger_position_prefix) not in suffixes:
+                    raise ValueError(f"{name}: 설정된 finger_joint_suffixes에 없는 손가락 관절입니다.")
+            averages = mean_position(
+                opening_episode.timestamps, finger_positions,
+                start_time - config.pre_opening_window_seconds, start_time,
+            )
+            for name in finger_position_names:
+                features[name] = float(averages[suffixes.index(name.removeprefix(finger_position_prefix))])
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
-        })
+        } and name not in finger_position_names)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

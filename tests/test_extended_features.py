@@ -164,6 +164,30 @@ class ExtendedFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "지원하지 않는 특징"):
             self.extract(("unknown_feature",))
 
+    def test_pre_finger_mean_positions_are_separate_and_time_weighted(self):
+        from features.kinematics import mean_position
+        # 불규칙 기록에서 구간 양 끝이 샘플과 어긋나도 선형 함수의 정확한 평균입니다.
+        t = np.array([0., .15, .9, 1.4, 2.])
+        q = np.column_stack([2 * t - 3, -4 * t + 1])
+        np.testing.assert_allclose(mean_position(t, q, .23, 1.71), [-1.06, -2.88])
+        names = ('pre_opening_mean_finger_position__hand_index',
+                 'pre_opening_mean_finger_position__hand_middle')
+        for source in ('action', 'state'):
+            self.df[f'{source}.l_hand_index'] = np.where(self.df.timestamp < 1, -.1, self.df[f'{source}.l_hand_index'])
+            self.df[f'{source}.l_hand_middle'] = np.where(self.df.timestamp < 1, -.2, self.df[f'{source}.l_hand_middle'])
+        self.df.to_csv(self.path, index=False)
+        values = self.extract(names)
+        self.assertEqual(tuple(values), names)
+        # 마지막 0.1초는 닫힌 위치에서 개방 시작 샘플(.5)까지 선형 변화합니다.
+        self.assertAlmostEqual(values[names[0]], -.1 + (.5 + .1) * .1)
+        self.assertAlmostEqual(values[names[1]], -.2 + (.5 + .2) * .1)
+        # 개방 후 관찰 시간이 확보되지 않아도 개방 전 위치만 추출할 수 있습니다.
+        extract_episode_features(self.path, replace(self.config, post_opening_window_seconds=100), feature_names=names)
+        with self.assertRaisesRegex(ValueError, '관찰 구간'):
+            extract_episode_features(self.path, replace(self.config, pre_opening_window_seconds=3), feature_names=names)
+        with self.assertRaisesRegex(ValueError, 'finger_joint_suffixes'):
+            self.extract(('pre_opening_mean_finger_position__hand_unknown',))
+
     def test_original_call(self):
         values = extract_episode_features(self.path, self.config)
         self.assertEqual(set(values), {"opening_duration_s", "post_opening_joint_speed"})

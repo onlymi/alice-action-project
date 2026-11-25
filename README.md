@@ -37,6 +37,7 @@ FEATURE_NAMES = (
 | `post_opening_joint_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 `post_velocity_group`으로 선택한 부위의 평균 절댓값 속도 |
 | `pre_opening_wrist_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 손목 3개 관절의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
 | `pre_opening_arm_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
+| `pre_opening_mean_finger_position__관절이름` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 지정한 손가락 관절 위치의 시간 가중 평균. 관절별로 별도 입력이며 위치의 부호를 유지 |
 | `pre_opening_joint_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안 시간 가중 평균 절댓값 속도, 관절 간 평균 |
 | `post_opening_max_joint_speed` | 손가락 개방 완료 후 설정한 관찰 구간과 겹치는 각 기록 구간에서, 선택한 모든 관절의 절댓값 속도 중 최댓값 |
 | `post_opening_joint_travel` | 손가락 개방이 완료된 뒤 설정한 시간 동안 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
@@ -212,3 +213,5 @@ python3.14 -m venv .venv
 ```
 
 패키지 버전을 의도적으로 변경할 때는 두 파일을 함께 갱신하고 테스트하세요.
+
+개방 전·후 팔/손목 속력과 손가락별 평균 위치를 함께 사용하는 설정은 [손가락 평균 위치 사용법](docs/pre_opening_finger_positions.md)을 참고하세요.

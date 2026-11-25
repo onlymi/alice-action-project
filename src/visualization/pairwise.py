@@ -43,7 +43,7 @@ def axis_label(name, config):
             suffix = f' ({unit}/s²)'
         elif 'speed' in name or name == 'opening_joint_velocity_std':
             suffix = f' ({unit}/s)'
-        elif name.startswith(('mean__', 'std__', 'min__', 'max__')) or 'travel' in name or 'tracking_error' in name:
+        elif name.startswith(('mean__', 'std__', 'min__', 'max__', 'pre_opening_mean_finger_position__')) or 'travel' in name or 'tracking_error' in name:
             suffix = f' ({unit})'
     return '\n'.join(textwrap.wrap(name.replace('_', ' ') + suffix, width=38))
 

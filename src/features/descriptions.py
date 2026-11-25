@@ -8,6 +8,9 @@ def describe_feature(name, config):
     group = {'wrist': '손목', 'arm': '팔', 'wrist_and_arm': '손목+팔'}[config['post_velocity_group']]
     before = f'개방 시작 직전 {pre}초'
     after = f'개방 완료 후 {post}초'
+    if name.startswith('pre_opening_mean_finger_position__'):
+        suffix = name.removeprefix('pre_opening_mean_finger_position__')
+        return f'{before}, {suffix} 관절 위치를 시간에 대해 적분한 뒤 관찰 시간으로 나눈 평균 위치. 경계는 선형 보간하며 부호를 유지합니다. 단위: {unit}.'
     descriptions = {
         'opening_duration_s': '개방 완료 시각 − 시작 시각. 단위: 초.',
         'post_opening_wrist_speed': f'{after}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
