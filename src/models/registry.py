@@ -1,5 +1,6 @@
 """등록된 모델을 같은 StandardScaler 파이프라인으로 생성합니다."""
 from dataclasses import dataclass
+import math
 from typing import Callable
 
 from sklearn.base import BaseEstimator, is_classifier
@@ -36,13 +37,34 @@ def available_models() -> tuple[str, ...]:
     return tuple(_REGISTRY)
 
 
+def _model_parameters(parameters: dict) -> dict:
+    """JSON의 문자열 클래스 키를 정수 라벨로 변환하고 원본 설정은 보존합니다."""
+    result = dict(parameters)
+    weights = result.get('class_weight')
+    if isinstance(weights, dict):
+        converted = {}
+        for label, weight in weights.items():
+            if isinstance(label, str):
+                try:
+                    label = int(label)
+                except ValueError as exc:
+                    raise ValueError('class_weight의 클래스 키는 정수 라벨이어야 합니다 (실패 0, 성공 1).') from exc
+            if type(label) is not int or label in converted:
+                raise ValueError('class_weight의 클래스 키는 중복 없는 정수 라벨이어야 합니다.')
+            if type(weight) not in (int, float) or not math.isfinite(weight) or weight <= 0:
+                raise ValueError('class_weight의 가중치는 0보다 큰 유한한 숫자여야 합니다.')
+            converted[label] = weight
+        result['class_weight'] = converted
+    return result
+
+
 def create_model(config: ModelConfig | None) -> Pipeline:
     """호출할 때마다 독립적인 정규화기와 분류기를 반환합니다."""
     config = require_model_config(config)
     if config.name not in _REGISTRY:
         raise ValueError(f"알 수 없는 모델: {config.name}. 선택 가능: {', '.join(available_models())}")
     try:
-        estimator = _REGISTRY[config.name].factory(**config.parameters)
+        estimator = _REGISTRY[config.name].factory(**_model_parameters(config.parameters))
     except TypeError as exc:
         raise ValueError(f"{config.name}: 모델 파라미터를 확인하세요: {exc}") from exc
     if not is_classifier(estimator):

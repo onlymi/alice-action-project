@@ -103,6 +103,27 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 필드 전체를 교체하므로 필요한 관절 값을 모두 적어야 합니다.
 단독 `model`을 지정하면 `parameters` 생략 시 그 모델의 기본 파라미터를 사용합니다.
 
+### 클래스별 가중치 지정
+
+SVM과 Decision Tree의 `parameters.class_weight`에는 `null`, `"balanced"`, 클래스별 가중치 객체를 사용할 수 있습니다.
+실패 라벨은 `0`, 성공 라벨은 `1`입니다. 아래 설정은 실패 클래스의 오류에 성공 클래스보다 2배 가중치를 적용합니다.
+
+```json
+"model": {
+  "name": "rbf_svm",
+  "parameters": {
+    "C": 1.0,
+    "gamma": "scale",
+    "class_weight": {"0": 2, "1": 1}
+  }
+}
+```
+
+단독 CV는 `model.parameters`, batch 비교는 각 `batch.models.<설정 키>.parameters`에 지정합니다.
+JSON의 클래스 키는 모델 생성 시 정수로 변환되며, 가중치는 0보다 큰 유한한 숫자여야 합니다.
+`requested_parameters`에는 입력 설정을, `resolved_parameters`에는 변환 후 실제 적용값을 기록합니다.
+JSON 파일로 저장하면 정수 키도 다시 문자열로 표시되지만, 재사용 시 동일하게 변환됩니다.
+
 단독 실행에 `--model kmeans`를 붙이면 로컬 파라미터 대신 모델 기본값을 사용합니다.
 로컬의 `n_clusters=3`을 적용하려면 `cv` 명령에 `--model`을 붙이지 마세요.
 설정은 프로그램 시작 시 읽으므로 편집 후 다시 실행하면 됩니다.

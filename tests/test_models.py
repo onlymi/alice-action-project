@@ -79,6 +79,29 @@ class ModelsTest(unittest.TestCase):
         self.assertEqual(tree.min_samples_leaf, 4)
         self.assertEqual(tree.criterion, 'entropy')
 
+    def test_json_class_weights_fit_like_integer_weights_and_roundtrip(self):
+        for name in ('rbf_svm', 'linear_svm', 'nu_svm', 'decision_tree'):
+            with self.subTest(model=name):
+                parameters = json.loads('{"class_weight": {"0": 2, "1": 1}}')
+                config = ModelConfig(name=name, parameters=parameters)
+                actual = create_model(config).fit(self.X, self.y)
+                expected = create_model(ModelConfig(name=name, parameters={
+                    'class_weight': {0: 2, 1: 1},
+                })).fit(self.X, self.y)
+                np.testing.assert_array_equal(actual.predict(self.X), expected.predict(self.X))
+                np.testing.assert_array_equal(actual.named_steps['classifier'].classes_, [0, 1])
+                metadata = model_metadata(config)
+                self.assertEqual(metadata['requested_parameters']['class_weight'], {'0': 2, '1': 1})
+                self.assertEqual(metadata['resolved_parameters']['class_weight'], {0: 2, 1: 1})
+                restored = json.loads(json.dumps(metadata))
+                create_model(ModelConfig(name=name, parameters=restored['resolved_parameters'])).fit(self.X, self.y)
+
+    def test_invalid_class_weights_fail_before_training(self):
+        for weights in ({'failure': 2}, {'0': 0}, {'0': -1}, {'0': float('nan')},
+                        {'0': float('inf')}, {'0': '2'}, {'0': True}, {0: 1, '0': 2}):
+            with self.subTest(weights=weights), self.assertRaisesRegex(ValueError, 'class_weight'):
+                create_model(ModelConfig(name='rbf_svm', parameters={'class_weight': weights}))
+
     def test_knn_parameter_override(self):
         model = create_model(ModelConfig(name='knn', parameters={'n_neighbors': 3, 'weights': 'distance'}))
         model.fit(self.X, self.y)
