@@ -150,7 +150,7 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 
 선택한 키로 이미 저장된 OOF 결과를 찾습니다. `scatter.model`은 `batch.models`에서 쓴
 설정 키(결과 폴더명)이며, 모델 파라미터를 변경하거나 학습하는 기능은 아닙니다.
-두 속력 컬럼이 모두 있는 그룹을 선택하세요. 예를 들어 팔 속력 하나뿐인 그룹은 오류가 납니다.
+특징이 2개 이상인 그룹을 선택하세요. 모든 특징 쌍을 비교하며, 특징 하나뿐인 그룹은 오류가 납니다.
 `--csv`로 입력을 직접 지정하면 config의 그룹·모델 선택이 필요 없습니다.
 기존 `src/plot_feature_scatter.py` 명령도 같은 설정을 사용합니다.
 

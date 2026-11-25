@@ -1,4 +1,4 @@
-"""저장된 OOF 예측으로 원본 손목·팔 특징의 산점도를 만듭니다. 재학습하지 않습니다."""
+"""저장된 OOF 예측으로 선택한 그룹의 모든 특징 쌍 산점도를 만듭니다. 재학습하지 않습니다."""
 import argparse
 from datetime import datetime
 import json
@@ -8,10 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-X = 'post_opening_wrist_speed'
-Y = 'post_opening_arm_speed'
 from experiment.paths import PROJECT_ROOT as ROOT
 from experiment.settings import read_settings
+from .pairwise import choose_features, feature_columns, draw_pair, save_pairwise_reports
 
 
 def require_result_key(value: str | None, name: str) -> str:
@@ -38,22 +37,21 @@ def find_input(csv_path: Path | None = None, run_dir: Path | None = None,
     return candidates[-1].resolve()
 
 
-def load_points(path):
+def load_points(path, feature_names=None):
     df = pd.read_csv(path)
-    required = ['path', 'label', X, Y, 'prediction', 'fold']
+    names = feature_columns(df.columns) if feature_names is None else list(feature_names)
+    required = ['path', 'label', *names, 'prediction', 'fold']
     missing = set(required) - set(df.columns)
     if missing:
-        raise ValueError(f'필요한 컬럼이 없습니다: {sorted(missing)}. 손목·팔 특징이 모두 있는 그룹을 선택하세요.')
+        raise ValueError(f'필요한 컬럼이 없습니다: {sorted(missing)}. 선택한 그룹의 특징 컬럼을 확인하세요.')
     if df.empty or np.asarray(df['path'].isna()).any() or np.asarray(df['path'].duplicated()).any():
         raise ValueError('에피소드 경로는 비어 있거나 중복되면 안 됩니다.')
-    for column in ['label', X, Y, 'prediction', 'fold']:
+    for column in ['label', *names, 'prediction', 'fold']:
         df[column] = pd.to_numeric(df[column], errors='raise')
         if not np.isfinite(df[column]).all():
             raise ValueError(f'{column}: NaN·무한대가 있습니다.')
     if not np.asarray(df[['label', 'prediction']].isin([0, 1])).all():
         raise ValueError('label·prediction은 실패=0, 성공=1이어야 합니다.')
-    if (np.asarray(df[[X, Y]], dtype=float) < 0).any():
-        raise ValueError('평균 절댓값 속력은 음수일 수 없습니다.')
     # 실패·성공 폴더에 같은 번호가 있어도 구별되도록 F/S를 붙입니다.
     df['point_id'] = [f'{"F" if label == 0 else "S"}-{Path(p).stem.removeprefix("episode_")}'
                       for p, label in zip(df['path'], df['label'])]
@@ -69,7 +67,7 @@ def read_snapshot(csv_path):
     return None
 
 
-def make_plot(df, path, title, config, annotate='all', highlight_errors=False):
+def make_plot(df, path, title, config, x, y, annotate='all', highlight_errors=False):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -77,24 +75,8 @@ def make_plot(df, path, title, config, annotate='all', highlight_errors=False):
     from matplotlib.text import Text
 
     fig, ax = plt.subplots(figsize=(12, 8), layout='constrained')
-    for label, color, marker, name in [(0, '#c44938', 'X', 'Failure (0)'),
-                                       (1, '#1976b8', 'o', 'Success (1)')]:
-        points = df[df.label == label]
-        ax.scatter(points[X], points[Y], c=color, marker=marker, s=80,
-                   alpha=.8, label=f'{name}: {len(points)}', zorder=3)
-    wrong = df[df.misclassified]
-    if highlight_errors and not wrong.empty:
-        ax.scatter(wrong[X], wrong[Y], facecolors='none', edgecolors='#202020',
-                   linewidths=1.6, s=220, label=f'OOF errors: {len(wrong)}', zorder=4)
-    unit = config.get('position_unit', 'recorded position unit')
-    ax.set_xlabel(f'Post-opening wrist mean absolute joint speed ({unit}/s)')
-    ax.set_ylabel(f'Post-opening arm mean absolute joint speed ({unit}/s)')
-    subtitle = (f"source={config.get('source', 'unknown')}, hand={config.get('hand', 'unknown')}, "
-                f"post window={config.get('post_opening_window_seconds', 'unknown')} s")
-    ax.set_title(f'{title}\n{subtitle}', fontsize=13)
-    ax.grid(alpha=.2)
-    ax.margins(.14)
-    ax.legend(loc='best')
+    draw_pair(ax, df, x, y, config, annotate, highlight_errors)
+    ax.set_title(title, fontsize=13)
     # 점 좌표는 유지하고 이름만 빈 위치로 옮깁니다.
     canvas = FigureCanvasAgg(fig)
     canvas.draw()
@@ -103,7 +85,7 @@ def make_plot(df, path, title, config, annotate='all', highlight_errors=False):
     for _, row in df.iterrows():
         if annotate == 'none' or (annotate == 'errors' and not row.misclassified):
             continue
-        note = ax.annotate(row.point_id, (row[X], row[Y]), xytext=(5, 5),
+        note = ax.annotate(row.point_id, (row[x], row[y]), xytext=(5, 5),
                            textcoords='offset points', fontsize=7,
                            arrowprops={'arrowstyle': '-', 'color': '#777777', 'lw': .5},
                            zorder=5)
@@ -136,32 +118,43 @@ def main():
     parser.add_argument('--group', help='로컬 scatter.group 대신 사용할 결과 그룹 키')
     parser.add_argument('--model', help='로컬 scatter.model 대신 사용할 결과 모델 설정 키')
     parser.add_argument('--output-dir', type=Path)
-    parser.add_argument('--annotate', choices=['all', 'errors', 'none'], default='all')
+    parser.add_argument('--annotate', choices=['all', 'errors', 'none'], default=None)
+    parser.add_argument('--features', nargs='+', help='그룹의 일부 특징만 비교 (생략하면 전체)')
+    parser.add_argument('--pairs-per-page', type=int, choices=[1, 2, 4, 6, 9], default=6)
     args = parser.parse_args()
     try:
         selection = read_settings().get('scatter', {}) if args.csv is None else {}
         group = args.group if args.group is not None else selection.get('group')
         model = args.model if args.model is not None else selection.get('model')
         csv_path = find_input(args.csv, args.run_dir, group, model)
-        df = load_points(csv_path)
         snapshot = read_snapshot(csv_path)
+        available = feature_columns(pd.read_csv(csv_path, nrows=0).columns, snapshot, csv_path.parent.parent.name)
+        features = choose_features(available, args.features)
+        df = load_points(csv_path, available)
         config = snapshot['feature_config'] if snapshot else {}
         output = args.output_dir or csv_path.parent / 'scatter' / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
         output.mkdir(parents=True, exist_ok=True)
-        title = f'Wrist vs arm speed | {csv_path.parent.parent.name} / {csv_path.parent.name} | n={len(df)}'
-        make_plot(df, output / 'scatter_labels.png', title, config, args.annotate)
-        make_plot(df, output / 'scatter_oof_errors.png', title, config, args.annotate, True)
+        title = f'Feature pairs | {csv_path.parent.parent.name} / {csv_path.parent.name} | n={len(df)}'
+        annotate = args.annotate if args.annotate is not None else ('all' if len(features) == 2 else 'none')
+        print(f'특징 {len(features)}개, {len(features) * (len(features) - 1) // 2}개 쌍을 모두 그립니다.', flush=True)
+        report_info = save_pairwise_reports(df, features, output, title, config, annotate, args.pairs_per_page)
+        if len(features) == 2:
+            make_plot(df, output / 'scatter_labels.png', title, config, features[0], features[1], annotate)
+            make_plot(df, output / 'scatter_oof_errors.png', title, config, features[0], features[1], annotate, True)
         df.to_csv(output / 'scatter_points.csv', index=False)
         (output / 'source.json').write_text(json.dumps({
             'input_csv': str(csv_path), 'feature_config': config,
             'feature_groups': snapshot.get('feature_groups') if snapshot else None,
             'model_metadata': snapshot.get('models', {}).get(csv_path.parent.name) if snapshot else None,
+            'available_features': available, 'selected_features': features,
+            **report_info, 'pairs_per_page': args.pairs_per_page,
             'point_count': len(df), 'oof_error_count': int(df.misclassified.sum()),
         }, ensure_ascii=False, indent=2), encoding='utf-8')
     except (ValueError, OSError, KeyError) as exc:
         parser.error(str(exc))
     print(f'사용 CSV: {csv_path}')
     print(f'에피소드 {len(df)}개, OOF 오분류 {int(df.misclassified.sum())}개')
+    print(f'특징 {len(features)}개 → {report_info["pair_count"]}쌍, PDF당 {report_info["page_count_per_pdf"]}페이지')
     print(f'산점도 저장: {output.resolve()}')
 
 

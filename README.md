@@ -170,14 +170,14 @@ outputs/baseline/
 완료한 조합마다 표를 갱신합니다. 평균 ± 표준편차와 전체 OOF 지표는 서로 다른 요약입니다.
 여러 조합을 비교한 CV 점수는 모델 선택용이며, 최종 설정을 정한 후 기존 `test` 모드로 평가합니다.
 
-## 손목·팔 특징 산점도
+## 특징 쌍 산점도
 
 ```bash
 .venv/bin/python src/plot_feature_scatter.py
 ```
 
-`experiment.local.json`의 `scatter.group`·`scatter.model`로 선택한 결과의 성공·실패 분포와 오분류 강조 PNG를 만듭니다. 기본 선택은 없으며, 누락 시 안내 후 종료합니다.
-입력 선택, 결과 파일, 점 이름 표시와 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
+`experiment.local.json`의 `scatter.group`·`scatter.model`로 선택한 결과의 모든 특징 쌍에 대해 성공·실패 분포와 오분류 강조 PDF를 만듭니다. 기본 선택은 없으며, 누락 시 안내 후 종료합니다.
+전체 특징 쌍은 페이지당 6개씩 PDF 두 개에 묶어 저장합니다. 입력 선택, 부분 특징 비교, 결과 파일과 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
 
 ## K-means 군집 그림
 

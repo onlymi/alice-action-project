@@ -10,7 +10,7 @@
 | `comparison/config.py` | 로컬 파일에서 선택한 비교 목록 로딩 |
 | `comparison/runner.py` | 특징 그룹 × 모델 조합 실행과 결과 집계 |
 | `comparison/report.py` | 비교 보고서의 특징 설명·모델 파라미터 표시 |
-| `visualization/scatter.py` | 저장된 OOF 데이터의 손목·팔 산점도 |
+| `visualization/scatter.py` | 저장된 OOF 데이터의 모든 특징 쌍 비교 PDF·산점도 |
 | `visualization/kmeans.py` | 학습된 K-means의 군집 분할·중심·라벨 대응 그림과 상세 파일 저장 |
 | [dataset_split/](dataset_split/README.md) | 고정 Test·Development·5-fold 분할 |
 | [features/](features/README.md) | 특징 정의·계산 조건·개방 탐지·관절 운동 계산 |
