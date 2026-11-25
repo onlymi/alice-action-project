@@ -1,0 +1,29 @@
+"""Fold Train 원본을 유지하고 변형 시계열에서 특징을 다시 계산합니다."""
+from pathlib import Path
+import tempfile
+import numpy as np
+import pandas as pd
+from features.extractor import extract_episode_features
+from .transforms import augment_frame
+
+def augment_train(manifest, X, y, feature_config, feature_names, config, fold, output_dir):
+    rng = np.random.default_rng(np.random.SeedSequence([config.seed, fold]))
+    vectors, labels, audit = [], [], []
+    with tempfile.TemporaryDirectory(prefix='alice-augmentation-') as temporary:
+        path = Path(temporary) / 'episode.csv'
+        for i, row in enumerate(manifest.itertuples(index=False)):
+            original = pd.read_csv(row.path)
+            for copy in range(config.copies_per_original):
+                augmented = augment_frame(original, feature_config, config, rng)
+                augmented.to_csv(path, index=False)
+                values = extract_episode_features(path, feature_config, feature_names=feature_names)
+                vector = np.array([values[name] for name in feature_names])
+                if not np.isfinite(vector).all():
+                    raise ValueError(f'{row.path}: 증강 특징에 유한하지 않은 값이 있습니다.')
+                if np.allclose(vector, X[i], atol=1e-12, rtol=1e-10):
+                    raise ValueError(f'{row.path}: 증강 특징이 원본과 같습니다. 설정을 확인하세요.')
+                vectors.append(vector); labels.append(y[i])
+                audit.append({'source_path': row.path, 'label': int(y[i]), 'copy': copy + 1,
+                              **values, **{f'delta__{n}': float(vector[j] - X[i,j]) for j,n in enumerate(feature_names)}})
+    pd.DataFrame(audit).to_csv(output_dir / 'augmented_train_features.csv', index=False)
+    return np.vstack([X, np.array(vectors)]), np.concatenate([y, labels])

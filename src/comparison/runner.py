@@ -123,6 +123,8 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
             "robot_metadata": baseline.robot_metadata(),
             "split_dir": str(baseline.SPLIT_DIR),
         }
+        from augmentation.config import read_augmentation
+        config['augmentation'] = asdict(read_augmentation())
         (output_dir / "batch_config.json").write_text(
             json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
         rows = []

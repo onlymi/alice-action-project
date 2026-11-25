@@ -1,0 +1,62 @@
+# 작은 부드러운 잡음 증강
+
+`experiment.local.json`의 `augmentation`으로 설정합니다. 생략하면 비활성입니다.
+`experiment.example.json`에도 같은 항목이 있으며, 예제는 자동 증강을 피하도록 `enabled: false`로 제공합니다.
+첫 증강 실험용 로컬 설정은 `enabled: true`입니다.
+
+```json
+"augmentation": {
+  "enabled": true,
+  "copies_per_original": 1,
+  "amplitude_rad": 0.005,
+  "knot_spacing_seconds": 0.5,
+  "seed": 42
+}
+```
+
+- `amplitude_rad`: 위치 잡음의 절댓값 상한(표준편차가 아님). 0.005 rad는 약 0.29도인 초기 후보입니다.
+- `knot_spacing_seconds`: 잡음 기준점을 뽑는 시간 간격. 관절별 독립 균등 잡음 기준점을 코사인으로 보간해 위치와 1차 미분이 부드럽게 이어지도록 합니다. 값이 작을수록 속력 변형이 커집니다.
+- `copies_per_original`: 각 클래스의 모든 Train 원본에 같은 개수의 증강본을 추가합니다.
+- 왼손/오른손은 `feature_config.hand`를 따릅니다. 선택한 손목·팔에만 적용하며 손가락과 timestamp는 유지합니다.
+- 동일 관절의 action/state에 동일 잡음을 더하므로 개방 시점과 추종 오차는 수치 오차를 제외하면 유지됩니다. 추종 오차 자체의 변동에 대한 학습은 아닙니다.
+- 이 설정은 센서 잡음의 실측 추정값이 아닙니다. 라벨 보존과 성능 향상이 입증된 설정도 아닙니다.
+
+## 첫 확인: Fold 1 Train 미리보기
+
+프로젝트 루트에서:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m augmentation.preview
+```
+
+`outputs/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
+Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `feature_changes.csv`, 설정 JSON을 저장합니다.
+미리보기는 학습을 수행하지 않으며 Valid·Test를 읽지 않습니다.
+
+## CV 실행
+
+```bash
+.venv/bin/python src/train_baseline.py cv
+```
+
+각 Fold Train의 원본 시계열을 일시 복사해 잡음을 추가한 뒤 기존 추출기로 특징을 재계산합니다.
+원본 32개 + 증강 32개로 StandardScaler와 모델을 학습합니다. Valid 8개는 원본 그대로,
+OOF도 원본 40개만 평가합니다. Train accuracy는 원본 Train에 대한 점수입니다.
+원본 CSV와 분할은 변경하지 않고, 임시 증강 시계열은 삭제합니다.
+원본과 수치상 같은 특징만 생성하면 복제로 학습하지 않고 오류로 종료합니다.
+
+결과 폴더의 `augmentation_config.json`과 Fold별 `augmented_train_features.csv`에 설정,
+원본 경로·라벨·복제 번호·증강 특징값·원본 대비 차이를 기록합니다.
+같은 seed와 Fold·원본 순서로 재현됩니다. 저장한 설정과 원본으로 증강 시계열을 다시 생성할 수 있습니다.
+
+증강 없이 비교하려면 `enabled`만 `false`로 바꾸고 같은 CV를 실행하세요.
+batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
+증강이 켜져 있으면 `test` 실행은 차단합니다. 기존 Test 결과를 다시 평가하지 않습니다.
+
+## 파일
+
+- `config.py`: 설정 검증
+- `transforms.py`: 부드러운 잡음과 action/state 공통 변형
+- `training.py`: Train 전용 특징 재계산과 출처 기록
+- `preview.py`: 원본·증강 비교 그림과 특징 변화표
+- `alice_augmentation_plan_and_results.md`: 이전 설계와 실험 기록 양식

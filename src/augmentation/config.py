@@ -1,0 +1,27 @@
+"""Train 전용 시계열 증강 설정. 생략하면 비활성입니다."""
+from dataclasses import dataclass
+import math
+
+@dataclass(frozen=True)
+class AugmentationConfig:
+    enabled: bool = False
+    copies_per_original: int = 1
+    amplitude_rad: float = 0.005
+    knot_spacing_seconds: float = 0.5
+    seed: int = 42
+
+    def __post_init__(self):
+        if type(self.enabled) is not bool:
+            raise ValueError('augmentation.enabled는 bool이어야 합니다.')
+        if type(self.copies_per_original) is not int or self.copies_per_original < 1:
+            raise ValueError('augmentation.copies_per_original은 양의 정수여야 합니다.')
+        if type(self.seed) is not int or self.seed < 0:
+            raise ValueError('augmentation.seed는 0 이상 정수여야 합니다.')
+        for name in ('amplitude_rad', 'knot_spacing_seconds'):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f'augmentation.{name}는 유한한 양수여야 합니다.')
+
+def read_augmentation():
+    from experiment.settings import read_settings
+    return AugmentationConfig(**read_settings().get('augmentation', {}))

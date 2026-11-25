@@ -124,7 +124,9 @@ def main() -> None:
             + "\n"
         )
 
-        log_file.write("- 증강: 없음\n\n")
+        from dataclasses import asdict
+        from augmentation.config import read_augmentation
+        log_file.write('- 증강 설정: ' + json.dumps(asdict(read_augmentation()), ensure_ascii=False) + '\n\n')
         log_file.write("## 실행 출력\n\n```text\n")
         log_file.flush()
 

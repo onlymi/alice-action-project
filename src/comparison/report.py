@@ -37,4 +37,8 @@ def configuration_sections(snapshot):
     for name, metadata in snapshot['models'].items():
         lines += [f'### {name}', '', f'모델: `{metadata["name"]}` / 구현: `{metadata["estimator_class"]}` / scikit-learn: `{metadata["sklearn_version"]}`', '']
         lines += json_block({key: metadata[key] for key in ('requested_parameters', 'resolved_parameters')})
+    if 'augmentation' in snapshot:
+        lines += ['## Train 전용 증강 설정', '',
+                  '증강이 활성화되면 각 Fold Train 원본에만 적용합니다. Valid는 원본으로 유지합니다.', '']
+        lines += json_block(snapshot['augmentation'])
     return lines

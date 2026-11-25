@@ -385,3 +385,8 @@ python3.14 -m venv .venv
 ```bash
 .venv/bin/python src/train_baseline.py cv
 ```
+
+## Train 전용 부드러운 잡음 증강
+
+설정과 미리보기·CV 실행 방법은 [증강 사용법](src/augmentation/README.md)을 참고하세요.
+원본 시계열을 변형해 특징을 재계산하며, Valid·Test는 증강하지 않습니다. 증강 활성화 시 Test 실행은 차단합니다.

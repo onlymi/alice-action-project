@@ -16,7 +16,7 @@
 | [features/](features/README.md) | 특징 정의·계산 조건·개방 탐지·관절 운동 계산 |
 | [models/](models/README.md) | 분류 모델 생성·등록과 단독 모델 선택 |
 | [robot/](robot/README.md) | URDF 사양·CSV 관절 대응 |
-| [data_augmentation/](data_augmentation/README.md) | 증강 설계 문서와 향후 구현용 파일 |
+| [augmentation/](augmentation/README.md) | Train 전용 부드러운 잡음 증강과 미리보기 |
 | `train_baseline.py` | 기존 학습 명령 호환용 파일. 실제 구현은 `training` 패키지 |
 | `plot_feature_scatter.py` | 기존 산점도 명령 호환용 파일 |
 

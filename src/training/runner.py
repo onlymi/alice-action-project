@@ -537,6 +537,12 @@ def evaluate(
 
 def run_cv(output_dir: Path) -> None:
     """Test를 사용하지 않고 기존 5-fold로 학습·검증합니다."""
+    from augmentation.config import read_augmentation
+    augmentation = read_augmentation()
+    if augmentation.enabled and not USE_CUSTOM_FEATURES:
+        raise ValueError('시계열 증강은 custom 동작 특징에서만 지원합니다.')
+    (output_dir / 'augmentation_config.json').write_text(
+        json.dumps(asdict(augmentation), ensure_ascii=False, indent=2), encoding='utf-8')
     development = read_manifest(
         SPLIT_DIR / "development.csv"
     )
@@ -649,7 +655,13 @@ def run_cv(output_dir: Path) -> None:
         model = make_model()
 
         # Train에서만 정규화와 선택한 분류기를 학습합니다.
-        model.fit(X_train, y_train)
+        X_fit, y_fit = X_train, y_train
+        if augmentation.enabled:
+            from augmentation.training import augment_train
+            X_fit, y_fit = augment_train(train, X_train, y_train, FEATURE_CONFIG,
+                                        ACTIVE_FEATURE_NAMES, augmentation, fold, fold_output_dir)
+            print(f'Train 증강: 원본 {len(y_train)} + 증강 {len(y_fit)-len(y_train)} = {len(y_fit)}')
+        model.fit(X_fit, y_fit)
 
         train_pred = predict_labels(model, X_train)
 
@@ -738,6 +750,9 @@ def run_cv(output_dir: Path) -> None:
 
 def run_final_test(output_dir: Path) -> None:
     """Development 전체로 학습한 뒤 고정 Test를 평가합니다."""
+    from augmentation.config import read_augmentation
+    if read_augmentation().enabled:
+        raise ValueError('이번 증강 실험은 Development CV 전용입니다. test를 실행하지 마세요.')
     development = read_manifest(
         SPLIT_DIR / "development.csv"
     )

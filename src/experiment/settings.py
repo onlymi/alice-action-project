@@ -57,9 +57,14 @@ def read_settings():
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'유한하지 않은 값: {value}')))
         if not isinstance(data, dict):
             raise ValueError('최상위 설정은 JSON 객체여야 합니다.')
-        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter'}
+        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter', 'augmentation'}
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
+        if 'augmentation' in data:
+            from augmentation.config import AugmentationConfig
+            if not isinstance(data['augmentation'], dict):
+                raise ValueError('augmentation은 객체여야 합니다.')
+            AugmentationConfig(**data['augmentation'])
         if 'model' in data:
             # 단독 모델 미선택은 CLI에서 안내합니다. batch-cv는 독립 목록을 사용합니다.
             if data['model'] is None or data['model'] == {}:

@@ -64,6 +64,13 @@
       "hand_thumb_p": 0.0
     }
   },
+  "augmentation": {
+    "enabled": false,
+    "copies_per_original": 1,
+    "amplitude_rad": 0.005,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42
+  },
   "batch": {
     "feature_groups": {},
     "models": {}
