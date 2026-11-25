@@ -22,6 +22,12 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_position__hand_pinky",  # 소지 평균 관절 위치
     # "pre_opening_mean_finger_position__hand_ring",  # 약지 평균 관절 위치
     # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
+    # "pre_opening_mean_finger_speed__hand_index",  # 개방 시작 직전 검지 평균 절댓값 속력
+    # "pre_opening_mean_finger_speed__hand_middle",  # 중지 평균 절댓값 속력
+    # "pre_opening_mean_finger_speed__hand_pinky",  # 소지 평균 절댓값 속력
+    # "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 절댓값 속력
+    # "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 관절 평균 절댓값 속력
+    # "pre_opening_mean_finger_speed",  # 설정된 손가락별 평균 속력의 전체 평균
     # "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)

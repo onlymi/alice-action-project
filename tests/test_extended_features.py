@@ -194,6 +194,57 @@ class ExtendedFeaturesTest(unittest.TestCase):
         self.assertAlmostEqual(values["opening_duration_s"], .2)
         self.assertAlmostEqual(values["post_opening_joint_speed"], 2)
 
+    def test_finger_speeds_do_not_cancel_and_aggregate_all_configured_fingers(self):
+        t = np.array([0., .2, .6, 1., 1.2, 1.4, 1.8, 2.])
+        df = pd.DataFrame({'timestamp': t})
+        # Both fingers move and return to their initial position before opening.
+        first = np.array([0., -.4, 0., .5, 1., 1., 1., 1.])
+        second = np.array([0., -.8, 0., .5, 1., 1., 1., 1.])
+        for source in ('action', 'state'):
+            for suffix, q in zip(self.config.finger_joint_suffixes, (first, second)):
+                df[f'{source}.l_{suffix}'] = q
+            for suffix in self.config.wrist_joint_suffixes + self.config.arm_joint_suffixes:
+                df[f'{source}.l_{suffix}'] = 0
+        df.to_csv(self.path, index=False)
+        config = replace(self.config, pre_opening_window_seconds=.9)
+        names = ('pre_opening_mean_finger_speed__hand_index',
+                 'pre_opening_mean_finger_speed__hand_middle',
+                 'pre_opening_mean_finger_speed')
+        values = extract_episode_features(self.path, config, feature_names=names)
+        # [.1, 1.0]: partial first interval + return movement + movement to start.
+        self.assertAlmostEqual(values[names[0]], (0.2 + 0.4 + 0.5) / .9)
+        self.assertAlmostEqual(values[names[1]], (0.4 + 0.8 + 0.5) / .9)
+        self.assertAlmostEqual(values[names[2]], (values[names[0]] + values[names[1]]) / 2)
+        # Aggregate stays over all configured fingers, even if only one is also selected.
+        fewer = extract_episode_features(self.path, config, feature_names=(names[0], names[2]))
+        self.assertAlmostEqual(fewer[names[2]], values[names[2]])
+
+    def test_finger_speed_input_and_windows_are_independent_of_arm_settings(self):
+        name = 'pre_opening_mean_finger_speed__hand_index'
+        expected = self.extract((name,))[name]
+        for group in ('wrist', 'arm', 'wrist_and_arm'):
+            config = replace(self.config, post_velocity_group=group, post_opening_window_seconds=100)
+            result = extract_episode_features(self.path, config, feature_names=(name,))
+            self.assertAlmostEqual(result[name], expected)
+        # Explicit opening_source determines which finger recordings are measured.
+        self.df['state.l_hand_index'] = 0
+        self.df.to_csv(self.path, index=False)
+        result = extract_episode_features(self.path, replace(self.config, source='state'),
+            feature_names=(name,), opening_source='action')
+        self.assertAlmostEqual(result[name], expected)
+
+    def test_finger_speed_invalid_joint_window_and_report_description(self):
+        from dataclasses import asdict
+        from features.descriptions import describe_feature
+        with self.assertRaisesRegex(ValueError, 'finger_joint_suffixes'):
+            self.extract(('pre_opening_mean_finger_speed__hand_unknown',))
+        for name in ('pre_opening_mean_finger_speed', 'pre_opening_mean_finger_speed__hand_index'):
+            with self.assertRaisesRegex(ValueError, '관찰 구간'):
+                extract_episode_features(self.path, replace(self.config, pre_opening_window_seconds=4), feature_names=(name,))
+            description = describe_feature(name, asdict(self.config))
+            self.assertIn('개방 시작 직전', description)
+            self.assertIn('시간 가중 평균 절댓값 속력', description)
+
     def test_lazy_selection_and_missing_state(self):
         self.df = self.df.drop(columns=[c for c in self.df if c.startswith('state.')])
         self.df.to_csv(self.path, index=False)

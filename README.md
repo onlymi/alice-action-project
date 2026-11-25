@@ -17,6 +17,12 @@ FEATURE_NAMES = (
     "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
     "pre_opening_wrist_speed",  # 개방 시작 직전 손목 속력
     "pre_opening_arm_speed",  # 개방 시작 직전 팔 속력
+    # "pre_opening_mean_finger_speed__hand_index",  # 개방 직전 검지 평균 속력
+    # "pre_opening_mean_finger_speed__hand_middle",  # 중지 평균 속력
+    # "pre_opening_mean_finger_speed__hand_pinky",  # 소지 평균 속력
+    # "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 속력
+    # "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 평균 속력
+    # "pre_opening_mean_finger_speed",  # 설정된 손가락 전체 평균 속력
     "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -37,6 +43,8 @@ FEATURE_NAMES = (
 | `post_opening_joint_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 `post_velocity_group`으로 선택한 부위의 평균 절댓값 속도 |
 | `pre_opening_wrist_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 손목 3개 관절의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
 | `pre_opening_arm_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
+| `pre_opening_mean_finger_speed__관절이름` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 지정한 손가락 관절의 시간 가중 평균 절댓값 속력 |
+| `pre_opening_mean_finger_speed` | 같은 구간에서 `finger_joint_suffixes`에 설정된 모든 손가락의 평균 속력을 계산한 뒤 동일 가중치로 평균. 현재 설정은 5개 관절 |
 | `pre_opening_mean_finger_position__관절이름` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 지정한 손가락 관절 위치의 시간 가중 평균. 관절별로 별도 입력이며 위치의 부호를 유지 |
 | `pre_opening_joint_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안 시간 가중 평균 절댓값 속도, 관절 간 평균 |
 | `post_opening_max_joint_speed` | 손가락 개방 완료 후 설정한 관찰 구간과 겹치는 각 기록 구간에서, 선택한 모든 관절의 절댓값 속도 중 최댓값 |
@@ -215,3 +223,54 @@ python3.14 -m venv .venv
 패키지 버전을 의도적으로 변경할 때는 두 파일을 함께 갱신하고 테스트하세요.
 
 개방 전·후 팔/손목 속력과 손가락별 평균 위치를 함께 사용하는 설정은 [손가락 평균 위치 사용법](docs/pre_opening_finger_positions.md)을 참고하세요.
+
+
+### 개방 직전 손가락 평균 속력: 손가락별 5개 + 전체 평균 1개
+
+관찰 구간은 `feature_config.pre_opening_window_seconds`를 사용합니다.
+2초로 설정하면 개방 시작 2초 전부터 시작 시각까지 계산합니다.
+손가락 평균 위치와는 별개의 특징이며, **움직임의 방향을 없앤 절댓값 속력**입니다.
+위치가 rad이면 속력 단위는 rad/s입니다. 손끝의 공간 이동 속력은 아닙니다.
+
+```text
+기록 구간별 속력 = |다음 위치 − 현재 위치| / 시간 차이
+손가락별 평균 속력 = Σ(구간 속력 × 관찰 구간과 겹친 시간) / 관찰 시간
+전체 평균 속력 = 설정된 손가락별 평균 속력의 산술평균
+```
+
+왕복 움직임도 반영하므로, 시작 위치와 끝 위치가 같아도 평균 속력이 0이 되지 않을 수 있습니다.
+구간 경계와 겹치는 기록의 일부 시간도 반영하며, 관찰 시간 전체를 확보하지 못하면 오류입니다.
+`post_velocity_group`과 개방 후 관찰 시간은 이 특징 계산에 영향을 주지 않습니다.
+입력은 `source`와 `hand`를 따르며, 추출 API에서 `opening_source`를 따로 지정하면 해당 손가락 기록을 사용합니다.
+
+손가락별 다섯 값을 사용하려면 `experiment.local.json`에 다음을 넣으세요.
+
+```json
+"feature_names": [
+  "pre_opening_mean_finger_speed__hand_index",
+  "pre_opening_mean_finger_speed__hand_middle",
+  "pre_opening_mean_finger_speed__hand_pinky",
+  "pre_opening_mean_finger_speed__hand_ring",
+  "pre_opening_mean_finger_speed__hand_thumb_p"
+]
+```
+
+전체 평균 값 하나만 사용하려면:
+
+```json
+"feature_names": ["pre_opening_mean_finger_speed"]
+```
+
+총 여섯 특징을 모두 지원하므로 필요하면 위 다섯 항목에 전체 평균 이름을 추가할 수도 있습니다.
+다만 전체 평균은 같은 다섯 값으로부터 정확히 계산되는 값이므로, 여섯 개를 동시에 넣으면 정보가 중복됩니다.
+**손가락별 5개 입력과 전체 평균 1개 입력을 별도 실험으로 비교**하는 편이 해석하기 쉽습니다.
+전체 평균은 함께 선택한 개별 특징 목록이 아니라 `finger_joint_suffixes`의 전체 관절을 사용합니다.
+현재는 검지·중지·소지·약지·엄지 굽힘 관절 5개이며, 손가락 목록을 바꾸면 평균 대상도 바뀝니다.
+이름에 지정한 관절이 그 목록에 없으면 오류로 처리합니다.
+
+단독·batch 모두 같은 이름으로 선택할 수 있으며, 기존 평균 위치·팔·손목 속력과도 함께 사용할 수 있습니다.
+현재 로컬 특징 선택은 자동 변경하지 않았습니다.
+
+```bash
+.venv/bin/python -m training cv
+```

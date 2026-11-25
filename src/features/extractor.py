@@ -164,8 +164,25 @@ def extract_episode_features(
             )
             for name in finger_position_names:
                 features[name] = float(averages[suffixes.index(name.removeprefix(finger_position_prefix))])
+        finger_speed_name = "pre_opening_mean_finger_speed"
+        finger_speed_prefix = finger_speed_name + "__"
+        finger_speed_names = tuple(name for name in names if name.startswith(finger_speed_prefix))
+        if finger_speed_names or finger_speed_name in names:
+            suffixes = opening_config.finger_joint_suffixes
+            for name in finger_speed_names:
+                if name.removeprefix(finger_speed_prefix) not in suffixes:
+                    raise ValueError(f"{name}: 설정된 finger_joint_suffixes에 없는 손가락 관절입니다.")
+            finger_speeds = mean_absolute_velocity(
+                opening_episode.timestamps, finger_positions,
+                start_time - config.pre_opening_window_seconds, start_time,
+            )
+            for name in finger_speed_names:
+                features[name] = float(finger_speeds[suffixes.index(name.removeprefix(finger_speed_prefix))])
+            if finger_speed_name in names:
+                features[finger_speed_name] = aggregate_joint_velocity(finger_speeds)
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
+            finger_speed_name, *finger_speed_names,
         } and name not in finger_position_names)
         if extra_names:
             features.update(extended_features(

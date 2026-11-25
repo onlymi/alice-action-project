@@ -11,6 +11,12 @@ def describe_feature(name, config):
     if name.startswith('pre_opening_mean_finger_position__'):
         suffix = name.removeprefix('pre_opening_mean_finger_position__')
         return f'{before}, {suffix} 관절 위치를 시간에 대해 적분한 뒤 관찰 시간으로 나눈 평균 위치. 경계는 선형 보간하며 부호를 유지합니다. 단위: {unit}.'
+    if name.startswith('pre_opening_mean_finger_speed__'):
+        suffix = name.removeprefix('pre_opening_mean_finger_speed__')
+        return f'{before}, {suffix} 관절의 시간 가중 평균 절댓값 속력. 관찰 구간과 겹치는 기록 구간의 시간만 반영합니다. 단위: {unit}/s.'
+    if name == 'pre_opening_mean_finger_speed':
+        suffixes = config['finger_joint_suffixes']
+        return f'{before}, 설정된 손가락 {len(suffixes)}개({", ".join(suffixes)})의 관절별 시간 가중 평균 절댓값 속력을 동일 가중치로 평균. 단위: {unit}/s.'
     descriptions = {
         'opening_duration_s': '개방 완료 시각 − 시작 시각. 단위: 초.',
         'post_opening_wrist_speed': f'{after}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
