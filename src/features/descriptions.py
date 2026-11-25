@@ -8,6 +8,18 @@ def describe_feature(name, config):
     group = {'wrist': '손목', 'arm': '팔', 'wrist_and_arm': '손목+팔'}[config['post_velocity_group']]
     before = f'개방 시작 직전 {pre}초'
     after = f'개방 완료 후 {post}초'
+    if name.startswith(('opening_start_wrist_position__', 'opening_complete_wrist_position__')):
+        prefix = 'opening_start_wrist_position__' if name.startswith('opening_start_') else 'opening_complete_wrist_position__'
+        when = '시작' if name.startswith('opening_start_') else '완료'
+        return f'개방 {when} 시각의 {name.removeprefix(prefix)} 손목 관절 위치. 부호 유지, 위치는 선형 보간. 단위: {unit}.'
+    if name.startswith('opening_complete_finger_progress__'):
+        return f'전체 손가락 개방 완료 유지 구간의 시작 시각에서 {name.removeprefix("opening_complete_finger_progress__")}의 (위치−닫힘)/(열림−닫힘). 무차원, 0~1로 자르지 않음.'
+    if name in ('opening_wrist_speed', 'opening_arm_speed'):
+        part = '손목' if name == 'opening_wrist_speed' else '팔'
+        return f'개방 시작~완료 동안 {part} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.'
+    if name in ('post_opening_peak_wrist_speed', 'post_opening_peak_arm_speed'):
+        part = '손목' if name == 'post_opening_peak_wrist_speed' else '팔'
+        return f'개방 완료 후 {config.get("post_opening_peak_window_seconds")}초와 겹치는 기록 구간에서 {part} 모든 관절의 최대 절댓값 속력. 샘플 간 차분 근사, 단위: {unit}/s.'
     if name.startswith('pre_opening_mean_finger_position__'):
         suffix = name.removeprefix('pre_opening_mean_finger_position__')
         return f'{before}, {suffix} 관절 위치를 시간에 대해 적분한 뒤 관찰 시간으로 나눈 평균 위치. 경계는 선형 보간하며 부호를 유지합니다. 단위: {unit}.'

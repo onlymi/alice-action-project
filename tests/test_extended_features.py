@@ -270,5 +270,62 @@ class ExtendedFeaturesTest(unittest.TestCase):
         self.assertAlmostEqual(values['finger_completion_spread_s'], .2)
 
 
+
+class ReleaseFeaturesTest(unittest.TestCase):
+    setUp = ExtendedFeaturesTest.setUp
+    extract = ExtendedFeaturesTest.extract
+    def test_release_features_have_known_values_and_independent_groups(self):
+        t = self.df.timestamp.to_numpy()
+        for source in ('action', 'state'):
+            for i, suffix in enumerate(self.config.wrist_joint_suffixes):
+                self.df[f'{source}.l_{suffix}'] = (i + 1) * t
+            for suffix in self.config.arm_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = 4 * t
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, post_velocity_group='arm', post_opening_peak_window_seconds=.2)
+        names = ('opening_wrist_speed', 'opening_arm_speed',
+                 'post_opening_peak_wrist_speed', 'post_opening_peak_arm_speed',
+                 'opening_start_wrist_position__wr_y', 'opening_complete_wrist_position__wr_p',
+                 'opening_complete_finger_progress__hand_index')
+        values = extract_episode_features(self.path, config, feature_names=names)
+        self.assertEqual(tuple(values), names)
+        for name, expected in zip(names, [2, 4, 3, 4, 1, 2.4, 1]):
+            self.assertAlmostEqual(values[name], expected)
+
+    def test_peak_window_is_required_and_validated(self):
+        with self.assertRaisesRegex(ValueError, 'post_opening_peak_window_seconds'):
+            self.extract(('post_opening_peak_wrist_speed',))
+        for seconds in (0, -1, float('nan'), float('inf')):
+            with self.assertRaises(ValueError):
+                replace(self.config, post_opening_peak_window_seconds=seconds)
+        with self.assertRaisesRegex(ValueError, '관찰 구간 전체'):
+            extract_episode_features(self.path, replace(self.config, post_opening_peak_window_seconds=2),
+                                     feature_names=('post_opening_peak_arm_speed',))
+
+    def test_peak_short_window_excludes_later_spike(self):
+        t = self.df.timestamp.to_numpy()
+        for source in ('action', 'state'):
+            for suffix in self.config.wrist_joint_suffixes:
+                self.df[f'{source}.l_{suffix}'] = 2*t + np.maximum(t-1.5, 0)*20
+        self.df.to_csv(self.path, index=False)
+        values = extract_episode_features(self.path, replace(self.config, post_opening_peak_window_seconds=.2),
+                                         feature_names=('post_opening_peak_wrist_speed', 'post_opening_max_joint_speed'))
+        self.assertAlmostEqual(values['post_opening_peak_wrist_speed'], 2)
+        self.assertAlmostEqual(values['post_opening_max_joint_speed'], 22)
+
+    def test_progress_is_per_finger_and_not_clipped(self):
+        for source in ('action', 'state'):
+            self.df.loc[self.df.timestamp >= 1.2, f'{source}.l_hand_index'] = 1.2
+            self.df.loc[self.df.timestamp >= 1.2, f'{source}.l_hand_middle'] = .95
+        self.df.to_csv(self.path, index=False)
+        values = self.extract(('opening_complete_finger_progress__hand_index',
+                               'opening_complete_finger_progress__hand_middle'))
+        self.assertAlmostEqual(values['opening_complete_finger_progress__hand_index'], 1.2)
+        self.assertAlmostEqual(values['opening_complete_finger_progress__hand_middle'], .95)
+        for name in ('opening_start_wrist_position__bad', 'opening_complete_finger_progress__bad'):
+            with self.assertRaisesRegex(ValueError, '설정된'):
+                self.extract((name,))
+
+
 if __name__ == '__main__':
     unittest.main()

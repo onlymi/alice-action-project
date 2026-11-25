@@ -28,6 +28,21 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 절댓값 속력
     # "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 관절 평균 절댓값 속력
     # "pre_opening_mean_finger_speed",  # 설정된 손가락별 평균 속력의 전체 평균
+    # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
+    # "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
+    # "opening_start_wrist_position__wr_y",  # 개방 시작 손목 wr_y 위치
+    # "opening_start_wrist_position__wr_p",  # 개방 시작 손목 wr_p 위치
+    # "opening_start_wrist_position__wr_r",  # 개방 시작 손목 wr_r 위치
+    # "opening_complete_wrist_position__wr_y",  # 개방 완료 손목 wr_y 위치
+    # "opening_complete_wrist_position__wr_p",  # 개방 완료 손목 wr_p 위치
+    # "opening_complete_wrist_position__wr_r",  # 개방 완료 손목 wr_r 위치
+    # "post_opening_peak_wrist_speed",  # 개방 직후 짧은 구간 손목 최대 속력
+    # "post_opening_peak_arm_speed",  # 개방 직후 짧은 구간 팔 최대 속력
+    # "opening_complete_finger_progress__hand_index",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    # "opening_complete_finger_progress__hand_middle",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    # "opening_complete_finger_progress__hand_pinky",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    # "opening_complete_finger_progress__hand_ring",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    # "opening_complete_finger_progress__hand_thumb_p",  # 개방 완료 시 해당 손가락의 정규화 진행도
     # "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -84,6 +99,9 @@ class FeatureConfig:
     pre_opening_window_seconds: float = 2
     post_opening_window_seconds: float = 1
 
+    # 직후 최대 속력 전용 구간. 사용할 때 로컬 설정에 명시합니다.
+    post_opening_peak_window_seconds: float | None = None
+
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
     # pre/post_opening_wrist_speed / pre/post_opening_arm_speed는 이름의 부위 사용.
     post_velocity_group: Literal[
@@ -106,6 +124,12 @@ class FeatureConfig:
 
     def __post_init__(self) -> None:
         import math
+
+        if self.post_opening_peak_window_seconds is not None and (
+            not math.isfinite(self.post_opening_peak_window_seconds)
+            or self.post_opening_peak_window_seconds <= 0
+        ):
+            raise ValueError('post_opening_peak_window_seconds는 유한한 양수여야 합니다.')
 
         for value in (
             self.timestamp_scale_to_seconds, self.opening_hold_seconds,

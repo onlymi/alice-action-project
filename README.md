@@ -28,6 +28,21 @@ FEATURE_NAMES = (
     "pre_opening_mean_finger_speed__hand_ring",  # 개방 직전 약지 평균 속력
     "pre_opening_mean_finger_speed__hand_thumb_p",  # 개방 직전 엄지 굽힘 평균 속력
     "pre_opening_mean_finger_speed",  # 개방 직전 설정된 손가락 전체 평균 속력
+    "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
+    "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
+    "opening_start_wrist_position__wr_y",  # 개방 시작 손목 wr_y 위치
+    "opening_start_wrist_position__wr_p",  # 개방 시작 손목 wr_p 위치
+    "opening_start_wrist_position__wr_r",  # 개방 시작 손목 wr_r 위치
+    "opening_complete_wrist_position__wr_y",  # 개방 완료 손목 wr_y 위치
+    "opening_complete_wrist_position__wr_p",  # 개방 완료 손목 wr_p 위치
+    "opening_complete_wrist_position__wr_r",  # 개방 완료 손목 wr_r 위치
+    "post_opening_peak_wrist_speed",  # 개방 직후 짧은 구간 손목 최대 속력
+    "post_opening_peak_arm_speed",  # 개방 직후 짧은 구간 팔 최대 속력
+    "opening_complete_finger_progress__hand_index",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    "opening_complete_finger_progress__hand_middle",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    "opening_complete_finger_progress__hand_pinky",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    "opening_complete_finger_progress__hand_ring",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    "opening_complete_finger_progress__hand_thumb_p",  # 개방 완료 시 해당 손가락의 정규화 진행도
     "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -310,4 +325,52 @@ python3.14 -m venv .venv
 
 ```bash
 .venv/bin/python -m training cv
+```
+
+## 개방 순간을 보완하는 특징
+
+기존 평균 속력과 별도로 다음 15개 특징을 선택할 수 있습니다. 기본 특징 목록과 로컬 실험 설정은 자동으로 바뀌지 않습니다.
+
+| 특징 묶음 | 개수 | 계산 기준 |
+|---|---:|---|
+| `opening_wrist_speed`, `opening_arm_speed` | 2 | 개방 시작~완료의 관절별 시간 가중 평균 절댓값 속력을 부위 내에서 평균 |
+| `opening_start_wrist_position__wr_y/wr_p/wr_r` | 3 | 개방 시작 시점의 손목 관절 각도. 실제 이름은 관절별로 하나씩 지정 |
+| `opening_complete_wrist_position__wr_y/wr_p/wr_r` | 3 | 개방 완료 시점의 손목 관절 각도. 부호 유지 |
+| `post_opening_peak_wrist_speed`, `post_opening_peak_arm_speed` | 2 | 완료 직후 짧은 구간과 겹치는 기록 구간의 모든 해당 부위 관절 중 최대 절댓값 속력 |
+| `opening_complete_finger_progress__관절이름` | 5 | 전체 손가락의 완료 유지 구간 시작 시각에서 손가락별 `(위치−닫힘 기준)/(열림 기준−닫힘 기준)` |
+
+손목 각도는 `wr_y`, `wr_p`, `wr_r`라는 관절 위치이며, 물체나 손의 공간 자세를 직접 계산한 값은 아닙니다.
+부위별 새 속력 특징은 `post_velocity_group`과 무관하게 이름의 손목·팔을 사용합니다.
+손가락 진행도는 `finger_joint_suffixes`에 설정된 관절만 선택할 수 있으며 0~1로 잘라내지 않습니다.
+완료 판정 자체가 모든 손가락이 완료 기준 이상임을 요구하므로, 이 특징의 변별력은 작을 수도 있습니다.
+
+직후 최대 속력은 샘플 사이 차분으로 근사한 최대값입니다. 기존 `post_opening_max_joint_speed`는 기존 완료 후 전체 구간과 선택 부위를 쓰며, 새 특징은 **별도의 짧은 구간**과 **명시한 부위**를 씁니다.
+이 특징을 사용할 때는 로컬 `feature_config`에 시간을 반드시 지정하세요. 예를 들어:
+
+```json
+"feature_config": {
+  "post_opening_peak_window_seconds": 0.2
+}
+```
+
+위 값은 기존 `feature_config`에 추가할 항목입니다. 기존 `post_opening_window_seconds`의 1초 평균 구간은 유지됩니다.
+지정 구간이 원본 에피소드 안에 온전히 없으면 짧게 자르거나 0으로 대체하지 않고 오류를 냅니다.
+위치·진행도는 해당 검출 시각의 값을 사용하며 필요한 경우 위치를 선형 보간합니다.
+
+기존 5개를 기준으로 새 묶음을 **하나씩** `feature_names` 또는 `batch.feature_groups`에 추가한 뒤 Development에서 `cv` 또는 `batch-cv`로 비교하세요. 기존 Test를 반복 평가해서 선택하지 않습니다.
+
+```json
+"feature_names": [
+  "post_opening_wrist_speed",
+  "post_opening_arm_speed",
+  "pre_opening_arm_speed",
+  "pre_opening_mean_finger_speed",
+  "tracking_error_mae",
+  "opening_wrist_speed",
+  "opening_arm_speed"
+]
+```
+
+```bash
+.venv/bin/python src/train_baseline.py cv
 ```
