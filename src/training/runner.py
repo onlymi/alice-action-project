@@ -864,6 +864,8 @@ def run_final_test(output_dir: Path) -> None:
 # ============================================================
 
 def print_experiment_settings() -> None:
+    from augmentation.config import read_augmentation
+
     print(f"모델: {MODEL_CONFIG.name}")
     print("모델 메타데이터:")
     print(json.dumps(model_metadata(MODEL_CONFIG), ensure_ascii=False, indent=2))
@@ -871,6 +873,17 @@ def print_experiment_settings() -> None:
     print(f"특징 모드: {FEATURE_MODE}")
     print(f"입력 종류: {FEATURE_CONFIG.source}")
     print(f"특징 수: {len(ACTIVE_FEATURE_NAMES)}")
+    augmentation = read_augmentation()
+    print("\n증강 설정:")
+    print(json.dumps(asdict(augmentation), ensure_ascii=False, indent=2, allow_nan=False))
+    if augmentation.enabled:
+        print("적용 범위: 각 Fold Train만 증강, 원본 유지 / Valid 원본 유지")
+        print("변형: 선택한 손의 손목·팔에 부드러운 잡음, action/state 동일 적용 / 손가락·timestamp 유지")
+        print(f"원본당 증강 {augmentation.copies_per_original}개 / "
+              f"위치 잡음 상한 ±{augmentation.amplitude_rad} rad / "
+              f"기준점 간격 {augmentation.knot_spacing_seconds}초 / seed={augmentation.seed}")
+    else:
+        print("증강: 비활성 (원본만 학습)")
 
     if USE_CUSTOM_FEATURES:
         print(

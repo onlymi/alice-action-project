@@ -1,6 +1,10 @@
 import sys
 from pathlib import Path
 import unittest
+import io
+import json
+from contextlib import redirect_stdout
+from unittest.mock import patch
 import numpy as np
 import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
@@ -9,6 +13,23 @@ from augmentation.transforms import augment_frame,smooth_noise
 from features.config import FeatureConfig
 
 class AugmentationTest(unittest.TestCase):
+    def test_settings_output_includes_augmentation_values_and_scope(self):
+        from training import runner
+        for enabled in (False, True):
+            config = AugmentationConfig(enabled=enabled, amplitude_rad=.003,
+                                        knot_spacing_seconds=.7, copies_per_original=2, seed=123)
+            output = io.StringIO()
+            with patch('augmentation.config.read_augmentation', return_value=config), redirect_stdout(output):
+                runner.print_experiment_settings()
+            text = output.getvalue()
+            recorded = json.JSONDecoder().raw_decode(text.split('증강 설정:\n')[1])[0]
+            self.assertEqual(recorded['enabled'], enabled)
+            self.assertEqual(recorded['amplitude_rad'], .003)
+            self.assertEqual(recorded['knot_spacing_seconds'], .7)
+            self.assertEqual(recorded['copies_per_original'], 2)
+            self.assertEqual(recorded['seed'], 123)
+            self.assertIn('각 Fold Train만' if enabled else '원본만 학습', text)
+
     def test_smooth_noise_is_bounded_and_reproducible(self):
         c=AugmentationConfig();t=np.linspace(0,2,2001)
         a=smooth_noise(t,7,c,np.random.default_rng(42))
