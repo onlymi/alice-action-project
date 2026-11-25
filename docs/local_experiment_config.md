@@ -199,3 +199,11 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 팔만 평가하려면 `feature_names`에 `pre_opening_arm_speed` 하나만 넣으세요.
 `batch.feature_groups`에도 같은 특징 이름을 사용할 수 있습니다.
 기존 `pre_opening_joint_speed`는 호환을 위해 유지하며, 이 특징만 일반 관절 부위 설정을 따릅니다.
+
+### batch-cv 전체 실행 시간
+
+새 batch 실행은 결과 폴더의 `batch_runtime.json`에 시작·종료 시각(시간대 포함),
+전체 소요 시간(`elapsed_seconds`), 상태를 저장합니다. `comparison.md`에도 같은 내용을 표시합니다.
+시간에는 설정 검증, 모든 CV 조합 실행과 비교 보고서 생성이 포함됩니다.
+일부 조합 실패는 `partial_failure`, 정상 완료는 `success`, 사용자 중단은 `interrupted`로 기록합니다.
+실행 도중 예외가 발생하면 `failed`로 남습니다. 결과 폴더 생성 전의 설정 오류나 프로세스 강제 종료는 기록되지 않습니다.

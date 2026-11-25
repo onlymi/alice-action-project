@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 import traceback
+from time import perf_counter
 
 import pandas as pd
 
@@ -101,6 +102,8 @@ def save_summary(rows, groups, models, output_dir, metrics, snapshot):
 
 
 def run_batch_cv(baseline, group_names=None, model_names=None):
+    started_at = datetime.now().astimezone()
+    started_clock = perf_counter()
     groups = select_entries(FEATURE_GROUPS, group_names, "특징 그룹")
     models = select_entries(MODEL_VARIANTS, model_names, "모델")
     # 설정 오류는 학습 전에 검출합니다.
@@ -111,44 +114,70 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
                 model_metadata(model)
     output_dir = baseline.OUTPUT_ROOT / "batch_cv" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     output_dir.mkdir(parents=True, exist_ok=False)
-    config = {
-        "feature_groups": groups,
-        "models": {name: model_metadata(model) for name, model in models.items()},
-        "feature_config": asdict(baseline.FEATURE_CONFIG),
-        "robot_metadata": baseline.robot_metadata(),
-        "split_dir": str(baseline.SPLIT_DIR),
-    }
-    (output_dir / "batch_config.json").write_text(
-        json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    rows = []
-    total = len(groups) * len(models)
-    print(f"특징 {len(groups)}그룹 × 모델 {len(models)}개 = {total}개 CV 실험")
-    for group_name, features in groups.items():
-        for model_name, model in models.items():
-            folder = output_dir / group_name / model_name
-            folder.mkdir(parents=True)
-            row = {"feature_group": group_name, "model_variant": model_name,
-                   "model": model.name, "status": "failed", "error": ""}
-            print(f"\n[{len(rows) + 1}/{total}] {group_name} × {model_name}")
-            with experiment_settings(baseline, features, model), (folder / "experiment_log.md").open("w", encoding="utf-8") as log:
-                with redirect_stdout(baseline.Tee(sys.stdout, log)), redirect_stderr(baseline.Tee(sys.stderr, log)):
-                    try:
-                        (folder / "model_config.json").write_text(
-                            json.dumps(model_metadata(model), ensure_ascii=False, indent=2), encoding="utf-8")
-                        baseline.print_experiment_settings()
-                        baseline.run_cv(folder)
-                        scores = pd.read_csv(folder / "cv_metrics.csv")
-                        oof = pd.read_csv(folder / "oof_metrics.csv").iloc[0]
-                        for metric in baseline.METRIC_NAMES:
-                            row[metric + "_mean"] = scores[metric].mean()
-                            row[metric + "_std"] = scores[metric].std(ddof=1)
-                            row["oof_" + metric] = float(oof[metric])
-                        row["status"] = "success"
-                    except Exception as exc:
-                        row["error"] = f"{type(exc).__name__}: {exc}"
-                        traceback.print_exc()
-            rows.append(row)
-            save_summary(rows, groups, models, output_dir, baseline.METRIC_NAMES, config)
-    failures = sum(row['status'] != 'success' for row in rows)
-    print(f"\n비교 결과: {output_dir / 'comparison.md'} (성공 {total - failures}, 실패 {failures})")
-    return 1 if failures else 0
+    status = "failed"
+    try:
+        config = {
+            "feature_groups": groups,
+            "models": {name: model_metadata(model) for name, model in models.items()},
+            "feature_config": asdict(baseline.FEATURE_CONFIG),
+            "robot_metadata": baseline.robot_metadata(),
+            "split_dir": str(baseline.SPLIT_DIR),
+        }
+        (output_dir / "batch_config.json").write_text(
+            json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        rows = []
+        total = len(groups) * len(models)
+        print(f"특징 {len(groups)}그룹 × 모델 {len(models)}개 = {total}개 CV 실험")
+        for group_name, features in groups.items():
+            for model_name, model in models.items():
+                folder = output_dir / group_name / model_name
+                folder.mkdir(parents=True)
+                row = {"feature_group": group_name, "model_variant": model_name,
+                       "model": model.name, "status": "failed", "error": ""}
+                print(f"\n[{len(rows) + 1}/{total}] {group_name} × {model_name}")
+                with experiment_settings(baseline, features, model), (folder / "experiment_log.md").open("w", encoding="utf-8") as log:
+                    with redirect_stdout(baseline.Tee(sys.stdout, log)), redirect_stderr(baseline.Tee(sys.stderr, log)):
+                        try:
+                            (folder / "model_config.json").write_text(
+                                json.dumps(model_metadata(model), ensure_ascii=False, indent=2), encoding="utf-8")
+                            baseline.print_experiment_settings()
+                            baseline.run_cv(folder)
+                            scores = pd.read_csv(folder / "cv_metrics.csv")
+                            oof = pd.read_csv(folder / "oof_metrics.csv").iloc[0]
+                            for metric in baseline.METRIC_NAMES:
+                                row[metric + "_mean"] = scores[metric].mean()
+                                row[metric + "_std"] = scores[metric].std(ddof=1)
+                                row["oof_" + metric] = float(oof[metric])
+                            row["status"] = "success"
+                        except Exception as exc:
+                            row["error"] = f"{type(exc).__name__}: {exc}"
+                            traceback.print_exc()
+                rows.append(row)
+                save_summary(rows, groups, models, output_dir, baseline.METRIC_NAMES, config)
+        failures = sum(row['status'] != 'success' for row in rows)
+        print(f"\n비교 결과: {output_dir / 'comparison.md'} (성공 {total - failures}, 실패 {failures})")
+        status = "partial_failure" if failures else "success"
+        return 1 if failures else 0
+    except KeyboardInterrupt:
+        status = "interrupted"
+        raise
+    finally:
+        finished_at = datetime.now().astimezone()
+        elapsed = perf_counter() - started_clock
+        timing = {
+            "status": status,
+            "started_at": started_at.isoformat(timespec="seconds"),
+            "finished_at": finished_at.isoformat(timespec="seconds"),
+            "elapsed_seconds": elapsed,
+        }
+        (output_dir / "batch_runtime.json").write_text(
+            json.dumps(timing, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        with (output_dir / "comparison.md").open("a", encoding="utf-8") as report:
+            report.write(
+                "\n\n## batch-cv 전체 실행 시간\n\n"
+                f"- 상태: {status}\n"
+                f"- 시작 시각: {timing['started_at']}\n"
+                f"- 종료 시각: {timing['finished_at']}\n"
+                f"- 전체 소요 시간: {elapsed:.2f}초 ({elapsed / 60:.2f}분)\n"
+                "- 설정 검증, 모든 CV 조합 및 비교 보고서 생성에 걸린 시간입니다.\n")
+        print(f"batch-cv 전체 소요 시간: {elapsed:.2f}초 ({elapsed / 60:.2f}분)")

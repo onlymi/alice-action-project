@@ -1,4 +1,5 @@
 import sys
+import json
 from dataclasses import asdict, replace
 from pathlib import Path
 import tempfile
@@ -96,6 +97,12 @@ class BatchCVTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch('comparison.runner.FEATURE_GROUPS', groups), patch('comparison.runner.MODEL_VARIANTS', models), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv', side_effect=fake_cv), patch.object(baseline, 'print_experiment_settings'):
             self.assertEqual(run_batch_cv(baseline), 1)
             folder = next((Path(directory) / 'batch_cv').iterdir())
+            timing = json.loads((folder / 'batch_runtime.json').read_text())
+            self.assertEqual(timing['status'], 'partial_failure')
+            self.assertGreaterEqual(timing['elapsed_seconds'], 0)
+            self.assertIn('started_at', timing)
+            self.assertIn('finished_at', timing)
+            self.assertIn('batch-cv 전체 실행 시간', (folder / 'comparison.md').read_text())
             summary = pd.read_csv(folder / 'summary.csv')
             self.assertEqual(len(calls), 4)
             self.assertEqual(summary.status.to_list(), ['failed', 'success', 'success', 'success'])
@@ -111,6 +118,21 @@ class BatchCVTest(unittest.TestCase):
             self.assertEqual(matrix.loc['b', 'lda'], '0.6250 ± 0.1768')
             self.assertFalse(any('_min' in c or '_max' in c for c in summary.columns))
         self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, original)
+
+    def test_timing_is_saved_on_interruption(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('comparison.runner.FEATURE_GROUPS', {'arm': ('post_opening_arm_speed',)}), \
+                patch('comparison.runner.MODEL_VARIANTS', {'lda': ModelConfig('lda')}), \
+                patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), \
+                patch.object(baseline, 'run_cv', side_effect=KeyboardInterrupt), \
+                patch.object(baseline, 'print_experiment_settings'):
+            with self.assertRaises(KeyboardInterrupt):
+                run_batch_cv(baseline)
+            folder = next((Path(directory) / 'batch_cv').iterdir())
+            timing = json.loads((folder / 'batch_runtime.json').read_text())
+            self.assertEqual(timing['status'], 'interrupted')
+            self.assertGreaterEqual(timing['elapsed_seconds'], 0)
+            self.assertIn('전체 소요 시간', (folder / 'comparison.md').read_text())
 
 
 if __name__ == '__main__':
