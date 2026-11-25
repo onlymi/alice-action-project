@@ -5,8 +5,8 @@
 실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요.
 ### 추가 동작 특징 선택
 
-`src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면
-`training/runner.py`가 해당 특징만 추출합니다. 기본 특징은 없습니다. 선택하지 않으면 안내 후 종료합니다.
+실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다.
+`training/runner.py`가 선택한 특징만 추출합니다. 기본 특징은 없습니다. 선택하지 않으면 안내 후 종료합니다.
 동작 특징에는 `features/config.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
 
 ```python
@@ -17,12 +17,17 @@ FEATURE_NAMES = (
     "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
     "pre_opening_wrist_speed",  # 개방 시작 직전 손목 속력
     "pre_opening_arm_speed",  # 개방 시작 직전 팔 속력
-    # "pre_opening_mean_finger_speed__hand_index",  # 개방 직전 검지 평균 속력
-    # "pre_opening_mean_finger_speed__hand_middle",  # 중지 평균 속력
-    # "pre_opening_mean_finger_speed__hand_pinky",  # 소지 평균 속력
-    # "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 속력
-    # "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 평균 속력
-    # "pre_opening_mean_finger_speed",  # 설정된 손가락 전체 평균 속력
+    "pre_opening_mean_finger_position__hand_index",  # 개방 직전 검지 평균 위치
+    "pre_opening_mean_finger_position__hand_middle",  # 개방 직전 중지 평균 위치
+    "pre_opening_mean_finger_position__hand_pinky",  # 개방 직전 소지 평균 위치
+    "pre_opening_mean_finger_position__hand_ring",  # 개방 직전 약지 평균 위치
+    "pre_opening_mean_finger_position__hand_thumb_p",  # 개방 직전 엄지 굽힘 관절 평균 위치
+    "pre_opening_mean_finger_speed__hand_index",  # 개방 직전 검지 평균 속력
+    "pre_opening_mean_finger_speed__hand_middle",  # 중지 평균 속력
+    "pre_opening_mean_finger_speed__hand_pinky",  # 소지 평균 속력
+    "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 속력
+    "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 평균 속력
+    "pre_opening_mean_finger_speed",  # 설정된 손가락 전체 평균 속력
     "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
@@ -45,7 +50,11 @@ FEATURE_NAMES = (
 | `pre_opening_arm_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속력을 관절 간 평균 |
 | `pre_opening_mean_finger_speed__관절이름` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 지정한 손가락 관절의 시간 가중 평균 절댓값 속력 |
 | `pre_opening_mean_finger_speed` | 같은 구간에서 `finger_joint_suffixes`에 설정된 모든 손가락의 평균 속력을 계산한 뒤 동일 가중치로 평균. 현재 설정은 5개 관절 |
-| `pre_opening_mean_finger_position__관절이름` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안, 지정한 손가락 관절 위치의 시간 가중 평균. 관절별로 별도 입력이며 위치의 부호를 유지 |
+| `pre_opening_mean_finger_position__hand_index` | 개방 시작 직전 설정한 시간 동안 검지 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
+| `pre_opening_mean_finger_position__hand_middle` | 개방 시작 직전 설정한 시간 동안 중지 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
+| `pre_opening_mean_finger_position__hand_pinky` | 개방 시작 직전 설정한 시간 동안 소지 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
+| `pre_opening_mean_finger_position__hand_ring` | 개방 시작 직전 설정한 시간 동안 약지 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
+| `pre_opening_mean_finger_position__hand_thumb_p` | 개방 시작 직전 설정한 시간 동안 엄지 굽힘 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
 | `pre_opening_joint_speed` | 손가락이 열리기 시작하기 직전의 설정한 시간 동안 시간 가중 평균 절댓값 속도, 관절 간 평균 |
 | `post_opening_max_joint_speed` | 손가락 개방 완료 후 설정한 관찰 구간과 겹치는 각 기록 구간에서, 선택한 모든 관절의 절댓값 속도 중 최댓값 |
 | `post_opening_joint_travel` | 손가락 개방이 완료된 뒤 설정한 시간 동안 절댓값 속도×겹침 시간의 합, 관절 간 평균 |
@@ -222,10 +231,38 @@ python3.14 -m venv .venv
 
 패키지 버전을 의도적으로 변경할 때는 두 파일을 함께 갱신하고 테스트하세요.
 
-개방 전·후 팔/손목 속력과 손가락별 평균 위치를 함께 사용하는 설정은 [손가락 평균 위치 사용법](docs/pre_opening_finger_positions.md)을 참고하세요.
+## 개방 직전 손가락 평균 위치: 손가락별 5개
+
+`experiment.local.json`에서 다음과 같이 선택하면 검지·중지·소지·약지·엄지 굽힘 관절의
+평균 위치가 각각 하나의 입력이 됩니다. 다섯 손가락을 합친 평균값 하나가 아닙니다.
+
+```json
+"feature_names": [
+  "pre_opening_mean_finger_position__hand_index",
+  "pre_opening_mean_finger_position__hand_middle",
+  "pre_opening_mean_finger_position__hand_pinky",
+  "pre_opening_mean_finger_position__hand_ring",
+  "pre_opening_mean_finger_position__hand_thumb_p"
+]
+```
+
+관찰 시간은 기존 `feature_config`의 `pre_opening_window_seconds`에서 정합니다.
+예를 들어 2이면 **손가락이 열리기 시작하기 2초 전부터 개방 시작 시각까지**의 평균 위치입니다.
+기록 사이 위치를 선형으로 보간하고 시간에 대해 적분한 뒤 관찰 시간으로 나눕니다.
+위치가 음수이면 부호를 유지하며, 입력 단위가 rad이면 평균 위치의 단위도 rad입니다.
+이 값은 **관절의 자세**이며, 손가락 속력·손끝의 공간 좌표·개방 진행률과 다릅니다.
+
+각 특징의 손가락은 `finger_joint_suffixes`에 포함되어 있어야 합니다.
+현재 목록은 위 다섯 관절이며 `hand_thumb_y`는 포함하지 않습니다.
+`post_velocity_group`과 개방 후 관찰 시간은 손가락 평균 위치 계산에 영향을 주지 않습니다.
+개방 시작 이전에 설정한 시간만큼의 기록이 없으면 오류로 처리합니다.
+
+이 조합만 사용하면 모델 입력은 5개입니다. 개방 전 팔·손목 속력 2개와 개방 후 팔·손목 속력 2개를
+함께 추가하면 총 9개입니다. 전체 설정 예시는 [손가락 평균 위치 사용법](docs/pre_opening_finger_positions.md)을 참고하세요.
 
 
-### 개방 직전 손가락 평균 속력: 손가락별 5개 + 전체 평균 1개
+
+## 개방 직전 손가락 평균 속력: 손가락별 5개 + 전체 평균 1개
 
 관찰 구간은 `feature_config.pre_opening_window_seconds`를 사용합니다.
 2초로 설정하면 개방 시작 2초 전부터 시작 시각까지 계산합니다.
