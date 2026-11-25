@@ -10,48 +10,59 @@ from robot.joints import (
 # 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
 # 기본 선택은 없습니다. 로컬 feature_names에서 선택하세요. 통계 특징은 ["statistics"]로 명시합니다.
 FEATURE_NAMES: tuple[str, ...] = (
-    # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
-    # "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
-    # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
-    # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
-    # "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    # 개방 시작 전
     # "pre_opening_wrist_speed",  # 개방 시작 직전 손목 관절의 평균 절댓값 속력
     # "pre_opening_arm_speed",  # 개방 시작 직전 팔 관절의 평균 절댓값 속력
-    # "pre_opening_mean_finger_position__hand_index",  # 개방 시작 직전 검지 평균 관절 위치
-    # "pre_opening_mean_finger_position__hand_middle",  # 중지 평균 관절 위치
-    # "pre_opening_mean_finger_position__hand_pinky",  # 소지 평균 관절 위치
-    # "pre_opening_mean_finger_position__hand_ring",  # 약지 평균 관절 위치
-    # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
+    # "pre_opening_joint_speed",  # 개방 직전 선택한 부위의 평균 절댓값 속도
+    # "pre_opening_mean_finger_speed",  # 설정된 손가락별 평균 속력의 전체 평균
     # "pre_opening_mean_finger_speed__hand_index",  # 개방 시작 직전 검지 평균 절댓값 속력
     # "pre_opening_mean_finger_speed__hand_middle",  # 중지 평균 절댓값 속력
     # "pre_opening_mean_finger_speed__hand_pinky",  # 소지 평균 절댓값 속력
     # "pre_opening_mean_finger_speed__hand_ring",  # 약지 평균 절댓값 속력
     # "pre_opening_mean_finger_speed__hand_thumb_p",  # 엄지 굽힘 관절 평균 절댓값 속력
-    # "pre_opening_mean_finger_speed",  # 설정된 손가락별 평균 속력의 전체 평균
-    # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
-    # "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
+    # "pre_opening_mean_finger_position__hand_index",  # 개방 시작 직전 검지 평균 관절 위치
+    # "pre_opening_mean_finger_position__hand_middle",  # 중지 평균 관절 위치
+    # "pre_opening_mean_finger_position__hand_pinky",  # 소지 평균 관절 위치
+    # "pre_opening_mean_finger_position__hand_ring",  # 약지 평균 관절 위치
+    # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
+    # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+
+    # 개방 시작 시점
     # "opening_start_wrist_position__wr_y",  # 개방 시작 손목 wr_y 위치
     # "opening_start_wrist_position__wr_p",  # 개방 시작 손목 wr_p 위치
     # "opening_start_wrist_position__wr_r",  # 개방 시작 손목 wr_r 위치
+
+    # 개방 중 (시작~완료)
+    # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
+    # "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
+    # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
+    # "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
+    # "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
+
+    # 개방 완료 시점
     # "opening_complete_wrist_position__wr_y",  # 개방 완료 손목 wr_y 위치
     # "opening_complete_wrist_position__wr_p",  # 개방 완료 손목 wr_p 위치
     # "opening_complete_wrist_position__wr_r",  # 개방 완료 손목 wr_r 위치
-    # "post_opening_peak_wrist_speed",  # 개방 직후 짧은 구간 손목 최대 속력
-    # "post_opening_peak_arm_speed",  # 개방 직후 짧은 구간 팔 최대 속력
     # "opening_complete_finger_progress__hand_index",  # 개방 완료 시 해당 손가락의 정규화 진행도
     # "opening_complete_finger_progress__hand_middle",  # 개방 완료 시 해당 손가락의 정규화 진행도
     # "opening_complete_finger_progress__hand_pinky",  # 개방 완료 시 해당 손가락의 정규화 진행도
     # "opening_complete_finger_progress__hand_ring",  # 개방 완료 시 해당 손가락의 정규화 진행도
     # "opening_complete_finger_progress__hand_thumb_p",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
+
+    # 개방 완료 후
+    # "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
+    # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
+    # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
+    # "post_opening_peak_wrist_speed",  # 개방 직후 짧은 구간 손목 최대 속력
+    # "post_opening_peak_arm_speed",  # 개방 직후 짧은 구간 팔 최대 속력
     # "post_opening_max_joint_speed",  # 개방 완료 후 선택한 부위의 최대 절댓값 속도
     # "post_opening_joint_travel",  # 개방 완료 후 관절별 누적 이동량의 평균
-    # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
-    # "opening_progress_reversal",  # 개방 중 다시 닫히는 진행도 감소량의 손가락별 평균
-    # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
     # "post_opening_mean_abs_acceleration",  # 개방 완료 후 선택한 부위의 평균 절댓값 가속도
     # "post_opening_max_abs_acceleration",  # 개방 완료 후 선택한 부위의 최대 절댓값 가속도
-    # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
-    # "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
+
+    # 개방 전후 전체·작업 단계
     # "opening_joint_velocity_std",  # 개방 전후 관절 속도 표준편차의 관절별 평균
     # "stage_duration_s__approach",  # 접근 단계의 총 소요 시간(초)
     # "stage_duration_s__grasp",  # 잡기 단계의 총 소요 시간(초)
