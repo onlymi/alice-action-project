@@ -6,7 +6,7 @@ from pathlib import Path
 from types import UnionType
 from typing import Any, Literal, Union, get_args, get_origin
 
-ROOT = Path(__file__).resolve().parents[1]
+from experiment.paths import PROJECT_ROOT as ROOT
 
 
 def settings_path():
@@ -57,7 +57,7 @@ def read_settings():
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'유한하지 않은 값: {value}')))
         if not isinstance(data, dict):
             raise ValueError('최상위 설정은 JSON 객체여야 합니다.')
-        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch'}
+        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter'}
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
         if 'model' in data:
@@ -71,6 +71,13 @@ def read_settings():
                 data['feature_names'], tuple[str, ...], 'feature_names')
         if 'feature_config' in data and not isinstance(data['feature_config'], dict):
             raise ValueError('feature_config는 객체여야 합니다.')
+        if 'scatter' in data:
+            scatter = data['scatter']
+            if not isinstance(scatter, dict) or scatter.keys() - {'group', 'model'}:
+                raise ValueError('scatter에는 group과 model만 지정하세요.')
+            for key, value in scatter.items():
+                if value is not None and not isinstance(value, str):
+                    raise ValueError(f'scatter.{key}는 문자열이어야 합니다.')
         if 'batch' in data:
             batch = data['batch']
             if not isinstance(batch, dict) or batch.keys() - {'feature_groups', 'models'}:

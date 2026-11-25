@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from experiment_settings import read_settings, validate_value
+from experiment.settings import read_settings, validate_value
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,19 +51,20 @@ class ExperimentSettingsTest(unittest.TestCase):
             result = subprocess.run([sys.executable, '-c', '''
 import sys
 sys.path.insert(0, 'src')
-import train_baseline as b
+from training import runner as b
+from training import cli
 from unittest.mock import patch
-assert b.MODEL_CONFIG is None
+assert b.MODEL_CONFIG.name == ""
 # batch-cv는 단독 모델 미선택 상태에서도 비교 실행기로 전달합니다.
 sys.argv = ['train_baseline.py', 'batch-cv']
-with patch('batch_cv.run_batch_cv', return_value=0) as run:
-    try: b.main()
+with patch('comparison.runner.run_batch_cv', return_value=0) as run:
+    try: cli.main()
     except SystemExit as exc: assert exc.code == 0
     run.assert_called_once()
 # CLI로 선택한 모델은 메타데이터 검사까지 통과합니다. 실제 학습은 하지 않습니다.
 sys.argv = ['train_baseline.py', 'cv', '--model', 'lda']
-with patch.object(b, 'model_metadata', side_effect=RuntimeError('selected')) as metadata:
-    try: b.main()
+with patch.object(cli, 'model_metadata', side_effect=RuntimeError('selected')) as metadata:
+    try: cli.main()
     except RuntimeError as exc: assert str(exc) == 'selected'
     else: raise AssertionError('CLI model not selected')
     assert metadata.call_args.args[0].name == 'lda'
@@ -89,8 +90,9 @@ with patch.object(b, 'model_metadata', side_effect=RuntimeError('selected')) as 
             result = subprocess.run([sys.executable, '-c', '''
 import sys
 sys.path.insert(0, 'src')
-import train_baseline as b
-from batch_config import FEATURE_GROUPS, MODEL_VARIANTS
+from training import runner as b
+from training import cli
+from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS
 assert b.MODEL_CONFIG.name == 'kmeans'
 assert b.MODEL_CONFIG.parameters == {'n_clusters': 3}
 assert b.ACTIVE_FEATURE_NAMES == ('post_opening_arm_speed',)
@@ -123,7 +125,7 @@ assert MODEL_VARIANTS['knn3'].parameters['n_neighbors'] == 3
                 validate_value(value, float, 'window')
 
     def test_without_local_file_returns_empty_overrides(self):
-        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True), patch('experiment_settings.ROOT', Path(folder)):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True), patch('experiment.settings.ROOT', Path(folder)):
             self.assertEqual(read_settings(), {})
 
 

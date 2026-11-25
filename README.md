@@ -1,10 +1,12 @@
 # alice-action-project
 
+소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
+
 실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요.
 ### 추가 동작 특징 선택
 
 `src/features/config.py`의 `FEATURE_NAMES`에 아래 이름을 원하는 순서로 넣으면
-`train_baseline.py`가 해당 특징만 추출합니다. 기본 특징은 없습니다. 선택하지 않으면 안내 후 종료합니다.
+`training/runner.py`가 해당 특징만 추출합니다. 기본 특징은 없습니다. 선택하지 않으면 안내 후 종료합니다.
 동작 특징에는 `features/config.py`의 `FEATURE_CONFIG`에 손가락별 닫힘·열림 기준값이 필요합니다.
 
 ```python
@@ -136,7 +138,7 @@ outputs/baseline/
 설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/batch_cv_usage.md)을 참고하세요.
 
 기존 `cv`·`test`와 별도로 `batch-cv` 모드를 사용합니다.
-`src/batch_config.py`에서 `FEATURE_GROUPS`에 N개 특징 묶음,
+`src/comparison/config.py`에서 `FEATURE_GROUPS`에 N개 특징 묶음,
 `MODEL_VARIANTS`에 M개 모델 설정을 남기면 N×M개 조합을 실행합니다.
 각 조합에서 기존과 동일한 5-fold CV를 수행하며 고정 Test는 사용하지 않습니다.
 단일 실행의 `FEATURE_NAMES`·`MODEL_CONFIG`는 변경하지 않습니다.
@@ -148,7 +150,7 @@ outputs/baseline/
 .venv/bin/python src/train_baseline.py batch-cv --feature-groups A_arm C_wrist_arm --models lda nu_svm_linear nu_svm_rbf
 ```
 
-기본 설정은 A: 팔, B: 손목, C: 손목+팔, D: 개방 시간+손목+팔의 4그룹과
+비교 목록에는 기본 선택이 없습니다. A: 팔, B: 손목, C: 손목+팔, D: 개방 시간+손목+팔의 4그룹과
 3-NN·5-NN을 각각 포함한 8개 모델 설정으로 총 32개 CV 실험(160개 Fold)을 수행합니다.
 ν-SVM은 `ModelConfig(name="nu_svm", parameters={"kernel": "linear"})`와
 `parameters={"kernel": "rbf"}`를 독립된 열로 비교합니다.
@@ -174,7 +176,7 @@ outputs/baseline/
 .venv/bin/python src/plot_feature_scatter.py
 ```
 
-최신의 사용 가능한 `C_wrist_arm/rbf_svm` OOF 결과로 성공·실패 분포와 오분류 강조 PNG를 만듭니다.
+`experiment.local.json`의 `scatter.group`·`scatter.model`로 선택한 결과의 성공·실패 분포와 오분류 강조 PNG를 만듭니다. 기본 선택은 없으며, 누락 시 안내 후 종료합니다.
 입력 선택, 결과 파일, 점 이름 표시와 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
 
 ## K-means 군집 그림

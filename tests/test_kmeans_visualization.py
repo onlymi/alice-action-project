@@ -11,7 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from models import create_model, ModelConfig
 from features.config import FeatureConfig
-from kmeans_visualization import save_kmeans_visualization
+from visualization.kmeans import save_kmeans_visualization
 
 
 class KmeansVisualizationTest(unittest.TestCase):

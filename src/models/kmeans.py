@@ -1,4 +1,6 @@
 """K-means 군집에 Train 다수 라벨을 대응시켜 분류에 사용합니다."""
+from typing import Any
+
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.cluster import KMeans
@@ -28,10 +30,12 @@ class KMeansClassifier(ClassifierMixin, BaseEstimator):
         self.classes_, encoded = np.unique(y, return_inverse=True)
         global_counts = np.bincount(encoded, minlength=len(self.classes_))
         global_majority = int(global_counts.argmax())
-        self.kmeans_ = KMeans(
-            n_clusters=self.n_clusters, n_init=self.n_init,
-            max_iter=self.max_iter, tol=self.tol, random_state=self.random_state,
-        )
+        # sklearn supports both integer and string n_init values.
+        parameters: dict[str, Any] = {
+            "n_clusters": self.n_clusters, "n_init": self.n_init,
+            "max_iter": self.max_iter, "tol": self.tol, "random_state": self.random_state,
+        }
+        self.kmeans_ = KMeans(**parameters)
         clusters = self.kmeans_.fit_predict(X)
         self.cluster_class_counts_ = np.zeros((self.n_clusters, len(self.classes_)), dtype=int)
         self.cluster_classes_ = np.empty(self.n_clusters, dtype=self.classes_.dtype)

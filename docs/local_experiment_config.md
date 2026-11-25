@@ -21,7 +21,7 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 ## 2. 단독 모델·특징 설정
 
 아래는 파일 전체를 대체할 수 있는 최소 예시입니다.
-명시하지 않은 공통 설정은 기존 코드 기본값을 유지합니다.
+명시하지 않은 특징 계산 조건은 기존 클래스 기본값을 유지합니다. 모델·특징·batch 목록·scatter 선택에는 기본값이 없습니다.
 
 ```json
 {
@@ -84,7 +84,8 @@ JSON은 큰따옴표를 사용하며 주석이나 마지막 항목 뒤의 쉼표
 .venv/bin/python src/train_baseline.py batch-cv --feature-groups wrist_arm --models kmeans_2 kmeans_3
 ```
 
-`batch.feature_groups` 또는 `batch.models`를 지정하면 해당 목록 **전체를 대체**합니다.
+`batch.feature_groups`와 `batch.models`는 모두 직접 지정해야 합니다. 코드에는 기본 목록이 없습니다.
+두 항목을 지정하면 해당 목록 **전체를 대체**합니다.
 기존 기본 목록에 추가로 합치는 방식이 아니므로 사용할 항목을 모두 적으세요.
 
 ## 4. 적용 우선순위와 결과 기록
@@ -122,7 +123,45 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 
 `experiment.*.local.json`도 Git에서 제외됩니다.
 환경변수로 파일을 지정했는데 파일이 없으면 오류로 종료합니다.
-기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 특징 계산 조건·비교 목록은 코드 기본값을 사용합니다.
+기본 `experiment.local.json` 자체가 없고 환경변수도 없으면 모델·특징·batch 목록·scatter 선택은 모두 비어 있습니다.
+각 모드는 필요한 선택값이 비어 있으면 해당 설정 키를 안내하고 종료합니다.
 단독 `cv`·`test`는 모델을 선택해야 하며, `batch-cv`는 독립된 비교 모델 목록을 사용합니다.
 
 설정 구조·계산 로직을 변경할 때만 소스 코드를 수정하고 커밋하면 됩니다.
+
+
+## 6. 산점도 결과 선택
+
+`scatter` 항목은 학습용 단독·배치 선택과 독립적이며 기본값이 없습니다.
+현재 로컬 파일과 템플릿에는 비어 있는 group·model 항목을 추가해 두었습니다.
+
+```json
+"scatter": {
+  "group": "C_wrist_arm",
+  "model": "knn_3"
+}
+```
+
+```bash
+.venv/bin/python -m visualization.scatter
+# 한 항목만 CLI로 바꿀 수도 있습니다.
+.venv/bin/python -m visualization.scatter --model knn_5
+```
+
+선택한 키로 이미 저장된 OOF 결과를 찾습니다. `scatter.model`은 `batch.models`에서 쓴
+설정 키(결과 폴더명)이며, 모델 파라미터를 변경하거나 학습하는 기능은 아닙니다.
+두 속력 컬럼이 모두 있는 그룹을 선택하세요. 예를 들어 팔 속력 하나뿐인 그룹은 오류가 납니다.
+`--csv`로 입력을 직접 지정하면 config의 그룹·모델 선택이 필요 없습니다.
+기존 `src/plot_feature_scatter.py` 명령도 같은 설정을 사용합니다.
+
+
+## 7. 기본 선택 없음과 타입 검사
+
+모델·특징·batch 그룹/모델 목록·scatter 그룹/모델은 모두 기본 선택이 없습니다.
+공유 템플릿도 선택 항목은 빈 상태이며 현재 로컬 파일에서 선택한 값은 자동으로 지우지 않습니다.
+예를 들어 `batch.models`가 없으면 “batch.models가 비어 있습니다” 오류 후 종료합니다.
+각 모드는 자신에게 필요한 선택만 검사합니다. 단독 선택이 없어도 batch 목록이 있으면 비교할 수 있습니다.
+특징의 계산 조건과 모델 라이브러리의 기본 하이퍼파라미터는 선택 목록과 별개입니다.
+
+`pyproject.toml`의 Pyright 설정은 `src`와 `.venv`를 사용합니다.
+타입 경고는 숨기지 않고 미설정 검사·타입 확정·배열 변환으로 해결했습니다.

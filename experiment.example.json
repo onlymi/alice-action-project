@@ -65,64 +65,11 @@
     }
   },
   "batch": {
-    "feature_groups": {
-      "A_arm": [
-        "post_opening_arm_speed"
-      ],
-      "B_wrist": [
-        "post_opening_wrist_speed"
-      ],
-      "C_wrist_arm": [
-        "post_opening_wrist_speed",
-        "post_opening_arm_speed"
-      ],
-      "D_time_wrist_arm": [
-        "opening_duration_s",
-        "post_opening_wrist_speed",
-        "post_opening_arm_speed"
-      ]
-    },
-    "models": {
-      "lda": {
-        "name": "lda",
-        "parameters": {}
-      },
-      "linear_svm": {
-        "name": "linear_svm",
-        "parameters": {}
-      },
-      "nu_svm_linear": {
-        "name": "nu_svm",
-        "parameters": {
-          "kernel": "linear"
-        }
-      },
-      "nu_svm_rbf": {
-        "name": "nu_svm",
-        "parameters": {
-          "kernel": "rbf"
-        }
-      },
-      "rbf_svm": {
-        "name": "rbf_svm",
-        "parameters": {}
-      },
-      "decision_tree": {
-        "name": "decision_tree",
-        "parameters": {}
-      },
-      "knn_3": {
-        "name": "knn",
-        "parameters": {
-          "n_neighbors": 3
-        }
-      },
-      "knn_5": {
-        "name": "knn",
-        "parameters": {
-          "n_neighbors": 5
-        }
-      }
-    }
+    "feature_groups": {},
+    "models": {}
+  },
+  "scatter": {
+    "group": "",
+    "model": ""
   }
 }

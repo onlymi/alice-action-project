@@ -13,9 +13,30 @@
 .venv/bin/python src/plot_feature_scatter.py
 ```
 
-옵션이 없으면 실행시각 폴더 이름 기준 최신 결과 중
-`C_wrist_arm/rbf_svm/oof_predictions.csv`가 존재하는 실행을 선택합니다.
-최신 실행에 해당 파일이 없으면 이전 실행을 사용할 수 있으므로 **출력되는 사용 CSV 경로를 확인하세요.**
+기본 그룹·모델은 없습니다. `experiment.local.json`에 시각화할 결과 키를 선택하세요.
+
+```json
+"scatter": {
+  "group": "C_wrist_arm",
+  "model": "rbf_svm"
+}
+```
+
+위 값은 예시이며 원하는 그룹·모델 설정 키로 바꾸면 됩니다.
+`scatter.model`은 `knn_3`, `nu_svm_linear`처럼 **저장된 결과 폴더의 설정 키**입니다.
+단독 실행용 `model.name`이나 비교 모델 목록에서 첫 항목을 자동으로 선택하지 않습니다.
+
+옵션이 없으면 config에서 선택한 그룹·모델의 OOF CSV가 있는 최신 실행시각 폴더를 선택합니다.
+`--group`·`--model`을 주면 해당 항목만 config보다 우선합니다.
+둘 중 하나라도 비어 있으면 선택 안내 후 종료합니다.
+아직 결과가 없는 새 설정을 선택하면 재학습하지 않고 결과 없음 오류를 표시합니다.
+**출력되는 사용 CSV 경로를 확인하세요.** 현재 파라미터로 다시 계산하는 것이 아니라 저장된 결과를 시각화합니다.
+
+CLI로 직접 선택하기:
+
+```bash
+.venv/bin/python -m visualization.scatter --group C_wrist_arm --model knn_3
+```
 
 특정 실행 결과 선택:
 
@@ -41,6 +62,7 @@ CSV 직접 지정과 출력 폴더 지정:
 ```
 
 `--csv`와 `--run-dir`는 함께 지정할 수 없습니다.
+`--csv`를 직접 지정하면 그룹·모델을 config에서 선택하지 않아도 됩니다.
 `--csv`를 쓰면 그 경로가 입력을 결정하며 `--group`·`--model`로 입력을 다시 선택하지 않습니다.
 
 ## 2. 결과 파일

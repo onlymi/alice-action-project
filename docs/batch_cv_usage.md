@@ -15,26 +15,26 @@
 .venv/bin/python src/train_baseline.py batch-cv
 ```
 
-기본 설정은 특징 4그룹 × 모델 8설정 = **32개 실험, 총 160개 Fold**입니다.
+기본 선택 목록은 없습니다. 아래 예시처럼 특징 4그룹 × 모델 8설정을 등록하면 **32개 실험, 총 160개 Fold**입니다.
 실험은 순서대로 실행됩니다.
 
 ## 2. 어떤 파일에서 무엇을 설정하나요?
 
 | 설정 파일 | 역할 |
 |---|---|
-| `src/batch_config.py`의 `FEATURE_GROUPS` | 일괄 실행에 사용할 특징 묶음 |
-| `src/batch_config.py`의 `MODEL_VARIANTS` | 일괄 실행에 사용할 모델과 파라미터 |
+| `src/comparison/config.py`의 `FEATURE_GROUPS` | 일괄 실행에 사용할 특징 묶음 |
+| `src/comparison/config.py`의 `MODEL_VARIANTS` | 일괄 실행에 사용할 모델과 파라미터 |
 | `src/features/config.py`의 `FEATURE_CONFIG` | 공통 계산 조건: 손, action/state, 단위, 개방 기준, 관찰 길이 |
 | `src/features/config.py`의 `FEATURE_NAMES` | 기존 단일 `cv`·`test`에서 사용할 특징 |
 | `src/models/config.py`의 `MODEL_CONFIG` | 기존 단일 `cv`·`test`에서 사용할 모델 |
 
-**일괄 실행은 `FEATURE_NAMES`와 `MODEL_CONFIG` 대신 `batch_config.py`의 목록을 사용합니다.**
+**일괄 실행은 `FEATURE_NAMES`와 `MODEL_CONFIG` 대신 `comparison/config.py`의 목록을 사용합니다.**
 파일의 키와 CLI에서 선택하는 이름은 대소문자까지 일치해야 합니다.
 키에는 영문·숫자·밑줄·하이픈만 사용합니다. 설명용 한글은 주석으로 적으세요.
 
 ## 3. 특징 그룹 N개 선택하기
 
-`src/batch_config.py`의 `FEATURE_GROUPS`를 편집합니다.
+`src/comparison/config.py`의 `FEATURE_GROUPS`를 편집합니다.
 사용할 그룹만 남기거나 제외할 항목을 주석 처리하면 됩니다.
 
 ```python
@@ -134,7 +134,7 @@ MODEL_VARIANTS: dict[str, ModelConfig] = {
 .venv/bin/python src/train_baseline.py batch-cv --models knn_3 knn_5
 ```
 
-옵션을 생략한 쪽은 설정 파일의 전체 목록을 사용합니다.
+옵션을 생략한 쪽은 로컬 설정 파일에 등록한 전체 목록을 사용합니다. 목록 자체가 없거나 비어 있으면 해당 설정 키를 안내하고 종료합니다.
 `--models`에는 `MODEL_VARIANTS`의 키를 넣습니다. 예를 들어 `nu_svm`이 아닌
 `nu_svm_linear` 또는 `nu_svm_rbf`를 지정합니다.
 `batch-cv`에서는 단일 실행용 `--model`을 사용할 수 없습니다.

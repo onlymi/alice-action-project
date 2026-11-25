@@ -10,14 +10,17 @@ import traceback
 
 import pandas as pd
 
-from batch_config import FEATURE_GROUPS, MODEL_VARIANTS
-from batch_report import configuration_sections
+from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS
+from comparison.report import configuration_sections
 from models import model_metadata
 
 
 def select_entries(entries, selected, kind):
     names = list(entries) if selected is None else selected
-    if not names or len(names) != len(set(names)):
+    if not names:
+        field = 'batch.feature_groups' if kind == '특징 그룹' else 'batch.models'
+        raise ValueError(f'{field}가 비어 있습니다. {kind}을 선택하세요.')
+    if len(names) != len(set(names)):
         raise ValueError(f"{kind}: 하나 이상 중복 없이 선택하세요.")
     unknown = set(names) - entries.keys()
     if unknown:

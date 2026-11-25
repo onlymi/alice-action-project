@@ -9,12 +9,12 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-import train_baseline as baseline
-from batch_cv import experiment_settings, run_batch_cv, select_entries
+from training import runner as baseline
+from comparison.runner import experiment_settings, run_batch_cv, select_entries
 from models import ModelConfig, create_model
 from models import model_metadata
 from features.config import FEATURE_CONFIG, FEATURE_NAMES
-from batch_report import configuration_sections
+from comparison.report import configuration_sections
 
 
 class BatchCVTest(unittest.TestCase):
@@ -53,11 +53,19 @@ class BatchCVTest(unittest.TestCase):
         self.assertEqual(before, (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE))
 
     def test_empty_feature_group_is_rejected_before_training(self):
-        with tempfile.TemporaryDirectory() as directory, patch('batch_cv.FEATURE_GROUPS', {'empty': ()}), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv') as train:
+        with tempfile.TemporaryDirectory() as directory, patch('comparison.runner.FEATURE_GROUPS', {'empty': ()}), patch('comparison.runner.MODEL_VARIANTS', {'lda': ModelConfig('lda')}), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv') as train:
             with self.assertRaisesRegex(ValueError, '특징을 선택하세요'):
                 run_batch_cv(baseline, model_names=['lda'])
             train.assert_not_called()
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_missing_batch_selection_has_field_specific_error(self):
+        with patch('comparison.runner.FEATURE_GROUPS', {}):
+            with self.assertRaisesRegex(ValueError, 'batch.feature_groups.*비어'):
+                run_batch_cv(baseline)
+        with patch('comparison.runner.FEATURE_GROUPS', {'arm': ('post_opening_arm_speed',)}), patch('comparison.runner.MODEL_VARIANTS', {}):
+            with self.assertRaisesRegex(ValueError, 'batch.models.*비어'):
+                run_batch_cv(baseline)
 
     def test_invalid_selection(self):
         for selection in ([], ['a', 'a'], ['unknown']):
@@ -85,7 +93,7 @@ class BatchCVTest(unittest.TestCase):
                 raise ValueError('intentional failure')
             pd.DataFrame([{metric: v for metric in baseline.METRIC_NAMES} for v in [.5, .75]]).to_csv(folder / 'cv_metrics.csv', index=False)
             pd.DataFrame([{metric: .6 for metric in baseline.METRIC_NAMES}]).to_csv(folder / 'oof_metrics.csv', index=False)
-        with tempfile.TemporaryDirectory() as directory, patch('batch_cv.FEATURE_GROUPS', groups), patch('batch_cv.MODEL_VARIANTS', models), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv', side_effect=fake_cv), patch.object(baseline, 'print_experiment_settings'):
+        with tempfile.TemporaryDirectory() as directory, patch('comparison.runner.FEATURE_GROUPS', groups), patch('comparison.runner.MODEL_VARIANTS', models), patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), patch.object(baseline, 'run_cv', side_effect=fake_cv), patch.object(baseline, 'print_experiment_settings'):
             self.assertEqual(run_batch_cv(baseline), 1)
             folder = next((Path(directory) / 'batch_cv').iterdir())
             summary = pd.read_csv(folder / 'summary.csv')

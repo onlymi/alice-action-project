@@ -6,7 +6,7 @@ from sklearn.base import BaseEstimator, is_classifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .config import ModelConfig
+from .config import ModelConfig, require_model_config
 from .lda import create_lda
 from .knn import create_knn
 from .kmeans import create_kmeans
@@ -36,10 +36,9 @@ def available_models() -> tuple[str, ...]:
     return tuple(_REGISTRY)
 
 
-def create_model(config: ModelConfig) -> Pipeline:
+def create_model(config: ModelConfig | None) -> Pipeline:
     """호출할 때마다 독립적인 정규화기와 분류기를 반환합니다."""
-    if config is None or not config.name.strip():
-        raise ValueError("모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+    config = require_model_config(config)
     if config.name not in _REGISTRY:
         raise ValueError(f"알 수 없는 모델: {config.name}. 선택 가능: {', '.join(available_models())}")
     try:
@@ -51,10 +50,11 @@ def create_model(config: ModelConfig) -> Pipeline:
     return Pipeline([("scaler", StandardScaler()), ("classifier", estimator)])
 
 
-def model_metadata(config: ModelConfig) -> dict:
+def model_metadata(config: ModelConfig | None) -> dict:
     """요청한 값뿐 아니라 기본값을 포함한 실제 모델 설정도 기록합니다."""
     import sklearn
 
+    config = require_model_config(config)
     model = create_model(config)
     return {
         "name": config.name,

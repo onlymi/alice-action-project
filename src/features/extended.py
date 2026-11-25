@@ -119,7 +119,7 @@ def extended_features(path, config, opening_config, velocity_config,
         if config.stage_column not in df:
             raise ValueError(f"단계 주석 컬럼이 없습니다: {config.stage_column}")
         labels = df[config.stage_column]
-        if labels.isna().any():
+        if np.asarray(labels.isna()).any():
             raise ValueError("단계 주석에 누락된 값이 있습니다.")
         dt = np.diff(opening_episode.timestamps)
         for name in stage_names:

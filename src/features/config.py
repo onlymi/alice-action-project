@@ -324,7 +324,7 @@ FEATURE_CONFIG = FeatureConfig(
 # 로컬 실험 설정을 모든 실행 모드에 공통 적용합니다.
 from dataclasses import replace
 from typing import get_type_hints
-from experiment_settings import read_settings, validate_value
+from experiment.settings import read_settings, validate_value
 
 _local = read_settings()
 if "feature_names" in _local:

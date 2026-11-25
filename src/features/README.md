@@ -3,7 +3,7 @@
 > 실험 설정은 이제 Git에서 제외되는 `experiment.local.json`에서 변경할 수 있습니다. [로컬 실험 설정 사용법](../../docs/local_experiment_config.md)을 먼저 참고하세요. 아래 코드 config 설명은 로컬 파일에서 생략한 항목의 기본값에 해당합니다.
 
 에피소드별 관절 시계열 CSV에서 성공·실패 분류에 사용할 숫자 특징을 계산합니다.
-모델 학습 자체는 상위 폴더의 `train_baseline.py`가 담당하며, 분류기 생성·선택은 [models 패키지](../models/README.md)에서 관리합니다.
+모델 학습 자체는 `training/runner.py`가 담당하며, 분류기 생성·선택은 [models 패키지](../models/README.md)에서 관리합니다.
 
 ## 파일별 역할
 
@@ -20,7 +20,7 @@
 
 ## 처리 흐름
 
-1. `train_baseline.py`가 `config.py`의 `FEATURE_NAMES`를 읽습니다.
+1. `training/runner.py`가 `config.py`의 `FEATURE_NAMES`를 읽습니다.
 2. 동작 특징을 선택했다면 `extractor.py`를 호출합니다.
 3. `episode.py`가 CSV를 읽고 `events.py`가 개방 구간을 찾습니다.
 4. `kinematics.py`와 `extended.py`가 선택한 특징을 계산합니다.

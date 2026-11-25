@@ -81,9 +81,9 @@ def load_episode(
 
     # 하나의 파일에 여러 에피소드가 섞였는지 확인합니다.
     if "episode_index" in df.columns:
-        episode_ids = df["episode_index"]
+        episode_ids = np.asarray(df["episode_index"])
 
-        if episode_ids.isna().any() or episode_ids.nunique() != 1:
+        if np.asarray(pd.isna(episode_ids)).any() or len(pd.unique(episode_ids)) != 1:
             raise ValueError(
                 f"{path}: episode_index가 누락되었거나 "
                 "여러 에피소드가 섞여 있습니다."
@@ -107,10 +107,10 @@ def load_episode(
         )
 
     try:
-        timestamps = pd.to_numeric(
+        timestamps = np.asarray(pd.to_numeric(
             df[config.timestamp_column],
             errors="raise",
-        ).to_numpy(dtype=np.float64)
+        ), dtype=np.float64)
 
         positions = (
             df[list(joint_columns)]

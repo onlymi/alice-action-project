@@ -45,7 +45,7 @@ CSV의 팔 관절 이름은 URDF와 같습니다. 손가락 별칭은 다음의 
 실험마다 `robot_joint_info.json`에 전체 URDF 관절 사양, 원본 경로, SHA-256 및 단위를 저장합니다.
 최종 `model.joblib`에도 같은 사양이 포함됩니다.
 
-실제 학습 설정은 `src/train_baseline.py`의 `FEATURE_CONFIG`입니다.
+실제 학습 설정은 `src/features/config.py`의 `FEATURE_CONFIG`입니다.
 기존 데이터의 단위가 미확정이므로 범위 검사는 기본적으로 꺼져 있습니다.
 CSV 값이 URDF와 같은 rad 좌표임을 확인했다면 다음을 설정하세요.
 

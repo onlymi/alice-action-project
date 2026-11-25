@@ -1,0 +1,192 @@
+"""학습·평가·일괄 비교 명령과 실행 로그 관리."""
+import argparse
+import json
+import sys
+import traceback
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime
+
+from models import ModelConfig, available_models, model_metadata
+from robot.joints import robot_metadata
+from . import runner
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=(
+            "통계 특징 또는 동작 특징을 이용한 "
+            "로봇 성공·실패 분류 (LDA / SVM / 결정트리 / KNN / K-means)"
+        )
+    )
+
+    parser.add_argument(
+        "mode",
+        choices=["cv", "test", "batch-cv"],
+        help=(
+            "cv: 5-fold 학습·검증 / "
+            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교"
+        ),
+    )
+
+    parser.add_argument(
+        "--model", choices=available_models(), default=None,
+        help="모델 설정 파일 대신 지정한 모델의 기본 파라미터로 실행",
+    )
+    parser.add_argument("--feature-groups", nargs="+", help="batch-cv에서 사용할 그룹 키")
+    parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
+    args = parser.parse_args()
+    if args.mode == "batch-cv":
+        if args.model is not None:
+            parser.error("batch-cv에서는 --model 대신 --models를 사용하세요.")
+        from comparison.runner import run_batch_cv
+        try:
+            status = run_batch_cv(runner, args.feature_groups, args.models)
+        except ValueError as exc:
+            parser.error(str(exc))
+        raise SystemExit(status)
+    if args.feature_groups is not None or args.models is not None:
+        parser.error("--feature-groups와 --models는 batch-cv 전용입니다.")
+    if args.model is not None:
+        runner.MODEL_CONFIG = ModelConfig(name=args.model)
+    if not runner.MODEL_CONFIG.name.strip():
+        parser.error("model.name이 비어 있습니다. 모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+    try:
+        runner.validate_feature_settings()
+        metadata = model_metadata(runner.MODEL_CONFIG)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    started_at = datetime.now().astimezone()
+
+    timestamp = started_at.strftime(
+        "%Y%m%d_%H%M%S_%f"
+    )
+
+    # 특징 모드·특징 수·모델·실행별로 결과를 분리합니다.
+    output_dir = (
+        runner.OUTPUT_ROOT
+        / runner.FEATURE_MODE
+        / f"{len(runner.ACTIVE_FEATURE_NAMES)}_features"
+        / runner.MODEL_CONFIG.name
+        / f"{args.mode}_{timestamp}"
+    )
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=False,
+    )
+
+    (output_dir / "robot_joint_info.json").write_text(
+        json.dumps(robot_metadata(), ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
+    )
+    (output_dir / "model_config.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8",
+    )
+    log_path = output_dir / "experiment_log.md"
+    status = "실패"
+
+    with log_path.open(
+        "x",
+        encoding="utf-8",
+    ) as log_file:
+        log_file.write(f"# {runner.MODEL_CONFIG.name} 분류 실험 로그\n\n")
+
+        log_file.write(
+            "- 시작 시각: "
+            f"{started_at.isoformat(timespec='seconds')}\n"
+        )
+
+        log_file.write(
+            f"- 실행 모드: `{args.mode}`\n"
+        )
+
+        log_file.write(
+            f"- 특징 모드: `{runner.FEATURE_MODE}`\n"
+        )
+
+        log_file.write(
+            f"- 특징 버전: `{runner.FEATURE_VERSION}`\n"
+        )
+
+        log_file.write(f"- 모델: {runner.MODEL_CONFIG.name}\n")
+        log_file.write("- 모델 설정: `model_config.json`\n")
+        log_file.write("- 정규화: `StandardScaler`\n")
+
+        log_file.write(
+            "- 특징 수: "
+            f"{len(runner.ACTIVE_FEATURE_NAMES)}\n"
+        )
+
+        log_file.write(
+            "- 특징: "
+            + ", ".join(runner.ACTIVE_FEATURE_NAMES)
+            + "\n"
+        )
+
+        log_file.write("- 증강: 없음\n\n")
+        log_file.write("## 실행 출력\n\n```text\n")
+        log_file.flush()
+
+        stdout_tee = runner.Tee(sys.stdout, log_file)
+        stderr_tee = runner.Tee(sys.stderr, log_file)
+
+        try:
+            with (
+                redirect_stdout(stdout_tee),
+                redirect_stderr(stderr_tee),
+            ):
+                try:
+                    runner.print_experiment_settings()
+                    runner.validate_feature_settings()
+
+                    if args.mode == "cv":
+                        runner.run_cv(output_dir)
+                    else:
+                        runner.run_final_test(output_dir)
+
+                    status = "성공"
+
+                except Exception:
+                    traceback.print_exc()
+                    raise SystemExit(1)
+
+                except KeyboardInterrupt:
+                    status = "사용자 중단"
+
+                    print(
+                        "\n사용자가 실행을 중단했습니다."
+                    )
+
+                    raise SystemExit(130)
+
+        finally:
+            finished_at = datetime.now().astimezone()
+
+            elapsed = (
+                finished_at - started_at
+            ).total_seconds()
+
+            log_file.write("\n```\n\n")
+            log_file.write("## 실행 상태\n\n")
+            log_file.write(f"- 상태: {status}\n")
+
+            log_file.write(
+                "- 종료 시각: "
+                f"{finished_at.isoformat(timespec='seconds')}\n"
+            )
+
+            log_file.write(
+                f"- 실행 시간: {elapsed:.2f}초\n"
+            )
+
+            log_file.flush()
+
+            print(
+                "\nMarkdown 로그 저장 위치: "
+                f"{log_path}"
+            )
+
+
+if __name__ == "__main__":
+    main()

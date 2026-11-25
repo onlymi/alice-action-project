@@ -97,7 +97,7 @@ def save_kmeans_visualization(model, X_train, y_train, train_manifest,
         if projection is None:
             gx, gy = np.meshgrid(np.linspace(lower[0], upper[0], 220), np.linspace(lower[1], upper[1], 180))
             grid = np.column_stack([gx.ravel(), gy.ravel()])[:, :n_features]
-            regions = classifier.kmeans_.predict(scaler.transform(grid)).reshape(gx.shape)
+            regions = np.asarray(classifier.kmeans_.predict(scaler.transform(grid))).reshape(gx.shape)
             ax.pcolormesh(gx, gy, regions, cmap=cmap, norm=norm, alpha=.15, shading='auto', rasterized=True)
         for label, marker, legend in [(0, 'X', 'Actual failure'), (1, 'o', 'Actual success')]:
             mask = labels == label

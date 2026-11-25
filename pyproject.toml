@@ -29,5 +29,14 @@ dependencies = [
     "tzdata==2026.6",
 ]
 
+[project.scripts]
+alice-train = "training.cli:main"
+alice-scatter = "visualization.scatter:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+[tool.pyright]
+include = ["src"]
+extraPaths = ["src"]
+venvPath = "."
+venv = ".venv"
