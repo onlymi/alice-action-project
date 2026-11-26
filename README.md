@@ -2,7 +2,7 @@
 
 소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
 
-실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요.
+실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
 ### 추가 동작 특징 선택
 
 실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다. 개방 시작 전 → 시작 시점 → 개방 중 → 완료 시점 → 완료 후 순서이며, 전후 전체·작업 단계 특징은 마지막에 모았습니다.
@@ -43,6 +43,9 @@ FEATURE_NAMES = (
     "opening_mean_finger_progress_rate__hand_middle",  # 개방 중 중지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_pinky",  # 개방 중 소지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_ring",  # 개방 중 약지 순 개방 진행속도 (1/s)
+    "thumb_initial_opening_duration_s",  # 엄지 굽힘 첫 시작 기준 초과~첫 완료 기준 도달 시간 (초)
+    "thumb_opening_max_reversal",  # 개방 중 엄지 굽힘 진행도의 최대 되돌림 (무차원)
+    "thumb_completion_delay_s",  # 엄지 최초 유지 완료 시각−다른 검출 손가락 평균 완료 시각 (초)
     "opening_mean_finger_progress_rate__hand_thumb_p",  # 개방 중 엄지 굽힘 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_thumb_y",  # 개방 중 엄지 회전, 별도 보정값 필요 순 개방 진행속도 (1/s)
     "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
@@ -294,7 +297,7 @@ python3.14 -m venv .venv
 개방 시작 이전에 설정한 시간만큼의 기록이 없으면 오류로 처리합니다.
 
 이 조합만 사용하면 모델 입력은 5개입니다. 개방 전 팔·손목 속력 2개와 개방 후 팔·손목 속력 2개를
-함께 추가하면 총 9개입니다. 전체 설정 예시는 [손가락 평균 위치 사용법](docs/pre_opening_finger_positions.md)을 참고하세요.
+함께 추가하면 총 9개입니다. 전체 설정 예시는 [손가락 평균 위치 사용법](docs/feature_guide.md)을 참고하세요.
 
 
 
@@ -403,7 +406,12 @@ python3.14 -m venv .venv
 
 ## 개방 순간의 높이·공간 이동 속력·손가락 진행속도
 
-[새 공간 특징과 개방 진행속도 사용법](docs/spatial_opening_features.md)을 참고하세요.
+[새 공간 특징과 개방 진행속도 사용법](docs/feature_guide.md)을 참고하세요.
 높이는 URDF 순기구학으로 계산한 **torso_link 기준 상대 Z(m)**이며 바닥 기준 높이가 아닙니다.
 팔꿈치·손목의 공간 이동 속력(m/s)은 기존 관절 각속력(rad/s)과 구분합니다.
 손가락별 진행속도(1/s)는 엄지 굽힘·회전을 독립 선택하며, 엄지 회전은 실제 닫힘·열림 보정값이 필요합니다.
+
+엄지 굽힘의 `thumb_initial_opening_duration_s`, `thumb_opening_max_reversal`,
+`thumb_completion_delay_s`도 사용할 수 있습니다. 각각 초기 기준 도달 시간, 진행도 최대 되돌림,
+다른 손가락 평균 대비 최초 유지 완료 시각 차이입니다. 상세 정의와 8개 입력 예시는
+[엄지 특징 사용법](docs/feature_guide.md#엄지-초기-열림되돌림상대-완료-시각)에 있습니다.

@@ -56,6 +56,6 @@
 
 같은 부위의 완료 후 평균 속력과 누적 이동량은 고정 창 길이의 배율 관계이므로 함께 선택할 수 없습니다.
 
-`pre_opening_mean_finger_position__관절이름`은 개방 시작 직전의 설정한 시간 동안 손가락별 평균 관절 위치를 계산합니다. 경계는 선형 보간하고 시간을 가중해 평균합니다. [설정 예시](../../docs/pre_opening_finger_positions.md)를 참고하세요.
+`pre_opening_mean_finger_position__관절이름`은 개방 시작 직전의 설정한 시간 동안 손가락별 평균 관절 위치를 계산합니다. 경계는 선형 보간하고 시간을 가중해 평균합니다. [설정 예시](../../docs/feature_guide.md)를 참고하세요.
 
 개방 전 손가락 평균 속력은 `pre_opening_mean_finger_speed__관절이름`(손가락별)과 `pre_opening_mean_finger_speed`(설정된 전체 손가락 평균)를 지원합니다. `pre_opening_window_seconds` 동안의 시간 가중 평균 절댓값 속력이며, 위치와 같은 개방 입력을 사용합니다. 상세 설정과 중복 관계는 [프로젝트 README](../../README.md)를 참고하세요.

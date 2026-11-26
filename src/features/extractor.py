@@ -12,6 +12,7 @@ from .events import detect_opening
 from .extended import extended_features
 from .release import is_release_feature, release_features
 from .spatial import is_spatial_feature, spatial_features
+from .thumb import THUMB_FEATURES, thumb_features
 from .kinematics import (
     aggregate_joint_velocity,
     mean_absolute_velocity,
@@ -194,10 +195,15 @@ def extract_episode_features(
                 path, config, opening_config, velocity_config,
                 start_time, complete_time, spatial_names,
             ))
+        thumb_names = tuple(name for name in names if name in THUMB_FEATURES)
+        if thumb_names:
+            features.update(thumb_features(
+                opening_episode, opening_config, start_time, complete_time, thumb_names,
+            ))
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
             finger_speed_name, *finger_speed_names,
-        } and name not in finger_position_names and name not in release_names and name not in spatial_names)
+        } and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

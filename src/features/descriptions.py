@@ -2,6 +2,12 @@
 
 
 def describe_feature(name, config):
+    if name == 'thumb_initial_opening_duration_s':
+        return f'공통 개방 시작~완료 안에서 엄지 굽힘(hand_thumb_p)이 처음 시작 기준({config["opening_start_ratio"]})을 초과한 샘플부터 처음 완료 기준({config["opening_complete_ratio"]}) 이상인 샘플까지 시간. 유지 조건 없이 첫 도달, 보간 없음, 같은 샘플이면 0초.'
+    if name == 'thumb_opening_max_reversal':
+        return '공통 개방 시작~완료의 엄지 굽힘 진행도에서 max(이전까지 최고 진행도−현재 진행도). 누적 감소량 합이 아닌 최대 되돌림, 무차원, 진행도 클리핑 없음.'
+    if name == 'thumb_completion_delay_s':
+        return f'공통 개방 시작 이후 엄지 굽힘의 최초 완료 유지 구간 시작 시각 − 다른 검출 손가락 최초 완료 유지 구간 시작 시각의 산술 평균. 기준 {config["opening_complete_ratio"]}, 유지 {config["opening_hold_seconds"]}초, 양수는 엄지가 늦음. 이후 되닫혀도 최초 유지 완료를 사용, 단위 초.'
     if name in ('opening_start_elbow_height_m', 'opening_start_wrist_height_m'):
         point = '팔꿈치(el_p 관절 원점)' if 'elbow' in name else '손목(wr_y 관절 원점)'
         return f'개방 시작 시 {point}의 URDF FK 위치. torso_link 기준 Z 성분, 단위 m. 바닥·상자 기준 아님; 몸통 움직임 미반영.'

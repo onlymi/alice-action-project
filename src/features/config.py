@@ -42,6 +42,9 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "opening_mean_finger_progress_rate__hand_middle",  # 개방 중 중지 순 개방 진행속도 (1/s)
     # "opening_mean_finger_progress_rate__hand_pinky",  # 개방 중 소지 순 개방 진행속도 (1/s)
     # "opening_mean_finger_progress_rate__hand_ring",  # 개방 중 약지 순 개방 진행속도 (1/s)
+    # "thumb_initial_opening_duration_s",  # 엄지 굽힘 첫 시작 기준 초과~첫 완료 기준 도달 시간 (초)
+    # "thumb_opening_max_reversal",  # 개방 중 엄지 굽힘 진행도의 최대 되돌림 (무차원)
+    # "thumb_completion_delay_s",  # 엄지 최초 유지 완료 시각−다른 검출 손가락 평균 완료 시각 (초)
     # "opening_mean_finger_progress_rate__hand_thumb_p",  # 개방 중 엄지 굽힘 순 개방 진행속도 (1/s)
     # "opening_mean_finger_progress_rate__hand_thumb_y",  # 개방 중 엄지 회전, 별도 보정값 필요 순 개방 진행속도 (1/s)
     # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력

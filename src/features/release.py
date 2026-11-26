@@ -12,11 +12,11 @@ def release_features(path, config, opening_config, velocity_config,
                      opening_episode, start, complete, names):
     """새 특징만 계산합니다. 이름의 부위는 post_velocity_group과 독립적입니다."""
     result = {}
+    wrist_prefixes = ('opening_start_wrist_position__', 'opening_complete_wrist_position__')
     for group in ('wrist', 'arm'):
         speed_name = f'opening_{group}_speed'
         peak_name = f'post_opening_peak_{group}_speed'
-        prefixes = ('opening_start_wrist_position__', 'opening_complete_wrist_position__') if group == 'wrist' else ()
-        position_names = [n for n in names if n.startswith(prefixes)]
+        position_names = [n for n in names if n.startswith(wrist_prefixes)] if group == 'wrist' else []
         if not ({speed_name, peak_name} & set(names) or position_names):
             continue
         group_config = replace(velocity_config, post_velocity_group=group)
@@ -33,11 +33,11 @@ def release_features(path, config, opening_config, velocity_config,
             v, _ = window_segments(times, positions, complete, complete + seconds)
             result[peak_name] = float(np.abs(v).max())
         for name in position_names:
-            prefix = next(p for p in prefixes if name.startswith(p))
+            prefix = next(p for p in wrist_prefixes if name.startswith(p))
             suffix = name.removeprefix(prefix)
             if suffix not in group_config.wrist_joint_suffixes:
                 raise ValueError(f'{name}: 설정된 wrist_joint_suffixes에 없는 손목 관절입니다.')
-            time = start if prefix == prefixes[0] else complete
+            time = start if prefix == wrist_prefixes[0] else complete
             # 검출 시각은 샘플 시각이며, 입력 source가 다를 경우에도 동일 시각을 사용합니다.
             result[name] = float(np.interp(time, times, positions[:, group_config.wrist_joint_suffixes.index(suffix)]))
     prefix = 'opening_complete_finger_progress__'
