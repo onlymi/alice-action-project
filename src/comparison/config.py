@@ -3,7 +3,7 @@ from experiment.settings import read_settings
 from models import ModelConfig
 
 _local_batch = read_settings().get('batch', {})
-FEATURE_GROUPS: dict[str, tuple[str, ...]] = _local_batch.get('feature_groups', {})
+FEATURE_GROUPS: dict[str, tuple[str, ...] | dict] = _local_batch.get('feature_groups', {})
 MODEL_VARIANTS: dict[str, ModelConfig] = {
     key: ModelConfig(**value) for key, value in _local_batch.get('models', {}).items()
 }

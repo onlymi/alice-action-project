@@ -207,3 +207,30 @@ ALICE_EXPERIMENT_CONFIG=experiment.kmeans.local.json .venv/bin/python src/train_
 시간에는 설정 검증, 모든 CV 조합 실행과 비교 보고서 생성이 포함됩니다.
 일부 조합 실패는 `partial_failure`, 정상 완료는 `success`, 사용자 중단은 `interrupted`로 기록합니다.
 실행 도중 예외가 발생하면 `failed`로 남습니다. 결과 폴더 생성 전의 설정 오류나 프로세스 강제 종료는 기록되지 않습니다.
+
+### batch 그룹별 증강 사용 여부
+
+같은 batch에서 증강 없음·있음을 비교하려면 그룹을 객체로 지정합니다.
+
+```json
+"feature_groups": {
+  "A_baseline_no_aug": {
+    "features": ["pre_opening_arm_speed", "pre_opening_mean_finger_speed", "tracking_error_mae", "post_opening_wrist_speed", "post_opening_arm_speed"],
+    "augmentation_enabled": false
+  },
+  "B_baseline_aug": {
+    "features": ["pre_opening_arm_speed", "pre_opening_mean_finger_speed", "tracking_error_mae", "post_opening_wrist_speed", "post_opening_arm_speed"],
+    "augmentation_enabled": true
+  }
+}
+```
+
+이 값은 `batch.feature_groups` 안에 넣습니다. 객체 형식은 `features`와 `augmentation_enabled`를 모두 지정해야 합니다.
+그룹의 `augmentation_enabled`가 공통 `augmentation.enabled`보다 우선하며, 잡음 크기·개수·seed 등은 공통 설정을 사용합니다.
+따라서 공통 `enabled=false`여도 그룹에 `true`를 지정하면 그 그룹에서는 증강합니다.
+기존 배열 형식(`"group": ["특징명"]`)은 그대로 사용할 수 있으며 공통 증강 사용 여부를 따릅니다.
+단독 CV의 증강 여부는 기존처럼 공통 설정을 따릅니다.
+
+후보 묶음의 특징을 A/B와 동일한 방식으로 추가한 C/D 그룹을 만들면 4조건 비교가 됩니다.
+`batch_config.json`의 `feature_groups`는 기존처럼 특징 목록으로 저장하고, `group_augmentation`에 그룹별 실제 증강 설정을 별도로 기록합니다.
+`comparison.md`와 각 조합의 `augmentation_config.json`, `summary.csv`에도 사용 여부가 남습니다.

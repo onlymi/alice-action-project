@@ -1,6 +1,6 @@
 """기존 run_cv를 재사용하는 특징 그룹 × 모델 비교 실행기."""
 from contextlib import contextmanager, redirect_stdout, redirect_stderr
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 import json
 from pathlib import Path
@@ -104,10 +104,23 @@ def save_summary(rows, groups, models, output_dir, metrics, snapshot):
 def run_batch_cv(baseline, group_names=None, model_names=None):
     started_at = datetime.now().astimezone()
     started_clock = perf_counter()
-    groups = select_entries(FEATURE_GROUPS, group_names, "특징 그룹")
+    entries = select_entries(FEATURE_GROUPS, group_names, "특징 그룹")
+    from augmentation.config import read_augmentation, augmentation_settings
+    from experiment.settings import validate_feature_group
+    common_augmentation = read_augmentation()
+    groups = {}
+    group_augmentation = {}
+    for name, value in entries.items():
+        value = validate_feature_group(value, f'batch.feature_groups.{name}')
+        groups[name] = value['features'] if isinstance(value, dict) else value
+        group_augmentation[name] = replace(
+            common_augmentation, enabled=value['augmentation_enabled']
+        ) if isinstance(value, dict) else common_augmentation
     models = select_entries(MODEL_VARIANTS, model_names, "모델")
     # 설정 오류는 학습 전에 검출합니다.
-    for features in groups.values():
+    for group_name, features in groups.items():
+        if group_augmentation[group_name].enabled and tuple(features) == ('statistics',):
+            raise ValueError(f'{group_name}: 시계열 증강은 custom 동작 특징에서만 지원합니다.')
         for model in models.values():
             with experiment_settings(baseline, features, model):
                 baseline.validate_feature_settings()
@@ -123,8 +136,8 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
             "robot_metadata": baseline.robot_metadata(),
             "split_dir": str(baseline.SPLIT_DIR),
         }
-        from augmentation.config import read_augmentation
-        config['augmentation'] = asdict(read_augmentation())
+        config['augmentation'] = asdict(common_augmentation)
+        config['group_augmentation'] = {name: asdict(value) for name, value in group_augmentation.items()}
         (output_dir / "batch_config.json").write_text(
             json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
         rows = []
@@ -135,11 +148,14 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
                 folder = output_dir / group_name / model_name
                 folder.mkdir(parents=True)
                 row = {"feature_group": group_name, "model_variant": model_name,
-                       "model": model.name, "status": "failed", "error": ""}
+                       "model": model.name, "status": "failed", "error": "",
+                       "augmentation_enabled": group_augmentation[group_name].enabled}
                 print(f"\n[{len(rows) + 1}/{total}] {group_name} × {model_name}")
-                with experiment_settings(baseline, features, model), (folder / "experiment_log.md").open("w", encoding="utf-8") as log:
+                with augmentation_settings(group_augmentation[group_name]), experiment_settings(baseline, features, model), (folder / "experiment_log.md").open("w", encoding="utf-8") as log:
                     with redirect_stdout(baseline.Tee(sys.stdout, log)), redirect_stderr(baseline.Tee(sys.stderr, log)):
                         try:
+                            (folder / 'augmentation_config.json').write_text(
+                                json.dumps(asdict(group_augmentation[group_name]), ensure_ascii=False, indent=2), encoding='utf-8')
                             (folder / "model_config.json").write_text(
                                 json.dumps(model_metadata(model), ensure_ascii=False, indent=2), encoding="utf-8")
                             baseline.print_experiment_settings()

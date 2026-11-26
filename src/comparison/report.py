@@ -41,4 +41,10 @@ def configuration_sections(snapshot):
         lines += ['## Train 전용 증강 설정', '',
                   '증강이 활성화되면 각 Fold Train 원본에만 적용합니다. Valid는 원본으로 유지합니다.', '']
         lines += json_block(snapshot['augmentation'])
+    if 'group_augmentation' in snapshot:
+        lines += ['## 그룹별 실제 증강 설정', '',
+                  '그룹별 enabled가 위 공통 enabled보다 우선합니다. 나머지 증강 파라미터는 공통값을 사용합니다.', '']
+        for group, augmentation in snapshot['group_augmentation'].items():
+            lines += [f'### {group}', '']
+            lines += json_block(augmentation)
     return lines

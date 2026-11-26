@@ -88,7 +88,12 @@ def read_settings():
             if not isinstance(batch, dict) or batch.keys() - {'feature_groups', 'models'}:
                 raise ValueError('batch에는 feature_groups와 models만 지정하세요.')
             if 'feature_groups' in batch:
-                batch['feature_groups'] = validate_value(batch['feature_groups'], dict[str, tuple[str, ...]], 'batch.feature_groups')
+                if not isinstance(batch['feature_groups'], dict):
+                    raise ValueError('batch.feature_groups는 객체여야 합니다.')
+                batch['feature_groups'] = {
+                    key: validate_feature_group(value, f'batch.feature_groups.{key}')
+                    for key, value in batch['feature_groups'].items()
+                }
             if 'models' in batch:
                 if not isinstance(batch['models'], dict):
                     raise ValueError('batch.models는 객체여야 합니다.')
@@ -96,6 +101,17 @@ def read_settings():
         return data
     except (ValueError, TypeError) as exc:
         raise ValueError(f'{path}: {exc}') from exc
+
+
+def validate_feature_group(value, key):
+    if isinstance(value, dict):
+        if value.keys() != {'features', 'augmentation_enabled'}:
+            raise ValueError(f'{key}: features와 augmentation_enabled를 지정하세요.')
+        return {
+            'features': validate_value(value['features'], tuple[str, ...], f'{key}.features'),
+            'augmentation_enabled': validate_value(value['augmentation_enabled'], bool, f'{key}.augmentation_enabled'),
+        }
+    return validate_value(value, tuple[str, ...], key)
 
 
 def validate_model(value, key):

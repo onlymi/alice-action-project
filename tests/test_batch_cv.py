@@ -19,6 +19,56 @@ from comparison.report import configuration_sections
 
 
 class BatchCVTest(unittest.TestCase):
+    def test_group_schema_requires_boolean_and_features(self):
+        from experiment.settings import validate_feature_group
+        for value in ({'features': ['post_opening_arm_speed']},
+                      {'features': ['post_opening_arm_speed'], 'augmentation_enabled': 'false'},
+                      {'features': ['post_opening_arm_speed'], 'augmentation_enabled': 1}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_feature_group(value, 'batch.feature_groups.test')
+
+    def test_group_augmentation_overrides_and_restores_with_legacy_support(self):
+        from augmentation.config import AugmentationConfig, read_augmentation, augmentation_settings
+        common = AugmentationConfig(enabled=False)
+        groups = {
+            'off': {'features': ('post_opening_arm_speed',), 'augmentation_enabled': False},
+            'on': {'features': ('post_opening_arm_speed',), 'augmentation_enabled': True},
+            'legacy': ('post_opening_arm_speed',),
+        }
+        seen = []
+        def fake_cv(folder):
+            active = read_augmentation()
+            seen.append(active.enabled)
+            self.assertEqual(active.seed, common.seed)
+            pd.DataFrame([{m: .5 for m in baseline.METRIC_NAMES}]*5).to_csv(folder/'cv_metrics.csv', index=False)
+            pd.DataFrame([{m: .5 for m in baseline.METRIC_NAMES}]).to_csv(folder/'oof_metrics.csv', index=False)
+        with tempfile.TemporaryDirectory() as directory, \
+                augmentation_settings(common), \
+                patch('comparison.runner.FEATURE_GROUPS', groups), \
+                patch('comparison.runner.MODEL_VARIANTS', {'lda': ModelConfig('lda')}), \
+                patch.object(baseline, 'OUTPUT_ROOT', Path(directory)), \
+                patch.object(baseline, 'run_cv', side_effect=fake_cv), \
+                patch.object(baseline, 'print_experiment_settings'):
+            self.assertEqual(run_batch_cv(baseline), 0)
+            self.assertEqual(seen, [False, True, False])
+            self.assertIs(read_augmentation(), common)
+            folder = next((Path(directory)/'batch_cv').iterdir())
+            snapshot = json.loads((folder/'batch_config.json').read_text())
+            self.assertEqual(snapshot['feature_groups']['on'], ['post_opening_arm_speed'])
+            self.assertTrue(snapshot['group_augmentation']['on']['enabled'])
+            self.assertIn('그룹별 실제 증강 설정', (folder/'comparison.md').read_text())
+            for name, enabled in zip(groups, seen):
+                actual = json.loads((folder/name/'lda'/'augmentation_config.json').read_text())
+                self.assertEqual(actual['enabled'], enabled)
+
+    def test_augmentation_context_restores_after_error(self):
+        from augmentation.config import AugmentationConfig, read_augmentation, augmentation_settings
+        original = read_augmentation()
+        with self.assertRaises(RuntimeError):
+            with augmentation_settings(AugmentationConfig(enabled=not original.enabled)):
+                raise RuntimeError('test')
+        self.assertEqual(read_augmentation(), original)
+
     def test_shared_feature_configuration(self):
         self.assertIs(baseline.FEATURE_CONFIG, FEATURE_CONFIG)
         self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, FEATURE_NAMES)
