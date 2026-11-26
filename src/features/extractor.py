@@ -11,6 +11,7 @@ from .episode import load_episode
 from .events import detect_opening
 from .extended import extended_features
 from .release import is_release_feature, release_features
+from .spatial import is_spatial_feature, spatial_features
 from .kinematics import (
     aggregate_joint_velocity,
     mean_absolute_velocity,
@@ -187,10 +188,16 @@ def extract_episode_features(
                 path, config, opening_config, velocity_config,
                 opening_episode, start_time, complete_time, release_names,
             ))
+        spatial_names = tuple(name for name in names if is_spatial_feature(name))
+        if spatial_names:
+            features.update(spatial_features(
+                path, config, opening_config, velocity_config,
+                start_time, complete_time, spatial_names,
+            ))
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
             finger_speed_name, *finger_speed_names,
-        } and name not in finger_position_names and name not in release_names)
+        } and name not in finger_position_names and name not in release_names and name not in spatial_names)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

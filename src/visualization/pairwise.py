@@ -36,7 +36,13 @@ def choose_features(available, selected=None):
 def axis_label(name, config):
     unit = config.get('position_unit')
     suffix = ''
-    if name.endswith('_s') or name.startswith('stage_duration_s__'):
+    if name.startswith('opening_mean_finger_progress_rate__'):
+        suffix = ' (1/s)'
+    elif name.endswith('_linear_speed_m_s'):
+        suffix = ' (m/s)'
+    elif name.endswith('_height_m'):
+        suffix = ' (m)'
+    elif name.endswith('_s') or name.startswith('stage_duration_s__'):
         suffix = ' (s)'
     elif unit:
         if 'acceleration' in name:

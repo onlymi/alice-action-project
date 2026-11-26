@@ -28,12 +28,22 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
 
     # 개방 시작 시점
+    # "opening_start_elbow_height_m",  # 개방 시작 팔꿈치 높이, torso_link Z (m)
+    # "opening_start_wrist_height_m",  # 개방 시작 손목 높이, torso_link Z (m)
     # "opening_start_wrist_position__wr_y",  # 개방 시작 손목 wr_y 위치
     # "opening_start_wrist_position__wr_p",  # 개방 시작 손목 wr_p 위치
     # "opening_start_wrist_position__wr_r",  # 개방 시작 손목 wr_r 위치
 
     # 개방 중 (시작~완료)
     # "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
+    # "opening_elbow_linear_speed_m_s",  # 개방 중 팔꿈치 공간 이동 속력 (m/s)
+    # "opening_wrist_linear_speed_m_s",  # 개방 중 손목 공간 이동 속력 (m/s)
+    # "opening_mean_finger_progress_rate__hand_index",  # 개방 중 검지 순 개방 진행속도 (1/s)
+    # "opening_mean_finger_progress_rate__hand_middle",  # 개방 중 중지 순 개방 진행속도 (1/s)
+    # "opening_mean_finger_progress_rate__hand_pinky",  # 개방 중 소지 순 개방 진행속도 (1/s)
+    # "opening_mean_finger_progress_rate__hand_ring",  # 개방 중 약지 순 개방 진행속도 (1/s)
+    # "opening_mean_finger_progress_rate__hand_thumb_p",  # 개방 중 엄지 굽힘 순 개방 진행속도 (1/s)
+    # "opening_mean_finger_progress_rate__hand_thumb_y",  # 개방 중 엄지 회전, 별도 보정값 필요 순 개방 진행속도 (1/s)
     # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
     # "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
     # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
