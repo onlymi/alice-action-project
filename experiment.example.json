@@ -69,7 +69,8 @@
     "copies_per_original": 1,
     "amplitude_rad": 0.005,
     "knot_spacing_seconds": 0.5,
-    "seed": 42
+    "seed": 42,
+    "save_timeseries": true
   },
   "batch": {
     "feature_groups": {},

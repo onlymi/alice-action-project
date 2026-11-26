@@ -7,6 +7,7 @@
 ```json
 "augmentation": {
   "enabled": true,
+  "save_timeseries": true,
   "copies_per_original": 1,
   "amplitude_rad": 0.005,
   "knot_spacing_seconds": 0.5,
@@ -14,6 +15,7 @@
 }
 ```
 
+- `save_timeseries`: `true`면 증강 시계열 CSV를 보존하고, `false`면 특징 계산 후 임시 파일을 삭제합니다. 생략 시 `true`입니다. CV와 미리보기에 동일 적용됩니다. 특징 CSV와 증강 설정 JSON은 두 경우 모두 저장합니다.
 - `amplitude_rad`: 위치 잡음의 절댓값 상한(표준편차가 아님). 0.005 rad는 약 0.29도인 초기 후보입니다.
 - `knot_spacing_seconds`: 잡음 기준점을 뽑는 시간 간격. 관절별 독립 균등 잡음 기준점을 코사인으로 보간해 위치와 1차 미분이 부드럽게 이어지도록 합니다. 값이 작을수록 속력 변형이 커집니다.
 - `copies_per_original`: 각 클래스의 모든 Train 원본에 같은 개수의 증강본을 추가합니다.
@@ -31,6 +33,7 @@ PYTHONPATH=src .venv/bin/python -m augmentation.preview
 
 `outputs/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
 Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `feature_changes.csv`, 설정 JSON을 저장합니다.
+`save_timeseries=true`이면 미리보기의 증강 시계열도 `augmented_timeseries/`에 보존하고 `feature_changes.csv`의 `augmented_path`로 연결합니다.
 미리보기는 학습을 수행하지 않으며 Valid·Test를 읽지 않습니다.
 
 ## CV 실행
@@ -42,12 +45,13 @@ Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `featu
 각 Fold Train의 원본 시계열을 일시 복사해 잡음을 추가한 뒤 기존 추출기로 특징을 재계산합니다.
 원본 32개 + 증강 32개로 StandardScaler와 모델을 학습합니다. Valid 8개는 원본 그대로,
 OOF도 원본 40개만 평가합니다. Train accuracy는 원본 Train에 대한 점수입니다.
-원본 CSV와 분할은 변경하지 않고, 임시 증강 시계열은 삭제합니다.
+원본 CSV와 분할은 변경하지 않습니다. `save_timeseries=true`이면 증강 시계열은 각 Fold의 `augmented_timeseries/`에 CSV로 보존하며, 해당 파일에서 특징을 재계산합니다.
+`save_timeseries=false`이면 임시 시계열에서 같은 특징을 계산한 뒤 시계열은 삭제하고, `augmented_path`는 빈 값으로 기록합니다. 동일 seed에서 저장 여부는 특징값과 학습 입력에 영향을 주지 않습니다.
 원본과 수치상 같은 특징만 생성하면 복제로 학습하지 않고 오류로 종료합니다.
 
 결과 폴더의 `augmentation_config.json`과 Fold별 `augmented_train_features.csv`에 설정,
-원본 경로·라벨·복제 번호·증강 특징값·원본 대비 차이를 기록합니다.
-같은 seed와 Fold·원본 순서로 재현됩니다. 저장한 설정과 원본으로 증강 시계열을 다시 생성할 수 있습니다.
+원본 경로·증강 파일 상대경로(`augmented_path`)·라벨·복제 번호·증강 특징값·원본 대비 차이를 기록합니다.
+같은 seed와 Fold·원본 순서로 재현됩니다. 저장한 설정과 원본으로 증강 시계열을 다시 생성할 수 있습니다. 저장된 CSV는 확인용이며, 다음 실행에서 자동 재사용하지는 않습니다.
 
 증강 없이 비교하려면 `enabled`만 `false`로 바꾸고 같은 CV를 실행하세요.
 batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.

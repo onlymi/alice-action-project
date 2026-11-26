@@ -5,6 +5,7 @@ import math
 @dataclass(frozen=True)
 class AugmentationConfig:
     enabled: bool = False
+    save_timeseries: bool = True
     copies_per_original: int = 1
     amplitude_rad: float = 0.005
     knot_spacing_seconds: float = 0.5
@@ -13,6 +14,8 @@ class AugmentationConfig:
     def __post_init__(self):
         if type(self.enabled) is not bool:
             raise ValueError('augmentation.enabled는 bool이어야 합니다.')
+        if type(self.save_timeseries) is not bool:
+            raise ValueError('augmentation.save_timeseries는 bool이어야 합니다.')
         if type(self.copies_per_original) is not int or self.copies_per_original < 1:
             raise ValueError('augmentation.copies_per_original은 양의 정수여야 합니다.')
         if type(self.seed) is not int or self.seed < 0:

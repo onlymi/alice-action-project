@@ -2,7 +2,6 @@
 from dataclasses import asdict
 from datetime import datetime
 import json
-import tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -14,6 +13,7 @@ from features.extractor import extract_episode_features
 from experiment.paths import PROJECT_ROOT
 from .config import read_augmentation
 from .transforms import augment_frame
+from .storage import timeseries_directory
 
 
 def main():
@@ -23,15 +23,16 @@ def main():
     train = pd.read_csv(PROJECT_ROOT/'data/splits/fold_1/train.csv')
     rng = np.random.default_rng(np.random.SeedSequence([config.seed, 1]))
     audit = []; plotted = set()
-    with tempfile.TemporaryDirectory() as temp:
+    with timeseries_directory(output, config.save_timeseries) as series_dir:
         for row in train.itertuples():
             original = pd.read_csv(row.path)
             before = extract_episode_features(Path(row.path), FEATURE_CONFIG, feature_names=FEATURE_NAMES)
             for copy in range(config.copies_per_original):
                 augmented = augment_frame(original, FEATURE_CONFIG, config, rng)
-                path = Path(temp)/'episode.csv';augmented.to_csv(path,index=False)
+                path = series_dir / f'{row.Index+1:04d}_label{int(row.label)}_{Path(row.path).stem}_aug{copy+1:03d}.csv'
+                augmented.to_csv(path,index=False,mode='x')
                 after = extract_episode_features(path, FEATURE_CONFIG, feature_names=FEATURE_NAMES)
-                audit.append({'source_path':row.path,'label':row.label,'copy':copy+1,
+                audit.append({'source_path':row.path,'augmented_path':path.relative_to(output).as_posix() if config.save_timeseries else None,'label':row.label,'copy':copy+1,
                               **{f'original__{n}':before[n] for n in FEATURE_NAMES},
                               **{f'augmented__{n}':after[n] for n in FEATURE_NAMES},
                               **{f'delta__{n}':after[n]-before[n] for n in FEATURE_NAMES}})
