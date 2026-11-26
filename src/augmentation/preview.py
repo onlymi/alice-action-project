@@ -39,8 +39,9 @@ def main():
                 if row.label not in plotted:
                     plotted.add(row.label)
                     times=original[FEATURE_CONFIG.timestamp_column]*FEATURE_CONFIG.timestamp_scale_to_seconds
-                    fig,axes=plt.subplots(2,1,figsize=(11,7),layout='constrained')
-                    for ax,suffix in zip(axes,['wr_y','el_p']):
+                    suffixes = ['wr_y', 'el_p'] + ([FEATURE_CONFIG.finger_joint_suffixes[0]] if config.include_fingers else [])
+                    fig,axes=plt.subplots(len(suffixes),1,figsize=(11,3.5*len(suffixes)),layout='constrained')
+                    for ax,suffix in zip(axes,suffixes):
                         col=FEATURE_CONFIG.column_name(suffix)
                         ax.plot(times,original[col],label='original',lw=1.5)
                         ax.plot(times,augmented[col],label='augmented',ls='--',lw=1)

@@ -19,7 +19,9 @@ def augment_frame(frame, feature_config, config, rng):
     result = frame.copy()
     suffixes = feature_config.wrist_joint_suffixes + feature_config.arm_joint_suffixes
     if set(suffixes) & set(feature_config.finger_joint_suffixes):
-        raise ValueError('증강할 관절과 유지할 손가락 관절이 겹칩니다.')
+        raise ValueError('손목·팔 관절과 손가락 관절 설정이 겹칩니다.')
+    if config.include_fingers:
+        suffixes += feature_config.finger_joint_suffixes
     noise = smooth_noise(frame[feature_config.timestamp_column].to_numpy() *
                          feature_config.timestamp_scale_to_seconds, len(suffixes), config, rng)
     for j, suffix in enumerate(suffixes):

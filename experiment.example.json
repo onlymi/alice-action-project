@@ -70,7 +70,8 @@
     "amplitude_rad": 0.005,
     "knot_spacing_seconds": 0.5,
     "seed": 42,
-    "save_timeseries": true
+    "save_timeseries": true,
+    "include_fingers": true
   },
   "batch": {
     "feature_groups": {},

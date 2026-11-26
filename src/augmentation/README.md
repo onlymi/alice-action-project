@@ -8,6 +8,7 @@
 "augmentation": {
   "enabled": true,
   "save_timeseries": true,
+  "include_fingers": true,
   "copies_per_original": 1,
   "amplitude_rad": 0.005,
   "knot_spacing_seconds": 0.5,
@@ -18,9 +19,10 @@
 - `save_timeseries`: `true`면 증강 시계열 CSV를 보존하고, `false`면 특징 계산 후 임시 파일을 삭제합니다. 생략 시 `true`입니다. CV와 미리보기에 동일 적용됩니다. 특징 CSV와 증강 설정 JSON은 두 경우 모두 저장합니다.
 - `amplitude_rad`: 위치 잡음의 절댓값 상한(표준편차가 아님). 0.005 rad는 약 0.29도인 초기 후보입니다.
 - `knot_spacing_seconds`: 잡음 기준점을 뽑는 시간 간격. 관절별 독립 균등 잡음 기준점을 코사인으로 보간해 위치와 1차 미분이 부드럽게 이어지도록 합니다. 값이 작을수록 속력 변형이 커집니다.
+- `include_fingers`: `true`면 `finger_joint_suffixes`의 손가락도 같은 크기의 부드러운 잡음으로 변형합니다. `false` 또는 생략 시 손목·팔만 변형합니다.
 - `copies_per_original`: 각 클래스의 모든 Train 원본에 같은 개수의 증강본을 추가합니다.
-- 왼손/오른손은 `feature_config.hand`를 따릅니다. 선택한 손목·팔에만 적용하며 손가락과 timestamp는 유지합니다.
-- 동일 관절의 action/state에 동일 잡음을 더하므로 개방 시점과 추종 오차는 수치 오차를 제외하면 유지됩니다. 추종 오차 자체의 변동에 대한 학습은 아닙니다.
+- 왼손/오른손은 `feature_config.hand`를 따릅니다. 선택한 손목·팔에 적용합니다. `include_fingers=true`면 설정된 손가락에도 적용하며 timestamp는 유지합니다. 목록에 없는 손가락(현재 엄지 회전 등)은 변형하지 않습니다.
+- 동일 관절의 action/state에 동일 잡음을 더하므로 샘플별 action−state 차이는 유지됩니다. 손가락을 유지하면 개방 시점과 추종 오차 특징도 수치 오차를 제외하면 유지됩니다. 손가락을 변형하면 개방 시점을 다시 검출하므로 특징 관찰 구간과 추종 오차 평균값도 달라질 수 있습니다. 개방 검출 실패 시 원본으로 대체하거나 건너뛰지 않고 오류로 종료합니다.
 - 이 설정은 센서 잡음의 실측 추정값이 아닙니다. 라벨 보존과 성능 향상이 입증된 설정도 아닙니다.
 
 ## 첫 확인: Fold 1 Train 미리보기

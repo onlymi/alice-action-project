@@ -109,7 +109,25 @@ class AugmentationTest(unittest.TestCase):
     def test_bad_parameters_rejected(self):
         for params in ({'amplitude_rad':0},{'knot_spacing_seconds':float('nan')},
                        {'copies_per_original':0},{'seed':-1},{'enabled':'true'},
-                       {'save_timeseries': 'false'}):
+                       {'save_timeseries': 'false'}, {'include_fingers': 'true'}):
             with self.subTest(params=params),self.assertRaises(ValueError):AugmentationConfig(**params)
+
+    def test_finger_option_changes_only_configured_hand_and_preserves_channel_difference(self):
+        c=FeatureConfig(position_unit='rad', hand='right')
+        frame=pd.DataFrame({'timestamp':np.arange(21)/10})
+        suffixes=c.finger_joint_suffixes+c.wrist_joint_suffixes+c.arm_joint_suffixes
+        for source in ('action','state'):
+            for side in ('l','r'):
+                for suffix in suffixes:
+                    frame[f'{source}.{side}_{suffix}']=frame.timestamp+(1 if source=='action' else 0)
+        aug=augment_frame(frame,c,AugmentationConfig(include_fingers=True),np.random.default_rng(42))
+        for suffix in suffixes:
+            a,b=f'action.r_{suffix}',f'state.r_{suffix}'
+            self.assertFalse(np.array_equal(frame[b],aug[b]))
+            np.testing.assert_allclose(aug[a]-aug[b],frame[a]-frame[b],atol=1e-15)
+            for source in ('action','state'):
+                column=f'{source}.l_{suffix}'
+                np.testing.assert_array_equal(frame[column],aug[column])
+        np.testing.assert_array_equal(frame.timestamp,aug.timestamp)
 
 if __name__=='__main__':unittest.main()
