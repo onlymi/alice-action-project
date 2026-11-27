@@ -65,6 +65,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "opening_mean_finger_progress_rate__hand_thumb_p",  # 개방 중 엄지 굽힘 순 개방 진행속도 (1/s)
     # "opening_mean_finger_progress_rate__hand_thumb_y",  # 개방 중 엄지 회전, 별도 보정값 필요 순 개방 진행속도 (1/s)
     # "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
+    # "opening_wrist_speed_iqr",  # 개방 중 관절별 손목 속력 IQR의 평균
+    # "opening_arm_speed_iqr",  # 개방 중 관절별 팔 속력 IQR의 평균
     # "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
     # "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
     # "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차

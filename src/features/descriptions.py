@@ -28,6 +28,9 @@ def describe_feature(name, config):
         return f'개방 {when} 시각의 {name.removeprefix(prefix)} 손목 관절 위치. 부호 유지, 위치는 선형 보간. 단위: {unit}.'
     if name.startswith('opening_complete_finger_progress__'):
         return f'전체 손가락 개방 완료 유지 구간의 시작 시각에서 {name.removeprefix("opening_complete_finger_progress__")}의 (위치−닫힘)/(열림−닫힘). 무차원, 0~1로 자르지 않음.'
+    if name in ('opening_wrist_speed_iqr', 'opening_arm_speed_iqr'):
+        part = '손목' if name == 'opening_wrist_speed_iqr' else '팔'
+        return f'개방 시작~완료와 겹치는 기록 간격에서 {part} 관절별 절댓값 속력의 Q75−Q25를 계산한 뒤 관절 간 평균. 기록 간격은 동일 가중치. 단위: {unit}/s.'
     if name in ('opening_wrist_speed', 'opening_arm_speed'):
         part = '손목' if name == 'opening_wrist_speed' else '팔'
         return f'개방 시작~완료 동안 {part} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.'

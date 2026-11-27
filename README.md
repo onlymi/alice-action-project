@@ -66,6 +66,8 @@ FEATURE_NAMES = (
     "opening_mean_finger_progress_rate__hand_thumb_p",  # 개방 중 엄지 굽힘 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_thumb_y",  # 개방 중 엄지 회전, 별도 보정값 필요 순 개방 진행속도 (1/s)
     "opening_wrist_speed",  # 개방 시작~완료 손목 평균 속력
+    "opening_wrist_speed_iqr",  # 개방 중 관절별 손목 속력 IQR의 평균
+    "opening_arm_speed_iqr",  # 개방 중 관절별 팔 속력 IQR의 평균
     "opening_arm_speed",  # 개방 시작~완료 팔 평균 속력
     "tracking_error_mae",  # 개방 중 명령(action)과 상태(state)의 평균 절댓값 오차
     "tracking_error_max_abs",  # 개방 중 명령(action)과 상태(state)의 최대 절댓값 오차
@@ -375,6 +377,7 @@ python3.14 -m venv .venv
 | 특징 묶음 | 개수 | 계산 기준 |
 |---|---:|---|
 | `opening_wrist_speed`, `opening_arm_speed` | 2 | 개방 시작~완료의 관절별 시간 가중 평균 절댓값 속력을 부위 내에서 평균 |
+| `opening_wrist_speed_iqr`, `opening_arm_speed_iqr` | 2 | 개방 시작~완료와 겹치는 기록 간격에서 해당 부위의 관절별 절댓값 각속력의 75백분위수와 25백분위수 차이를 구한 뒤 관절 간 평균. 각 간격의 가중치는 동일하며, 관절각이 rad이면 단위는 rad/s |
 | `opening_start_wrist_position__wr_y/wr_p/wr_r` | 3 | 개방 시작 시점의 손목 관절 각도. 실제 이름은 관절별로 하나씩 지정 |
 | `opening_complete_wrist_position__wr_y/wr_p/wr_r` | 3 | 개방 완료 시점의 손목 관절 각도. 부호 유지 |
 | `post_opening_peak_wrist_speed`, `post_opening_peak_arm_speed` | 2 | 완료 직후 짧은 구간과 겹치는 기록 구간의 모든 해당 부위 관절 중 최대 절댓값 속력 |

@@ -17,15 +17,22 @@ def release_features(path, config, opening_config, velocity_config,
         speed_name = f'opening_{group}_speed'
         peak_name = f'post_opening_peak_{group}_speed'
         position_names = [n for n in names if n.startswith(wrist_prefixes)] if group == 'wrist' else []
-        if not ({speed_name, peak_name} & set(names) or position_names):
+        iqr_name = f'opening_{group}_speed_iqr'
+        use_iqr = iqr_name in names
+        if not ({speed_name, peak_name} & set(names) or position_names or use_iqr):
             continue
         group_config = replace(velocity_config, post_velocity_group=group)
         episode = load_episode(path, group_config)
         times = episode.timestamps
         positions = episode.get_positions(group_config.velocity_columns)
-        if speed_name in names:
+        if speed_name in names or use_iqr:
             v, w = window_segments(times, positions, start, complete)
-            result[speed_name] = float(np.average(np.abs(v), axis=0, weights=w).mean())
+            speed = np.abs(v)
+            if speed_name in names:
+                result[speed_name] = float(np.average(speed, axis=0, weights=w).mean())
+            if use_iqr:
+                q25, q75 = np.percentile(speed, [25, 75], axis=0)
+                result[iqr_name] = float((q75 - q25).mean())
         if peak_name in names:
             seconds = config.post_opening_peak_window_seconds
             if seconds is None:
@@ -56,6 +63,7 @@ def release_features(path, config, opening_config, velocity_config,
 
 def is_release_feature(name):
     return name in {'opening_wrist_speed', 'opening_arm_speed',
+                    'opening_wrist_speed_iqr', 'opening_arm_speed_iqr',
                     'post_opening_peak_wrist_speed', 'post_opening_peak_arm_speed'} or name.startswith((
                         'opening_start_wrist_position__', 'opening_complete_wrist_position__',
                         'opening_complete_finger_progress__'))
