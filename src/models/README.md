@@ -30,6 +30,18 @@
 | `nu_svm` | NuSVC | ν-SVM. 기본 `nu=0.5`, `kernel="rbf"`, `gamma="scale"`, `random_state=42` |
 | `rbf_svm` | SVC | RBF 커널 C-SVM. `C=1`, `gamma="scale"`, `random_state=42` |
 | `decision_tree` | DecisionTreeClassifier | 조건 분기 기반 분류. `max_depth=3`, `min_samples_leaf=2`, `criterion="gini"`, `random_state=42` |
+| `logistic_regression` | LogisticRegression | 로지스틱 회귀. `max_iter=1000` |
+| `random_forest` | RandomForestClassifier | 랜덤 포레스트. `random_state=42` |
+| `extra_trees` | ExtraTreesClassifier | 무작위 분할을 사용하는 트리 앙상블. `random_state=42` |
+| `gaussian_nb` | GaussianNB | 가우시안 나이브 베이즈 |
+| `gradient_boosting` | GradientBoostingClassifier | 트리를 순차적으로 학습하는 그래디언트 부스팅. `random_state=42` |
+
+위 모델 키는 단독 실행의 `--model`과 배치 설정의 `batch.models.<별칭>.name`에서 사용할 수 있습니다.
+가령 배치에서 랜덤 포레스트를 비교하려면 `batch.models`에 아래 항목을 추가합니다.
+
+```json
+"random_forest": {"name": "random_forest", "parameters": {"n_estimators": 100}}
+```
 
 요청한 `v-svm`은 그리스 문자 ν를 사용하는 Nu-SVM으로 해석했습니다.
 Nu-SVM도 RBF 커널을 사용하지만 C-SVM과 목적함수의 매개변수화가 다릅니다.

@@ -203,7 +203,7 @@ outputs/baseline/
 
 ### 모델 선택: LDA / SVM / 결정트리 / KNN / K-means
 
-`src/models/config.py`의 `MODEL_CONFIG.name`을 `lda`, `linear_svm`, `nu_svm`, `rbf_svm`, `decision_tree`, `knn`, `kmeans` 중 하나로 설정합니다.
+`src/models/config.py`의 `MODEL_CONFIG.name`을 `lda`, `linear_svm`, `nu_svm`, `rbf_svm`, `decision_tree`, `knn`, `kmeans`, `logistic_regression`, `random_forest`, `extra_trees`, `gaussian_nb`, `gradient_boosting` 중 하나로 설정합니다.
 `parameters`로 해당 모델의 하이퍼파라미터를 지정할 수 있습니다. 특징 선택은 기존 `FEATURE_NAMES`를 사용합니다.
 
 ```sh

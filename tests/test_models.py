@@ -8,6 +8,9 @@ from unittest.mock import patch
 import joblib
 import numpy as np
 from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import ExtraTreesClassifier, GradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.svm import LinearSVC, NuSVC, SVC
 from sklearn.tree import DecisionTreeClassifier
@@ -31,7 +34,10 @@ class ModelsTest(unittest.TestCase):
     def test_each_model_fit_predict_and_save_reload(self):
         classes = {'lda': LinearDiscriminantAnalysis, 'linear_svm': LinearSVC,
                    'nu_svm': NuSVC, 'rbf_svm': SVC, 'decision_tree': DecisionTreeClassifier,
-                   'knn': KNeighborsClassifier, 'kmeans': KMeansClassifier}
+                   'knn': KNeighborsClassifier, 'kmeans': KMeansClassifier,
+                   'logistic_regression': LogisticRegression, 'random_forest': RandomForestClassifier,
+                   'extra_trees': ExtraTreesClassifier, 'gaussian_nb': GaussianNB,
+                   'gradient_boosting': GradientBoostingClassifier}
         for name, cls in classes.items():
             with self.subTest(model=name), tempfile.TemporaryDirectory() as directory:
                 config = ModelConfig(name=name)
