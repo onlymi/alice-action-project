@@ -200,3 +200,15 @@ Development에서 먼저 증강 없이 비교한 후 필요하면 그룹별 증�
   "thumb_completion_delay_s"
 ]
 ```
+
+## 개방 시작 전 각가속도
+
+`pre_opening_mean_abs_acceleration__부위`와 `pre_opening_max_abs_acceleration__부위`를
+선택할 수 있습니다. 부위는 `arm`, `wrist`, `finger`(설정된 손가락 전체)
+또는 설정된 개별 손가락 이름(예를 들어 `hand_thumb_p`)입니다.
+
+`pre_opening_window_seconds`로 지정한 개방 직전 구간에 완전히 포함되는 기록 간격만
+사용합니다. 각 간격의 관절 속도를 중점에 배치하고 인접 속도 차이를 중점 간 시간으로
+나눕니다. 평균은 관절별 절댓값을 시간 가중 평균한 뒤 관절끼리 평균합니다.
+최대는 해당 관절·시간 전체에서 가장 큰 절댓값입니다. 입력이 rad이면 단위는 rad/s²입니다.
+온전한 기록 간격이 두 개 미만이면 계산 오류를 표시합니다.

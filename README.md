@@ -28,6 +28,23 @@ FEATURE_NAMES = (
     "pre_opening_mean_finger_position__hand_thumb_p",  # 개방 직전 엄지 굽힘 관절 평균 위치
     "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
 
+    "pre_opening_mean_abs_acceleration__arm",  # 개방 시작 직전 팔의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__arm",  # 개방 시작 직전 팔의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__wrist",  # 개방 시작 직전 손목의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__wrist",  # 개방 시작 직전 손목의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__finger",  # 개방 시작 직전 설정된 손가락 전체의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__finger",  # 개방 시작 직전 설정된 손가락 전체의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__hand_index",  # 개방 시작 직전 검지의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__hand_index",  # 개방 시작 직전 검지의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__hand_middle",  # 개방 시작 직전 중지의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__hand_middle",  # 개방 시작 직전 중지의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__hand_pinky",  # 개방 시작 직전 소지의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__hand_pinky",  # 개방 시작 직전 소지의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__hand_ring",  # 개방 시작 직전 약지의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__hand_ring",  # 개방 시작 직전 약지의 최대 절댓값 각가속도
+    "pre_opening_mean_abs_acceleration__hand_thumb_p",  # 개방 시작 직전 엄지 굽힘의 평균 절댓값 각가속도
+    "pre_opening_max_abs_acceleration__hand_thumb_p",  # 개방 시작 직전 엄지 굽힘의 최대 절댓값 각가속도
+
     # 개방 시작 시점
     "opening_start_elbow_height_m",  # 개방 시작 팔꿈치 높이, torso_link Z (m)
     "opening_start_wrist_height_m",  # 개방 시작 손목 높이, torso_link Z (m)
@@ -415,3 +432,5 @@ python3.14 -m venv .venv
 `thumb_completion_delay_s`도 사용할 수 있습니다. 각각 초기 기준 도달 시간, 진행도 최대 되돌림,
 다른 손가락 평균 대비 최초 유지 완료 시각 차이입니다. 상세 정의와 8개 입력 예시는
 [엄지 특징 사용법](docs/feature_guide.md#엄지-초기-열림되돌림상대-완료-시각)에 있습니다.
+
+개방 전 각가속도는 `pre_opening_window_seconds` 구간에서 관절 각속도가 얼마나 빠르게 변하는지를 나타냅니다. 평균 절댓값은 구간 전반의 변화 크기, 최대 절댓값은 가장 큰 변화를 나타냅니다. 관절각이 rad이면 단위는 rad/s²입니다. [계산 기준](docs/feature_guide.md#개방-시작-전-각가속도)

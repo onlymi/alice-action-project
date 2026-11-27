@@ -9,7 +9,7 @@ import numpy as np
 from .config import FeatureConfig
 from .episode import load_episode
 from .events import detect_opening
-from .extended import extended_features
+from .extended import absolute_acceleration, extended_features
 from .release import is_release_feature, release_features
 from .spatial import is_spatial_feature, spatial_features
 from .thumb import THUMB_FEATURES, thumb_features
@@ -200,10 +200,41 @@ def extract_episode_features(
             features.update(thumb_features(
                 opening_episode, opening_config, start_time, complete_time, thumb_names,
             ))
+        acceleration_names = {
+            name for name in names
+            if name.startswith(("pre_opening_mean_abs_acceleration", "pre_opening_max_abs_acceleration"))
+        }
+        for part in ("arm", "wrist", "finger"):
+            suffixes = opening_config.finger_joint_suffixes
+            targets = {f"__{part}": slice(None)}
+            if part == "finger":
+                targets.update({f"__{suffix}": index for index, suffix in enumerate(suffixes)})
+            selected = [(name, targets[suffix], kind)
+                        for suffix in targets for kind in ("mean", "max")
+                        if (name := f"pre_opening_{kind}_abs_acceleration{suffix}") in acceleration_names]
+            if not selected:
+                continue
+            if part == "finger":
+                episode, positions = opening_episode, finger_positions
+            else:
+                group_config = replace(velocity_config, post_velocity_group=part)
+                episode = load_episode(path, group_config)
+                positions = episode.get_positions(group_config.velocity_columns)
+            window_start = start_time - config.pre_opening_window_seconds
+            if window_start < episode.timestamps[0] - 1e-9:
+                raise ValueError("개방 전 가속도의 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+            acceleration, dt = absolute_acceleration(episode.timestamps, positions, window_start, start_time)
+            for name, index, kind in selected:
+                values = acceleration[:, index]
+                features[name] = float(np.average(values, axis=0, weights=dt).mean()
+                                       if kind == "mean" else values.max())
+        unknown_acceleration = acceleration_names - features.keys()
+        if unknown_acceleration:
+            raise ValueError(f"지원하지 않는 개방 전 가속도 특징: {sorted(unknown_acceleration)}")
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
             finger_speed_name, *finger_speed_names,
-        } and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names)
+        } and name not in acceleration_names and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

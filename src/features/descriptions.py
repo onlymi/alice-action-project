@@ -43,6 +43,14 @@ def describe_feature(name, config):
     if name == 'pre_opening_mean_finger_speed':
         suffixes = config['finger_joint_suffixes']
         return f'{before}, 설정된 손가락 {len(suffixes)}개({", ".join(suffixes)})의 관절별 시간 가중 평균 절댓값 속력을 동일 가중치로 평균. 단위: {unit}/s.'
+    for kind, rule in (
+        ('mean', '관절별 시간 가중 평균 절댓값 각가속도의 관절 간 평균'),
+        ('max', '해당 관절과 시간 구간 전체에서 최대 절댓값 각가속도'),
+    ):
+        prefix = f'pre_opening_{kind}_abs_acceleration__'
+        if name.startswith(prefix):
+            part = name.removeprefix(prefix)
+            return f'{before}에 완전히 포함된 기록 간격의 중점 속도를 차분. {part}: {rule}. 단위: {unit}/s².'
     descriptions = {
         'opening_duration_s': '개방 완료 시각 − 시작 시각. 단위: 초.',
         'post_opening_wrist_speed': f'{after}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',

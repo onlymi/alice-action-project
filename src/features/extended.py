@@ -23,6 +23,17 @@ def window_segments(times, positions, start, end):
     return calculate_joint_velocity(times, positions)[active], weights[active]
 
 
+def absolute_acceleration(times, positions, start, end):
+    """관찰 구간에 완전히 포함된 기록 간격의 중점 속도를 차분합니다."""
+    inside = (times[:-1] >= start - 1e-9) & (times[1:] <= end + 1e-9)
+    midpoint = ((times[:-1] + times[1:]) / 2)[inside]
+    if len(midpoint) < 2:
+        raise ValueError("가속도 계산에는 관찰 구간 안에 온전한 시간 간격이 2개 이상 필요합니다.")
+    velocity = calculate_joint_velocity(times, positions)[inside]
+    dt = np.diff(midpoint)
+    return np.abs(np.diff(velocity, axis=0) / dt[:, None]), dt
+
+
 def extended_features(path, config, opening_config, velocity_config,
                       opening_episode, start, complete, names):
     result = {}
@@ -65,15 +76,7 @@ def extended_features(path, config, opening_config, velocity_config,
             result["pre_opening_still_duration_s"] = duration
         acceleration_names = {"post_opening_mean_abs_acceleration", "post_opening_max_abs_acceleration"}
         if acceleration_names & set(names):
-            # 구간 속도를 중점에 배치한 뒤, 인접 중점 사이 가속도를 계산합니다.
-            # 완료 후 창 안의 구간 속도만 사용해 개방 중 움직임의 혼입을 피합니다.
-            inside = (times[:-1] >= complete - 1e-9) & (times[1:] <= post + 1e-9)
-            v = calculate_joint_velocity(times, positions)[inside]
-            mids = ((times[:-1] + times[1:]) / 2)[inside]
-            if len(mids) < 2:
-                raise ValueError("가속도 계산에는 완료 후 창 안에 온전한 시간 간격이 2개 이상 필요합니다.")
-            dt = np.diff(mids)
-            acceleration = np.abs(np.diff(v, axis=0) / dt[:, None])
+            acceleration, dt = absolute_acceleration(times, positions, complete, post)
             result["post_opening_mean_abs_acceleration"] = np.average(acceleration, axis=0, weights=dt).mean()
             result["post_opening_max_abs_acceleration"] = acceleration.max()
 

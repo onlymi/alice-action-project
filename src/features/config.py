@@ -27,6 +27,23 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
     # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
 
+    # "pre_opening_mean_abs_acceleration__arm",  # 개방 시작 직전 팔의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__arm",  # 개방 시작 직전 팔의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__wrist",  # 개방 시작 직전 손목의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__wrist",  # 개방 시작 직전 손목의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__finger",  # 개방 시작 직전 설정된 손가락 전체의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__finger",  # 개방 시작 직전 설정된 손가락 전체의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__hand_index",  # 개방 시작 직전 검지의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__hand_index",  # 개방 시작 직전 검지의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__hand_middle",  # 개방 시작 직전 중지의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__hand_middle",  # 개방 시작 직전 중지의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__hand_pinky",  # 개방 시작 직전 소지의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__hand_pinky",  # 개방 시작 직전 소지의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__hand_ring",  # 개방 시작 직전 약지의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__hand_ring",  # 개방 시작 직전 약지의 최대 절댓값 각가속도
+    # "pre_opening_mean_abs_acceleration__hand_thumb_p",  # 개방 시작 직전 엄지 굽힘의 평균 절댓값 각가속도
+    # "pre_opening_max_abs_acceleration__hand_thumb_p",  # 개방 시작 직전 엄지 굽힘의 최대 절댓값 각가속도
+
     # 개방 시작 시점
     # "opening_start_elbow_height_m",  # 개방 시작 팔꿈치 높이, torso_link Z (m)
     # "opening_start_wrist_height_m",  # 개방 시작 손목 높이, torso_link Z (m)
