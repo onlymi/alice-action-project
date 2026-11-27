@@ -1,13 +1,9 @@
 """등록된 모델을 같은 StandardScaler 파이프라인으로 생성합니다."""
 from dataclasses import dataclass
-from functools import partial
 import math
 from typing import Callable
 
 from sklearn.base import BaseEstimator, is_classifier
-from sklearn.ensemble import ExtraTreesClassifier, GradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -15,8 +11,14 @@ from .config import ModelConfig, require_model_config
 from .lda import create_lda
 from .knn import create_knn
 from .kmeans import create_kmeans
+from .ripper import RipperClassifier
 from .svm import create_linear_svm, create_nu_svm, create_rbf_svm
 from .tree import create_decision_tree
+from .logistic_regression import create_logistic_regression
+from .random_forest import create_random_forest
+from .extra_trees import create_extra_trees
+from .gaussian_nb import create_gaussian_nb
+from .gradient_boosting import create_gradient_boosting
 
 
 @dataclass(frozen=True)
@@ -101,8 +103,9 @@ register_model("decision_tree", create_decision_tree, "결정트리 (DecisionTre
 
 register_model("knn", create_knn, "KNN 최근접 이웃 분류")
 register_model("kmeans", create_kmeans, "K-means 군집 + Train 다수 라벨 분류")
-register_model("logistic_regression", partial(LogisticRegression, max_iter=1000), "Logistic Regression")
-register_model("random_forest", partial(RandomForestClassifier, random_state=42), "Random Forest")
-register_model("extra_trees", partial(ExtraTreesClassifier, random_state=42), "Extra Trees")
-register_model("gaussian_nb", GaussianNB, "Gaussian Naive Bayes")
-register_model("gradient_boosting", partial(GradientBoostingClassifier, random_state=42), "Gradient Boosting")
+register_model("logistic_regression", create_logistic_regression, "Logistic Regression")
+register_model("random_forest", create_random_forest, "Random Forest")
+register_model("extra_trees", create_extra_trees, "Extra Trees")
+register_model("gaussian_nb", create_gaussian_nb, "Gaussian Naive Bayes")
+register_model("gradient_boosting", create_gradient_boosting, "Gradient Boosting")
+register_model("ripper", RipperClassifier, "RIPPER 규칙 기반 이진 분류")

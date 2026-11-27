@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from models import ModelConfig, available_models, create_model, model_metadata, register_model
 import models.registry as registry
 from models.kmeans import KMeansClassifier
+from models.ripper import RipperClassifier
 
 
 class ModelsTest(unittest.TestCase):
@@ -37,7 +38,7 @@ class ModelsTest(unittest.TestCase):
                    'knn': KNeighborsClassifier, 'kmeans': KMeansClassifier,
                    'logistic_regression': LogisticRegression, 'random_forest': RandomForestClassifier,
                    'extra_trees': ExtraTreesClassifier, 'gaussian_nb': GaussianNB,
-                   'gradient_boosting': GradientBoostingClassifier}
+                   'gradient_boosting': GradientBoostingClassifier, 'ripper': RipperClassifier}
         for name, cls in classes.items():
             with self.subTest(model=name), tempfile.TemporaryDirectory() as directory:
                 config = ModelConfig(name=name)

@@ -17,6 +17,8 @@
 | `kmeans.py` | K-means 군집 중심과 Train 라벨 대응을 학습하는 분류 어댑터입니다. |
 | `tree.py` | 최대 깊이와 리프 최소 표본 수를 설정한 결정트리를 생성합니다. |
 | `svm.py` | LinearSVC, NuSVC, RBF SVC 생성 함수와 모델별 기본값을 정의합니다. |
+| `logistic_regression.py`, `random_forest.py`, `extra_trees.py`, `gaussian_nb.py`, `gradient_boosting.py` | 각 분류기의 생성 함수와 기본값을 정의합니다. |
+| `ripper.py` | wittgenstein RIPPER를 공통 학습 파이프라인에 연결합니다. |
 | `registry.py` | 이름과 생성 함수를 등록하고, 공통 파이프라인과 모델 설정 기록을 생성합니다. |
 | `__init__.py` | 외부에서 사용할 설정·생성·등록 함수를 제공합니다. |
 | `README.md` | 모델 의미, 실행 및 확장 방법을 설명합니다. |
@@ -35,6 +37,7 @@
 | `extra_trees` | ExtraTreesClassifier | 무작위 분할을 사용하는 트리 앙상블. `random_state=42` |
 | `gaussian_nb` | GaussianNB | 가우시안 나이브 베이즈 |
 | `gradient_boosting` | GradientBoostingClassifier | 트리를 순차적으로 학습하는 그래디언트 부스팅. `random_state=42` |
+| `ripper` | RipperClassifier | wittgenstein RIPPER 규칙 기반 이진 분류. 기본 `pos_class=0`으로 실패를 설명하는 규칙을 학습합니다. |
 
 위 모델 키는 단독 실행의 `--model`과 배치 설정의 `batch.models.<별칭>.name`에서 사용할 수 있습니다.
 가령 배치에서 랜덤 포레스트를 비교하려면 `batch.models`에 아래 항목을 추가합니다.
@@ -42,6 +45,42 @@
 ```json
 "random_forest": {"name": "random_forest", "parameters": {"n_estimators": 100}}
 ```
+
+## RIPPER 실행
+
+특징을 선택한 뒤 기본 파라미터로 단독 CV를 실행할 수 있습니다.
+
+```sh
+.venv/bin/python src/train_baseline.py cv --model ripper
+```
+
+파라미터를 바꾸려면 `experiment.local.json`의 `model`에 아래 값을 넣고 `--model`을 생략해 `cv`를 실행합니다.
+
+```json
+{
+  "name": "ripper",
+  "parameters": {"pos_class": 0, "k": 2, "n_discretize_bins": 10, "random_state": 42}
+}
+```
+
+RIPPER는 다른 분류기와 같은 StandardScaler 파이프라인을 사용합니다.
+수치 구간과 규칙은 각 Fold의 Train에서 학습합니다. 기본값은 `k=2`, `n_discretize_bins=10`, `random_state=42`입니다.
+배치에서는 `"ripper": {"name": "ripper", "parameters": {}}`를 추가하세요.
+
+## 로지스틱 회귀의 L1과 Elastic Net 비교
+
+`experiment.local.json`의 `batch.models`에 다음 두 항목을 넣고 `.venv/bin/python src/train_baseline.py batch-cv`를 실행합니다.
+
+```json
+{
+  "logistic_l1": {"name": "logistic_regression", "parameters": {"solver": "saga", "l1_ratio": 1.0, "C": 1.0, "max_iter": 5000, "random_state": 42}},
+  "logistic_elastic_net": {"name": "logistic_regression", "parameters": {"solver": "saga", "l1_ratio": 0.5, "C": 1.0, "max_iter": 5000, "random_state": 42}}
+}
+```
+
+단독 CV에서는 원하는 항목의 값 객체를 최상위 `model`에 넣고 `.venv/bin/python src/train_baseline.py cv`를 실행합니다.
+
+## SVM 파라미터
 
 요청한 `v-svm`은 그리스 문자 ν를 사용하는 Nu-SVM으로 해석했습니다.
 Nu-SVM도 RBF 커널을 사용하지만 C-SVM과 목적함수의 매개변수화가 다릅니다.
