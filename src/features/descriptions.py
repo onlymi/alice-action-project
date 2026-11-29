@@ -14,6 +14,10 @@ def describe_feature(name, config):
     if name in ('opening_elbow_linear_speed_m_s', 'opening_wrist_linear_speed_m_s'):
         point = '팔꿈치' if 'elbow' in name else '손목'
         return f'개방 시작~완료 동안 torso_link 기준 {point} FK 위치의 구간별 유클리드 이동거리 합/시간. 경계 선형 보간, 단위 m/s. 샘플 간 공간 궤적을 직선 근사.'
+    if name == 'opening_complete_wrist_height_m':
+        return '개방 완료 시각의 손목(wr_y 관절 원점) FK 높이. torso_link 기준 Z 성분, 단위 m.'
+    if name == 'opening_wrist_height_change_m':
+        return 'torso_link 기준 손목의 개방 완료 높이에서 시작 높이를 뺀 값. 양수면 올라갔고 음수면 내려갔음. 단위 m.'
     if name.startswith('opening_mean_finger_progress_rate__'):
         return f'{name.removeprefix("opening_mean_finger_progress_rate__")}: [r(완료)−r(시작)]/개방 시간, r=(위치−닫힘)/(열림−닫힘). 부호 유지, 역방향은 음수, 단위 1/s. 평균 절댓값 각속력과 다름.'
     if name == 'opening_mean_four_finger_progress_rate':

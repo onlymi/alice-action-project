@@ -92,5 +92,20 @@ class SpatialFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'rad'):
             extract_episode_features(self.path,replace(self.config,position_unit='deg'),feature_names=('opening_start_wrist_height_m',))
 
+    def test_wrist_completion_height_and_signed_change(self):
+        complete_name = 'opening_complete_wrist_height_m'
+        change_name = 'opening_wrist_height_change_m'
+        shoulder = self.config.column_name('sh_p')
+        for start_angle, end_angle in ((0.0, np.pi / 2), (np.pi / 2, 0.0)):
+            with self.subTest(start_angle=start_angle, end_angle=end_angle):
+                self.df[shoulder] = np.where(self.df.timestamp < 1.2, start_angle, end_angle)
+                self.df.to_csv(self.path, index=False)
+                start_height = -.515 * np.cos(start_angle)
+                end_height = -.515 * np.cos(end_angle)
+                for name, expected in ((complete_name, end_height),
+                                       (change_name, end_height - start_height)):
+                    actual = extract_episode_features(self.path, self.config, feature_names=(name,))
+                    self.assertAlmostEqual(actual[name], expected)
+
 
 if __name__=='__main__':unittest.main()

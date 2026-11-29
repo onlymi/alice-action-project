@@ -42,7 +42,7 @@ def axis_label(name, config):
         suffix = ' (1/s)'
     elif name.endswith('_linear_speed_m_s'):
         suffix = ' (m/s)'
-    elif name.endswith('_height_m'):
+    elif name.endswith(('_height_m', '_height_change_m')):
         suffix = ' (m)'
     elif name.endswith('_s') or name.startswith('stage_duration_s__'):
         suffix = ' (s)'

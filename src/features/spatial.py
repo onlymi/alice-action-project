@@ -7,6 +7,7 @@ from .episode import load_episode
 from .extended import window_segments
 
 SPATIAL_NAMES = {'opening_start_elbow_height_m','opening_start_wrist_height_m',
+                 'opening_complete_wrist_height_m','opening_wrist_height_change_m',
                  'opening_elbow_linear_speed_m_s','opening_wrist_linear_speed_m_s'}
 FINGER_RATE_PREFIX = 'opening_mean_finger_progress_rate__'
 FOUR_FINGER_RATE = 'opening_mean_four_finger_progress_rate'
@@ -35,12 +36,24 @@ def spatial_features(path, config, opening_config, velocity_config, start, compl
         for point,joint_suffix in [('elbow','el_p'),('wrist','wr_y')]:
             height = f'opening_start_{point}_height_m'
             speed = f'opening_{point}_linear_speed_m_s'
-            if not ({height,speed} & set(names)):
+            complete_height = 'opening_complete_wrist_height_m'
+            height_change = 'opening_wrist_height_change_m'
+            point_names = {height, speed}
+            if point == 'wrist':
+                point_names.update((complete_height, height_change))
+            if not (point_names & set(names)):
                 continue
             target = joints[f'{config.side}_{joint_suffix}'].child_link
             xyz = forward_positions(values,target,reference_link='torso_link')
             if height in names:
                 result[height] = float(np.interp(start,episode.timestamps,xyz[:,2]))
+            if point == 'wrist' and {complete_height, height_change} & set(names):
+                end_z = float(np.interp(complete, episode.timestamps, xyz[:, 2]))
+                if complete_height in names:
+                    result[complete_height] = end_z
+                if height_change in names:
+                    start_z = float(np.interp(start, episode.timestamps, xyz[:, 2]))
+                    result[height_change] = end_z - start_z
             if speed in names:
                 v,w = window_segments(episode.timestamps,xyz,start,complete)
                 result[speed] = float(np.average(np.linalg.norm(v,axis=1),weights=w))

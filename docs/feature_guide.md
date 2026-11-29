@@ -107,6 +107,8 @@ URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관�
 |---|---|
 | `opening_start_elbow_height_m` | 개방 시작 시 팔꿈치 FK 위치의 Z, m |
 | `opening_start_wrist_height_m` | 개방 시작 시 손목 FK 위치의 Z, m |
+| `opening_complete_wrist_height_m` | 개방 완료 시 손목 FK 위치의 Z, m |
+| `opening_wrist_height_change_m` | 완료 높이 − 시작 높이. 양수는 상승, 음수는 하강. 단위 m |
 | `opening_elbow_linear_speed_m_s` | 개방 시작~완료의 팔꿈치 이동거리 합 / 소요 시간, m/s |
 | `opening_wrist_linear_speed_m_s` | 개방 시작~완료의 손목 이동거리 합 / 소요 시간, m/s |
 | `opening_mean_finger_progress_rate__hand_index` | 검지의 순 개방 진행속도, 1/s |

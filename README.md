@@ -56,6 +56,7 @@ FEATURE_NAMES = (
     "opening_duration_s",  # 손가락 개방 시작부터 완료까지 걸린 시간(초)
     "opening_elbow_linear_speed_m_s",  # 개방 중 팔꿈치 공간 이동 속력 (m/s)
     "opening_wrist_linear_speed_m_s",  # 개방 중 손목 공간 이동 속력 (m/s)
+    "opening_wrist_height_change_m",  # 개방 완료 높이에서 시작 높이를 뺀 값 (m)
     "opening_mean_finger_progress_rate__hand_index",  # 개방 중 검지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_middle",  # 개방 중 중지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_pinky",  # 개방 중 소지 순 개방 진행속도 (1/s)
@@ -80,6 +81,7 @@ FEATURE_NAMES = (
     "opening_complete_wrist_position__wr_p",  # 개방 완료 손목 wr_p 위치
     "opening_complete_wrist_position__wr_r",  # 개방 완료 손목 wr_r 위치
     "opening_complete_finger_progress__hand_index",  # 개방 완료 시 해당 손가락의 정규화 진행도
+    "opening_complete_wrist_height_m",  # 개방 완료 손목 높이, torso_link Z (m)
     "opening_complete_finger_progress__hand_middle",  # 개방 완료 시 해당 손가락의 정규화 진행도
     "opening_complete_finger_progress__hand_pinky",  # 개방 완료 시 해당 손가락의 정규화 진행도
     "opening_complete_finger_progress__hand_ring",  # 개방 완료 시 해당 손가락의 정규화 진행도
