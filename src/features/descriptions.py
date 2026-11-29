@@ -16,6 +16,10 @@ def describe_feature(name, config):
         return f'개방 시작~완료 동안 torso_link 기준 {point} FK 위치의 구간별 유클리드 이동거리 합/시간. 경계 선형 보간, 단위 m/s. 샘플 간 공간 궤적을 직선 근사.'
     if name.startswith('opening_mean_finger_progress_rate__'):
         return f'{name.removeprefix("opening_mean_finger_progress_rate__")}: [r(완료)−r(시작)]/개방 시간, r=(위치−닫힘)/(열림−닫힘). 부호 유지, 역방향은 음수, 단위 1/s. 평균 절댓값 각속력과 다름.'
+    if name == 'opening_mean_four_finger_progress_rate':
+        return '공통 개방 시작~완료 동안 검지·중지·소지·약지의 순 개방 진행속도 산술 평균. 단위 1/s.'
+    if name == 'opening_thumb_minus_four_finger_progress_rate':
+        return '개방 중 엄지 굽힘의 순 개방 진행속도에서 검지·중지·소지·약지의 평균을 뺀 값. 양수면 엄지의 순 개방이 더 빠름. 단위 1/s.'
     unit = config['position_unit']
     pre = config['pre_opening_window_seconds']
     post = config['post_opening_window_seconds']

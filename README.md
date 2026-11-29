@@ -60,6 +60,8 @@ FEATURE_NAMES = (
     "opening_mean_finger_progress_rate__hand_middle",  # 개방 중 중지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_pinky",  # 개방 중 소지 순 개방 진행속도 (1/s)
     "opening_mean_finger_progress_rate__hand_ring",  # 개방 중 약지 순 개방 진행속도 (1/s)
+    "opening_mean_four_finger_progress_rate",  # 개방 중 검지·중지·소지·약지의 평균 순 개방 진행속도 (1/s)
+    "opening_thumb_minus_four_finger_progress_rate",  # 개방 중 엄지 굽힘 순 개방 진행속도에서 위 평균을 뺀 값 (1/s)
     "thumb_initial_opening_duration_s",  # 엄지 굽힘 첫 시작 기준 초과~첫 완료 기준 도달 시간 (초)
     "thumb_opening_max_reversal",  # 개방 중 엄지 굽힘 진행도의 최대 되돌림 (무차원)
     "thumb_completion_delay_s",  # 엄지 최초 유지 완료 시각−다른 검출 손가락 평균 완료 시각 (초)
