@@ -109,6 +109,8 @@ URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관�
 | `opening_start_wrist_height_m` | 개방 시작 시 손목 FK 위치의 Z, m |
 | `opening_complete_wrist_height_m` | 개방 완료 시 손목 FK 위치의 Z, m |
 | `opening_wrist_height_change_m` | 완료 높이 − 시작 높이. 양수는 상승, 음수는 하강. 단위 m |
+| `pre_opening_low_wrist_motion_duration_s` | 개방 전 기준을 만족한 마지막 연속 손목 수평 이동 구간의 길이, 초 |
+| `pre_opening_low_wrist_motion_to_opening_delay_s` | 위 구간 종료부터 개방 시작까지 걸린 시간, 초 |
 | `opening_elbow_linear_speed_m_s` | 개방 시작~완료의 팔꿈치 이동거리 합 / 소요 시간, m/s |
 | `opening_wrist_linear_speed_m_s` | 개방 시작~완료의 손목 이동거리 합 / 소요 시간, m/s |
 | `opening_mean_finger_progress_rate__hand_index` | 검지의 순 개방 진행속도, 1/s |
@@ -125,6 +127,16 @@ URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관�
 ```
 
 각 기록 구간의 공간 경로를 직선으로 근사합니다. 시작점에서 끝점까지의 변위 크기만 나누는 방식이 아니므로 왕복 이동도 반영됩니다.
+
+낮은 손목 수평 이동을 계산하려면 `experiment.local.json`의 `feature_config`에서
+`pre_opening_low_wrist_height_threshold_m`(몸통 기준 Z 상한, m)과
+`pre_opening_low_wrist_min_horizontal_speed_m_s`(최소 XY 속력, m/s)를 숫자로 설정합니다.
+관찰 길이는 기존 `pre_opening_window_seconds`를 공유합니다.
+각 기록 간격을 관찰 범위에 맞춰 자르고, 겹치는 부분의 중간 시각에서 손목 높이가 기준 이하이며
+XY 평균 속력이 기준 이상인지 확인합니다. 두 조건을 연속해서 만족한 마지막 구간을 사용합니다.
+해당 구간이 없으면 이동 시간은 `0`, 지연은 미검출 표시값인 `-1`입니다.
+구간이 개방 시작까지 이어지면 지연은 `0`입니다.
+이 값은 손목 움직임을 요약하므로 상자 접촉 여부나 실제 투입 시간을 판정하는 데에는 영상이 필요합니다.
 
 손가락 진행속도는 다음과 같습니다.
 

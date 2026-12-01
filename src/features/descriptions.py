@@ -2,6 +2,10 @@
 
 
 def describe_feature(name, config):
+    if name == 'pre_opening_low_wrist_motion_duration_s':
+        return '개방 시작 직전 관찰 구간에서 손목이 높이 기준 이하이고 XY 속력이 기준 이상인 마지막 연속 구간의 길이(초). 검출 구간이 없으면 0초.'
+    if name == 'pre_opening_low_wrist_motion_to_opening_delay_s':
+        return '마지막 낮은 손목 수평 이동 구간 종료부터 개방 시작까지의 시간(초). 검출 구간이 없으면 -1.'
     if name == 'thumb_initial_opening_duration_s':
         return f'공통 개방 시작~완료 안에서 엄지 굽힘(hand_thumb_p)이 처음 시작 기준({config["opening_start_ratio"]})을 초과한 샘플부터 처음 완료 기준({config["opening_complete_ratio"]}) 이상인 샘플까지 시간. 유지 조건 없이 첫 도달, 보간 없음, 같은 샘플이면 0초.'
     if name == 'thumb_opening_max_reversal':

@@ -26,6 +26,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_position__hand_ring",  # 약지 평균 관절 위치
     # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
     # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    # "pre_opening_low_wrist_motion_duration_s",  # 마지막 낮은 손목 수평 이동 구간의 길이(초)
+    # "pre_opening_low_wrist_motion_to_opening_delay_s",  # 해당 구간 종료부터 개방 시작까지의 시간(초)
 
     # "pre_opening_mean_abs_acceleration__arm",  # 개방 시작 직전 팔의 평균 절댓값 각가속도
     # "pre_opening_max_abs_acceleration__arm",  # 개방 시작 직전 팔의 최대 절댓값 각가속도
@@ -146,6 +148,10 @@ class FeatureConfig:
     pre_opening_window_seconds: float = 2
     post_opening_window_seconds: float = 1
 
+    # 개방 전 낮은 손목 움직임 기준. 높이는 torso_link 기준입니다.
+    pre_opening_low_wrist_height_threshold_m: float | None = None
+    pre_opening_low_wrist_min_horizontal_speed_m_s: float | None = None
+
     # 직후 최대 속력 전용 구간. 사용할 때 로컬 설정에 명시합니다.
     post_opening_peak_window_seconds: float | None = None
 
@@ -189,6 +195,12 @@ class FeatureConfig:
             or self.still_speed_threshold < 0
         ):
             raise ValueError("정지 속력 기준은 유한한 0 이상 값이어야 합니다.")
+        height = self.pre_opening_low_wrist_height_threshold_m
+        speed = self.pre_opening_low_wrist_min_horizontal_speed_m_s
+        if height is not None and not math.isfinite(height):
+            raise ValueError("pre_opening_low_wrist_height_threshold_m은 유한해야 합니다.")
+        if speed is not None and (not math.isfinite(speed) or speed <= 0):
+            raise ValueError("pre_opening_low_wrist_min_horizontal_speed_m_s는 유한한 양수여야 합니다.")
         if len(set(self.stage_names)) != len(self.stage_names) or any(
             not isinstance(name, str) or not name.strip() for name in self.stage_names
         ):

@@ -21,6 +21,8 @@ FEATURE_NAMES = (
     "pre_opening_mean_finger_speed__hand_pinky",  # 개방 직전 소지 평균 속력
     "pre_opening_mean_finger_speed__hand_ring",  # 개방 직전 약지 평균 속력
     "pre_opening_mean_finger_speed__hand_thumb_p",  # 개방 직전 엄지 굽힘 평균 속력
+    "pre_opening_low_wrist_motion_duration_s",  # 개방 전 마지막 낮은 손목 수평 이동 시간
+    "pre_opening_low_wrist_motion_to_opening_delay_s",  # 해당 이동 종료부터 개방 시작까지 걸린 시간
     "pre_opening_mean_finger_position__hand_index",  # 개방 직전 검지 평균 위치
     "pre_opening_mean_finger_position__hand_middle",  # 개방 직전 중지 평균 위치
     "pre_opening_mean_finger_position__hand_pinky",  # 개방 직전 소지 평균 위치

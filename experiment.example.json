@@ -44,6 +44,8 @@
     "opening_complete_ratio": 0.9,
     "opening_hold_seconds": 0.1,
     "pre_opening_window_seconds": 2,
+    "pre_opening_low_wrist_height_threshold_m": null,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": null,
     "post_opening_window_seconds": 1,
     "post_velocity_group": "wrist",
     "still_speed_threshold": null,
