@@ -29,6 +29,8 @@ FEATURE_NAMES = (
     "pre_opening_mean_finger_position__hand_ring",  # 개방 직전 약지 평균 위치
     "pre_opening_mean_finger_position__hand_thumb_p",  # 개방 직전 엄지 굽힘 관절 평균 위치
     "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    "pre_opening_tracking_error_mae",  # 개방 시작 전 명령 위치와 실제 위치의 평균 절댓값 오차
+    "pre_opening_tracking_error_max_abs",  # 개방 시작 전 명령 위치와 실제 위치의 최대 절댓값 오차
 
     "pre_opening_mean_abs_acceleration__arm",  # 개방 시작 직전 팔의 평균 절댓값 각가속도
     "pre_opening_max_abs_acceleration__arm",  # 개방 시작 직전 팔의 최대 절댓값 각가속도
@@ -119,6 +121,7 @@ FEATURE_NAMES = (
 | `pre_opening_mean_finger_position__hand_thumb_p` | 개방 시작 직전 설정한 시간 동안 엄지 굽힘 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
 | `pre_opening_still_duration_s` | 시작 직전 모든 관절 속력이 기준 이하인 연속 구간 길이; 에피소드 시작까지 탐색 |
 | `tracking_error_mae` / `tracking_error_max_abs` | 개방 시작~완료 샘플에서 같은 관절의 action−state 절댓값 평균 / 최대 |
+| `pre_opening_tracking_error_mae` / `pre_opening_tracking_error_max_abs` | 개방 시작 직전 `pre_opening_window_seconds` 동안 같은 관절의 action−state 절댓값 평균 / 최대. 개방 시작 샘플은 제외하며 `post_velocity_group`으로 관절 부위를 선택 |
 | `opening_progress_reversal` | 개방 시작~완료 샘플에서 진행도 감소량의 합, 손가락 간 평균 |
 | `finger_completion_spread_s` | 시작 이후 손가락별 완료 기준·유지 시간을 처음 충족한 구간 시작 시각의 범위 |
 | `post_opening_wrist_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 손목 관절 3개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |

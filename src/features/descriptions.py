@@ -83,6 +83,8 @@ def describe_feature(name, config):
         'post_opening_max_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도의 중점 차분으로 구한 {group} 최대 절댓값 가속도. 단위: {unit}/s².',
         'tracking_error_mae': f'개방 시작~완료 샘플에서 {group}의 action − state 절댓값 평균. 단위: {unit}.',
         'tracking_error_max_abs': f'개방 시작~완료 샘플에서 {group}의 action − state 최대 절댓값. 단위: {unit}.',
+        'pre_opening_tracking_error_mae': f'{before}의 {group} action − state 절댓값을 샘플과 관절에 대해 동일 가중치로 평균. 개방 시작 샘플 제외. 단위: {unit}.',
+        'pre_opening_tracking_error_max_abs': f'{before}의 {group} action − state 절댓값 중 전체 샘플·관절의 최댓값. 개방 시작 샘플 제외. 단위: {unit}.',
         'opening_joint_velocity_std': f'{before}~{after}, {group} 관절별 부호 있는 속도의 시간 가중 표준편차 평균. 단위: {unit}/s.',
     }
     if name.startswith('stage_duration_s__'):

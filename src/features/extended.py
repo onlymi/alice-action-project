@@ -39,10 +39,12 @@ def extended_features(path, config, opening_config, velocity_config,
     result = {}
     # 일반 운동·추종 특징은 사용자가 선택한 관절 부위를 따릅니다.
     motion_config = velocity_config
-    motion_names = set(names) - {
+    opening_tracking = {"tracking_error_mae", "tracking_error_max_abs"}
+    pre_tracking = {"pre_opening_tracking_error_mae", "pre_opening_tracking_error_max_abs"}
+    requested = set(names)
+    motion_names = requested - {
         "finger_completion_spread_s", "opening_progress_reversal",
-        "tracking_error_mae", "tracking_error_max_abs",
-    } - {name for name in names if name.startswith("stage_duration_s__")}
+    } - opening_tracking - pre_tracking - {name for name in names if name.startswith("stage_duration_s__")}
     if motion_names:
         episode = load_episode(path, motion_config)
         times = episode.timestamps
@@ -105,16 +107,27 @@ def extended_features(path, config, opening_config, velocity_config,
                     raise ValueError("완료 유지 조건을 만족하지 못한 손가락이 있습니다.")
             result["finger_completion_spread_s"] = max(completions) - min(completions)
 
-    if {"tracking_error_mae", "tracking_error_max_abs"} & set(names):
+    if (opening_tracking | pre_tracking) & requested:
         action_config = replace(motion_config, source="action")
         state_config = replace(motion_config, source="state")
         action = load_episode(path, action_config)
         state = load_episode(path, state_config)
-        mask = (action.timestamps >= start) & (action.timestamps <= complete)
-        error = np.abs(action.get_positions(action_config.velocity_columns)[mask]
-                       - state.get_positions(state_config.velocity_columns)[mask])
-        result["tracking_error_mae"] = error.mean()
-        result["tracking_error_max_abs"] = error.max()
+        times = action.timestamps
+        error = np.abs(action.get_positions(action_config.velocity_columns)
+                       - state.get_positions(state_config.velocity_columns))
+        if opening_tracking & requested:
+            opening_error = error[(times >= start) & (times <= complete)]
+            result["tracking_error_mae"] = opening_error.mean()
+            result["tracking_error_max_abs"] = opening_error.max()
+        if pre_tracking & requested:
+            pre = start - config.pre_opening_window_seconds
+            if pre < times[0] - 1e-9:
+                raise ValueError("개방 전 추종 오차의 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+            pre_error = error[(times >= pre - 1e-9) & (times < start)]
+            if not pre_error.size:
+                raise ValueError("개방 전 추종 오차의 관찰 구간에 샘플이 없습니다.")
+            result["pre_opening_tracking_error_mae"] = pre_error.mean()
+            result["pre_opening_tracking_error_max_abs"] = pre_error.max()
 
     stage_names = [name for name in names if name.startswith("stage_duration_s__")]
     if stage_names:

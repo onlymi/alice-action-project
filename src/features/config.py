@@ -26,6 +26,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_position__hand_ring",  # 약지 평균 관절 위치
     # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
     # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    # "pre_opening_tracking_error_mae",  # 개방 시작 전 명령 위치와 실제 위치의 평균 절댓값 오차
+    # "pre_opening_tracking_error_max_abs",  # 개방 시작 전 명령 위치와 실제 위치의 최대 절댓값 오차
     # "pre_opening_low_wrist_motion_duration_s",  # 마지막 낮은 손목 수평 이동 구간의 길이(초)
     # "pre_opening_low_wrist_motion_to_opening_delay_s",  # 해당 구간 종료부터 개방 시작까지의 시간(초)
 

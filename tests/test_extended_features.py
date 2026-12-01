@@ -252,6 +252,18 @@ class ExtendedFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '컬럼'):
             self.extract(('tracking_error_mae',))
 
+    def test_pre_opening_tracking_error_uses_arm_and_excludes_opening_start(self):
+        t = self.df['timestamp']
+        for suffix in self.config.arm_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = self.df[f'state.l_{suffix}'] + np.where(
+                (t >= .5) & (t < 1), np.where(t == .5, -.7, .2), 1.5
+            )
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, post_velocity_group='arm', source='state')
+        names = ('pre_opening_tracking_error_mae', 'pre_opening_tracking_error_max_abs', 'tracking_error_mae')
+        result = extract_episode_features(self.path, config, feature_names=names)
+        np.testing.assert_allclose(list(result.values()), [.3, .7, 1.5])
+
     def test_missing_threshold_and_insufficient_window(self):
         with self.assertRaisesRegex(ValueError, 'still_speed_threshold'):
             extract_episode_features(self.path, replace(self.config, still_speed_threshold=None),
