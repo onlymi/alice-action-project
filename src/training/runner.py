@@ -623,6 +623,10 @@ def run_cv(output_dir: Path) -> None:
     fold_scores: list[dict[str, int | float]] = []
     oof_results: list[pd.DataFrame] = []
 
+    if USE_CUSTOM_FEATURES:
+        from features.opening_diagnostics import save_opening_diagnostics
+        save_opening_diagnostics({"development": development}, FEATURE_CONFIG, output_dir)
+
     for fold, train, valid in folds:
         X_train, y_train = load_dataset(train)
         X_valid, y_valid = load_dataset(valid)
@@ -780,6 +784,10 @@ def run_final_test(output_dir: Path) -> None:
         raise ValueError(
             "Development와 Test가 겹칩니다."
         )
+
+    if USE_CUSTOM_FEATURES:
+        from features.opening_diagnostics import save_opening_diagnostics
+        save_opening_diagnostics({"development": development, "test": test}, FEATURE_CONFIG, output_dir)
 
     X_dev, y_dev = load_dataset(development)
     X_test, y_test = load_dataset(test)

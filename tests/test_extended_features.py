@@ -252,6 +252,25 @@ class ExtendedFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '컬럼'):
             self.extract(('tracking_error_mae',))
 
+    def test_opening_diagnostics_saves_success_and_missing_start(self):
+        from features.opening_diagnostics import save_opening_diagnostics
+
+        incomplete_path = self.path.with_name('unopened.csv')
+        for suffix in self.config.finger_joint_suffixes:
+            self.df[f'state.l_{suffix}'] = 0
+        self.df.to_csv(incomplete_path, index=False)
+        manifest = pd.DataFrame({'path': [self.path, incomplete_path], 'label': [1, 0]})
+        save_opening_diagnostics({'development': manifest}, replace(self.config, source='both'), self.path.parent)
+        events = pd.read_csv(self.path.parent / 'opening_events.csv')
+        self.assertEqual(events['status'].tolist(), ['completed', 'start_not_found'])
+        self.assertEqual(events['opening_source'].tolist(), ['state', 'state'])
+        self.assertAlmostEqual(events.loc[0, 'opening_duration_s'], .2)
+        self.assertTrue(pd.isna(events.loc[1, 'opening_start_s']))
+        samples = pd.read_csv(self.path.parent / 'opening_progress_samples.csv')
+        self.assertEqual(set(samples['boundary']), {'start', 'complete'})
+        self.assertEqual(set(samples['path']), {str(self.path)})
+        self.assertTrue((samples['relative_to_boundary_s'].abs() <= .25).all())
+
     def test_pre_opening_tracking_error_uses_arm_and_excludes_opening_start(self):
         t = self.df['timestamp']
         for suffix in self.config.arm_joint_suffixes:
