@@ -289,6 +289,12 @@ class ExtendedFeaturesTest(unittest.TestCase):
         config = replace(self.config, source='both', post_opening_window_seconds=.5)
         result = extract_episode_features(self.path, config, feature_names=names)
         np.testing.assert_allclose(list(result.values()), [-.5, .5])
+        configured = tuple(name.replace('_025s__', '__') for name in names)
+        config = replace(config, post_opening_wrist_angle_change_window_seconds=.15)
+        result = extract_episode_features(self.path, config, feature_names=(*configured, *names))
+        np.testing.assert_allclose(list(result.values()), [-.3, .3, -.5, .5])
+        with self.assertRaisesRegex(ValueError, 'post_opening_wrist_angle_change_window_seconds'):
+            replace(config, post_opening_wrist_angle_change_window_seconds=0)
 
     def test_pre_opening_tracking_error_uses_arm_and_excludes_opening_start(self):
         t = self.df['timestamp']

@@ -9,7 +9,6 @@ import pandas as pd
 from .config import FeatureConfig
 from .episode import load_episode
 from .events import calculate_opening_progress, detect_opening
-from .release import POST_WRIST_SECONDS
 from .thumb import first_held_completion
 
 
@@ -59,13 +58,15 @@ def wrist_changes(path, event, config):
     wrist_config = replace(config, post_velocity_group="wrist")
     episode = load_episode(path, wrist_config)
     times = episode.timestamps
-    end = complete + POST_WRIST_SECONDS
+    seconds = config.post_opening_wrist_angle_change_window_seconds
+    end = complete + seconds
     rows = []
     for suffix, values in zip(config.wrist_joint_suffixes, episode.get_positions(wrist_config.wrist_columns).T):
         start_angle, complete_angle = np.interp([start, complete], times, values)
         end_angle = np.interp(end, times, values) if end <= times[-1] + 1e-9 else None
         rows.append({
             "joint": suffix,
+            "post_window_seconds": seconds,
             "start_angle": start_angle, "complete_angle": complete_angle, "post_angle": end_angle,
             "during_change": complete_angle - start_angle,
             "post_change": None if end_angle is None else end_angle - complete_angle,
@@ -134,6 +135,6 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
         "onset_delay_from_common_start_s", "first_opening_duration_s", "delay_from_first_to_held_s",
     ]).to_csv(output_dir / "opening_finger_crossings.csv", index=False)
     pd.DataFrame(wrists, columns=[
-        *shared_columns, "position_unit", "joint", "start_angle", "complete_angle", "post_angle",
+        *shared_columns, "position_unit", "joint", "post_window_seconds", "start_angle", "complete_angle", "post_angle",
         "during_change", "post_change",
     ]).to_csv(output_dir / "opening_wrist_angle_changes.csv", index=False)

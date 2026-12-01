@@ -48,6 +48,7 @@
     "pre_opening_low_wrist_height_threshold_m": null,
     "pre_opening_low_wrist_min_horizontal_speed_m_s": null,
     "post_opening_window_seconds": 1,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
     "post_velocity_group": "wrist",
     "still_speed_threshold": null,
     "stage_column": null,

@@ -109,6 +109,7 @@ URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관�
 | `opening_start_wrist_height_m` | 개방 시작 시 손목 FK 위치의 Z, m |
 | `opening_complete_wrist_height_m` | 개방 완료 시 손목 FK 위치의 Z, m |
 | `opening_wrist_height_change_m` | 완료 높이 − 시작 높이. 양수는 상승, 음수는 하강. 단위 m |
+| `post_opening_wrist_angle_change__wr_r` / `post_opening_wrist_angle_change__wr_y` | 개방 완료 후 설정한 시각의 손목 roll / yaw 각도에서 완료 시점 각도를 뺀 값 |
 | `pre_opening_low_wrist_motion_duration_s` | 개방 전 기준을 만족한 마지막 연속 손목 수평 이동 구간의 길이, 초 |
 | `pre_opening_low_wrist_motion_to_opening_delay_s` | 위 구간 종료부터 개방 시작까지 걸린 시간, 초 |
 | `opening_elbow_linear_speed_m_s` | 개방 시작~완료의 팔꿈치 이동거리 합 / 소요 시간, m/s |
@@ -127,6 +128,8 @@ URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관�
 ```
 
 각 기록 구간의 공간 경로를 직선으로 근사합니다. 시작점에서 끝점까지의 변위 크기만 나누는 방식이 아니므로 왕복 이동도 반영됩니다.
+
+손목 각도 변화의 관찰 길이는 `feature_config.post_opening_wrist_angle_change_window_seconds`로 지정합니다. 기본값은 0.25초이며 끝점 각도는 선형 보간합니다. `opening_wrist_angle_changes.csv`에도 같은 설정값이 기록됩니다. 이전 이름 `post_opening_wrist_angle_change_025s__...`는 기존 실행 재현을 위해 0.25초를 사용합니다.
 
 낮은 손목 수평 이동을 계산하려면 `experiment.local.json`의 `feature_config`에서
 `pre_opening_low_wrist_height_threshold_m`(몸통 기준 Z 상한, m)과

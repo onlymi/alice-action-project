@@ -92,8 +92,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
 
     # 개방 완료 후
-    # "post_opening_wrist_angle_change_025s__wr_r",  # 개방 완료 후 0.25초 손목 roll 부호 있는 각도 변화
-    # "post_opening_wrist_angle_change_025s__wr_y",  # 개방 완료 후 0.25초 손목 yaw 부호 있는 각도 변화
+    # "post_opening_wrist_angle_change__wr_r",  # 개방 완료 후 설정 구간의 손목 roll 각도 변화
+    # "post_opening_wrist_angle_change__wr_y",  # 개방 완료 후 설정 구간의 손목 yaw 각도 변화
     # "post_opening_thumb_max_reversal",  # 개방 완료 후 엄지 굽힘 진행도의 최대 되닫힘 폭
     # "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
     # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
@@ -159,6 +159,7 @@ class FeatureConfig:
 
     # 직후 최대 속력 전용 구간. 사용할 때 로컬 설정에 명시합니다.
     post_opening_peak_window_seconds: float | None = None
+    post_opening_wrist_angle_change_window_seconds: float = 0.25
 
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
     # pre/post_opening_wrist_speed / pre/post_opening_arm_speed는 이름의 부위 사용.
@@ -182,6 +183,10 @@ class FeatureConfig:
 
     def __post_init__(self) -> None:
         import math
+
+        wrist_window = self.post_opening_wrist_angle_change_window_seconds
+        if not math.isfinite(wrist_window) or wrist_window <= 0:
+            raise ValueError('post_opening_wrist_angle_change_window_seconds는 유한한 양수여야 합니다.')
 
         if self.post_opening_peak_window_seconds is not None and (
             not math.isfinite(self.post_opening_peak_window_seconds)
