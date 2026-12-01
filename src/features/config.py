@@ -92,6 +92,7 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
 
     # 개방 완료 후
+    # "post_opening_thumb_max_reversal",  # 개방 완료 후 엄지 굽힘 진행도의 최대 되닫힘 폭
     # "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
     # "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     # "post_opening_joint_speed",  # 개방 완료 후 선택한 부위의 평균 절댓값 속도
