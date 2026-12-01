@@ -5,7 +5,10 @@ import sys
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime
+from pathlib import Path
 
+from comparison.oof import read_oof_predictions, resolve_oof_reference, save_oof_comparison
+from experiment.settings import read_settings
 from models import ModelConfig, available_models, model_metadata
 from robot.joints import robot_metadata
 from . import runner
@@ -34,13 +37,25 @@ def main() -> None:
     )
     parser.add_argument("--feature-groups", nargs="+", help="batch-cv에서 사용할 그룹 키")
     parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
+    parser.add_argument("--oof-reference", help="cv 및 batch-cv의 기준 oof_predictions.csv 경로")
     args = parser.parse_args()
+    if args.mode == "test" and args.oof_reference is not None:
+        parser.error("--oof-reference는 cv와 batch-cv에서만 사용할 수 있습니다.")
+    reference: Path | None = None
+    if args.mode != "test":
+        try:
+            reference_setting = args.oof_reference or read_settings().get("oof_reference_csv")
+            if reference_setting and reference_setting.strip():
+                reference = resolve_oof_reference(reference_setting)
+                read_oof_predictions(reference)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.mode == "batch-cv":
         if args.model is not None:
             parser.error("batch-cv에서는 --model 대신 --models를 사용하세요.")
         from comparison.runner import run_batch_cv
         try:
-            status = run_batch_cv(runner, args.feature_groups, args.models)
+            status = run_batch_cv(runner, args.feature_groups, args.models, oof_reference=reference)
         except ValueError as exc:
             parser.error(str(exc))
         raise SystemExit(status)
@@ -144,6 +159,8 @@ def main() -> None:
 
                     if args.mode == "cv":
                         runner.run_cv(output_dir)
+                        if reference is not None:
+                            save_oof_comparison(reference, output_dir / "oof_predictions.csv", output_dir)
                     else:
                         runner.run_final_test(output_dir)
 

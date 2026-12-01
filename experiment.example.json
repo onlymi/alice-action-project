@@ -4,6 +4,7 @@
     "parameters": {}
   },
   "feature_names": [],
+  "oof_reference_csv": null,
   "feature_config": {
     "hand": "left",
     "source": "state",

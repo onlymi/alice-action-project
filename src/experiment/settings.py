@@ -57,9 +57,13 @@ def read_settings():
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'유한하지 않은 값: {value}')))
         if not isinstance(data, dict):
             raise ValueError('최상위 설정은 JSON 객체여야 합니다.')
-        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter', 'augmentation'}
+        unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter', 'augmentation',
+                                 'oof_reference_csv'}
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
+        if 'oof_reference_csv' in data:
+            data['oof_reference_csv'] = validate_value(
+                data['oof_reference_csv'], str | None, 'oof_reference_csv')
         if 'augmentation' in data:
             from augmentation.config import AugmentationConfig
             if not isinstance(data['augmentation'], dict):

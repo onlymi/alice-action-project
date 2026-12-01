@@ -17,9 +17,31 @@ from models import model_metadata
 from features.config import FEATURE_CONFIG, FEATURE_NAMES
 from features.inputs import active_motion_feature_names
 from comparison.report import configuration_sections
+from comparison.oof import CHANGE_TYPES, save_oof_comparison
 
 
 class BatchCVTest(unittest.TestCase):
+    def test_oof_comparison_checks_identity_and_counts_prediction_flips(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            reference, candidate = folder / 'reference.csv', folder / 'candidate.csv'
+            rows = pd.DataFrame({
+                'path': [f'old/episode_{index}.csv' for index in range(5)],
+                'label': [0, 0, 1, 1, 1],
+                'prediction': [1, 0, 1, 0, 1],
+                'fold': [1, 2, 3, 4, 5],
+            })
+            rows.to_csv(reference, index=False)
+            rows['path'] = rows['path'].str.replace('old/', 'new/')
+            rows['prediction'] = [0, 1, 0, 1, 1]
+            rows.iloc[::-1].to_csv(candidate, index=False)
+            self.assertEqual(save_oof_comparison(reference, candidate, folder),
+                             dict.fromkeys((*CHANGE_TYPES, 'unchanged'), 1))
+            rows.loc[0, 'fold'] = 2
+            rows.to_csv(candidate, index=False)
+            with self.assertRaisesRegex(ValueError, 'fold'):
+                save_oof_comparison(reference, candidate, folder)
+
     def test_group_schema_requires_boolean_and_features(self):
         from experiment.settings import validate_feature_group
         for value in ({'features': ['post_opening_arm_speed']},

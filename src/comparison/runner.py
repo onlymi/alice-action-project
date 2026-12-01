@@ -12,6 +12,7 @@ from time import perf_counter
 import pandas as pd
 
 from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS
+from comparison.oof import CHANGE_TYPES, save_oof_comparison
 from comparison.report import configuration_sections
 from features.inputs import active_motion_feature_names
 from models import model_metadata
@@ -101,10 +102,22 @@ def save_summary(rows, groups, models, output_dir, metrics, snapshot):
     if cluster_reports:
         lines += ['## K-means Fold별 군집 그림', '', *cluster_reports, '']
     lines += configuration_sections(snapshot)
+    if snapshot.get("oof_reference_csv"):
+        lines += [
+            "## 기준 대비 에피소드별 OOF 변화", "",
+            f"기준 CSV는 `{snapshot['oof_reference_csv']}`입니다.", "",
+            "| 특징 그룹 | 모델 | 새로 탐지한 실패 | 새로 놓친 실패 | 새 성공 오경보 | 해소된 성공 오경보 |",
+            "|---|---|---:|---:|---:|---:|",
+        ]
+        for row in rows:
+            if row["status"] == "success":
+                counts = " | ".join(str(row[key]) for key in CHANGE_TYPES)
+                lines.append(f"| {row['feature_group']} | {row['model_variant']} | {counts} |")
+        lines.append("")
     (output_dir / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_batch_cv(baseline, group_names=None, model_names=None):
+def run_batch_cv(baseline, group_names=None, model_names=None, *, oof_reference=None):
     started_at = datetime.now().astimezone()
     started_clock = perf_counter()
     entries = select_entries(FEATURE_GROUPS, group_names, "특징 그룹")
@@ -144,6 +157,8 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
             "split_dir": str(baseline.SPLIT_DIR),
         }
         config['augmentation'] = asdict(common_augmentation)
+        if oof_reference is not None:
+            config['oof_reference_csv'] = str(oof_reference)
         config['group_augmentation'] = {name: asdict(value) for name, value in group_augmentation.items()}
         (output_dir / "batch_config.json").write_text(
             json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
@@ -167,6 +182,10 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
                                 json.dumps(model_metadata(model), ensure_ascii=False, indent=2), encoding="utf-8")
                             baseline.print_experiment_settings()
                             baseline.run_cv(folder)
+                            if oof_reference is not None:
+                                row.update(save_oof_comparison(
+                                    oof_reference, folder / "oof_predictions.csv", folder,
+                                ))
                             scores = pd.read_csv(folder / "cv_metrics.csv")
                             oof = pd.read_csv(folder / "oof_metrics.csv").iloc[0]
                             for metric in baseline.METRIC_NAMES:

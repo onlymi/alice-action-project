@@ -60,6 +60,17 @@ cp -n experiment.example.json experiment.local.json
 접두사 없는 관절 특징을 같은 목록에 넣으면 두 입력의 값이 각각 별도 열로 추가됩니다.
 공통 특징은 접두사 없이 선택합니다.
 
+### 기준 OOF와 에피소드별 비교
+
+`oof_reference_csv`에 기준 실행의 `oof_predictions.csv` 경로를 넣으면, 단독 CV와 배치 CV의 각 성공 조합에
+`oof_episode_comparison.csv`와 `oof_episode_comparison_summary.json`이 저장됩니다.
+배치의 `comparison.md`와 `summary.csv`에도 변경 건수가 기록됩니다.
+상대 경로의 기준은 프로젝트 루트입니다. 한 번만 다른 기준을 쓰려면 `--oof-reference 경로`를 지정합니다.
+설정이 비어 있으면 비교 없이 CV를 실행합니다.
+
+비교하려면 에피소드 ID, 실제 라벨, Fold가 일치해야 합니다. 결과는 새로 탐지한 실패,
+새로 놓친 실패, 새 성공 오경보, 해소된 성공 오경보를 따로 집계합니다.
+
 ## 적용 우선순위와 독립 선택
 
 1. 모델·특징 계산 조건의 코드 기본값
