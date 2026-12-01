@@ -8,8 +8,9 @@ import numpy as np
 
 from .config import FeatureConfig
 from .episode import load_episode
-from .events import detect_opening
+from .events import OpeningEvent, detect_opening
 from .extended import absolute_acceleration, extended_features
+from .inputs import SOURCES, active_motion_feature_names, split_motion_feature_name
 from .release import is_release_feature, release_features
 from .spatial import is_spatial_feature, spatial_features
 from .thumb import THUMB_FEATURES, thumb_features
@@ -28,40 +29,54 @@ def extract_episode_features(
     opening_source: Literal["action", "state"] | None = None,
     velocity_source: Literal["action", "state"] | None = None,
 ) -> dict[str, float]:
-    """
-    에피소드 하나에서 선택한 특징을 추출합니다.
-    feature_names를 생략하면 기존 두 특징을 반환합니다.
-
-    반환:
-        {
-            "opening_duration_s": 개방 완료 시각 - 개방 시작 시각,
-            "post_opening_joint_speed": 완료 후 평균 관절 속도,
-        }
-
-    기존 호출:
-        extract_episode_features(path, config)
-
-    특징별 입력 종류를 다르게 사용하는 호출:
-        extract_episode_features(
-            path,
-            config,
-            opening_source="action",
-            velocity_source="state",
-        )
-
-    source를 생략하면 config.source를 사용합니다.
-
-    전제:
-        - 기존 FeatureConfig와 load_episode를 사용합니다.
-        - 왼손 실험이면 config.hand="left"로 설정합니다.
-        - 닫힘·열림 기준값은 선택한 opening_source 기준입니다.
-        - action과 state는 동일한 timestamp에 정렬되어 있어야 합니다.
-        - 누락된 특징을 통계 특징이나 0으로 대체하지 않습니다.
-    """
+    """선택한 특징을 추출합니다. both는 state에서 검출한 개방 구간을 공유합니다."""
     names = (
         ("opening_duration_s", "post_opening_joint_speed")
         if feature_names is None else tuple(feature_names)
     )
+    config.validate_feature_selection(names)
+    if config.source != "both":
+        return _extract_single_source(
+            path, config, names, opening_source=opening_source, velocity_source=velocity_source,
+        )
+    if opening_source is not None or velocity_source is not None:
+        raise ValueError('source="both"에서는 opening_source와 velocity_source를 따로 지정할 수 없습니다.')
+
+    # 호출자는 설정의 특징 이름 또는 저장된 학습 입력 컬럼을 전달할 수 있습니다.
+    outputs = active_motion_feature_names(names, config.source)
+    if len(outputs) != len(set(outputs)):
+        raise ValueError("both 모드에서 같은 입력 특징이 중복 선택되었습니다.")
+    by_source: dict[str, list[tuple[str, str]]] = {source: [] for source in SOURCES}
+    for output in outputs:
+        source, name = split_motion_feature_name(output)
+        by_source[source or "state"].append((output, name))
+
+    path = Path(path)
+    state_config = replace(config, source="state")
+    episode = load_episode(path, state_config)
+    event = detect_opening(
+        episode.timestamps, episode.get_positions(state_config.finger_columns), state_config,
+    )
+    values = {}
+    for source, selection in by_source.items():
+        if selection:
+            measured = _extract_single_source(
+                path, replace(config, source=source), tuple(name for _, name in selection),
+                opening_event=event,
+            )
+            values.update({output: measured[name] for output, name in selection})
+    return {name: values[name] for name in outputs}
+
+
+def _extract_single_source(
+    path: Path,
+    config: FeatureConfig,
+    names: tuple[str, ...],
+    *,
+    opening_source: Literal["action", "state"] | None = None,
+    velocity_source: Literal["action", "state"] | None = None,
+    opening_event: OpeningEvent | None = None,
+) -> dict[str, float]:
     config.validate_feature_selection(names)
     path = Path(path)
 
@@ -100,7 +115,7 @@ def extract_episode_features(
             opening_config.finger_columns
         )
 
-        event = detect_opening(
+        event = opening_event or detect_opening(
             opening_episode.timestamps,
             finger_positions,
             opening_config,

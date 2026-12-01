@@ -283,6 +283,29 @@ class ExtendedFeaturesTest(unittest.TestCase):
         result = extract_episode_features(self.path, config, feature_names=names)
         np.testing.assert_allclose(list(result.values()), [.3, .7, 1.5])
 
+    def test_both_sources_use_state_opening_and_keep_tracking_error_once(self):
+        t = self.df['timestamp']
+        for suffix in self.config.finger_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = 0.0
+        for suffix in self.config.arm_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = 4 * t
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, source='both', post_velocity_group='arm')
+        names = ('opening_duration_s', 'pre_opening_arm_speed', 'tracking_error_mae')
+        actual = extract_episode_features(self.path, config, feature_names=names)
+        self.assertEqual(tuple(actual), ('opening_duration_s', 'state__pre_opening_arm_speed',
+                                         'action__pre_opening_arm_speed', 'tracking_error_mae'))
+        np.testing.assert_allclose(list(actual.values()), [.2, 2, 4, 2.2])
+        self.assertEqual(extract_episode_features(self.path, config, feature_names=tuple(actual)), actual)
+        mixed = ('action__pre_opening_arm_speed', 'post_opening_arm_speed', 'tracking_error_mae')
+        selected = extract_episode_features(self.path, config, feature_names=mixed)
+        self.assertEqual(tuple(selected), ('action__pre_opening_arm_speed', 'state__post_opening_arm_speed',
+                                           'action__post_opening_arm_speed', 'tracking_error_mae'))
+        np.testing.assert_allclose(list(selected.values()), [4, 2, 4, 2.2])
+        with self.assertRaisesRegex(ValueError, '중복'):
+            extract_episode_features(self.path, config,
+                                     feature_names=('pre_opening_arm_speed', 'state__pre_opening_arm_speed'))
+
     def test_missing_threshold_and_insufficient_window(self):
         with self.assertRaisesRegex(ValueError, 'still_speed_threshold'):
             extract_episode_features(self.path, replace(self.config, still_speed_threshold=None),

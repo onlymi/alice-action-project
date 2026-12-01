@@ -17,6 +17,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from features.config import FEATURE_NAMES, FEATURE_CONFIG
+from features.inputs import SOURCES, active_motion_feature_names, split_motion_feature_name
 from models import MODEL_CONFIG, create_model, model_metadata
 from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
 
@@ -53,14 +54,15 @@ STAT_JOINT_SUFFIXES = JOINT_SUFFIXES
 
 # 좌우 관절 전체 26개
 STAT_JOINT_COLUMNS = tuple(
-    f"{FEATURE_CONFIG.source}.{side}_{suffix}"
+    f"{source}.{side}_{suffix}"
+    for source in (SOURCES if FEATURE_CONFIG.source == "both" else (FEATURE_CONFIG.source,))
     for side in ("l", "r")
     for suffix in STAT_JOINT_SUFFIXES
 )
 
 # 실제 학습에 사용할 특징 이름과 순서
 ACTIVE_FEATURE_NAMES = (
-    tuple(FEATURE_NAMES)
+    active_motion_feature_names(FEATURE_NAMES, FEATURE_CONFIG.source)
     if USE_CUSTOM_FEATURES
     else tuple(
         f"{statistic}__{column}"
@@ -141,7 +143,17 @@ def validate_feature_settings() -> None:
 
     # 통계 모드에서는 개방 기준값을 검사하지 않습니다.
     if USE_CUSTOM_FEATURES:
-        FEATURE_CONFIG.validate_feature_selection(ACTIVE_FEATURE_NAMES)
+        if FEATURE_CONFIG.source == "both":
+            selections = [split_motion_feature_name(name) for name in ACTIVE_FEATURE_NAMES]
+            base_names = {name for _, name in selections}
+            if "statistics" in base_names or reserved_names.intersection(base_names):
+                raise ValueError("통계 특징은 단독으로 선택하고 결과 저장용 이름은 사용하지 마세요.")
+            for source in SOURCES:
+                names = tuple(name for selected, name in selections if (selected or "state") == source)
+                if names:
+                    FEATURE_CONFIG.validate_feature_selection(names)
+        else:
+            FEATURE_CONFIG.validate_feature_selection(ACTIVE_FEATURE_NAMES)
         FEATURE_CONFIG.validate_opening_calibration()
 
 

@@ -6,6 +6,7 @@ import textwrap
 
 import numpy as np
 import pandas as pd
+from features.inputs import split_motion_feature_name
 
 METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_id', 'misclassified'}
 
@@ -34,6 +35,9 @@ def choose_features(available, selected=None):
 
 
 def axis_label(name, config):
+    _, base_name = split_motion_feature_name(name)
+    label = name
+    name = base_name
     unit = config.get('position_unit')
     suffix = ''
     if name.startswith('opening_mean_finger_progress_rate__') or name in {
@@ -53,7 +57,7 @@ def axis_label(name, config):
             suffix = f' ({unit}/s)'
         elif name.startswith(('mean__', 'std__', 'min__', 'max__', 'pre_opening_mean_finger_position__')) or 'travel' in name or 'tracking_error' in name:
             suffix = f' ({unit})'
-    return '\n'.join(textwrap.wrap(name.replace('_', ' ') + suffix, width=38))
+    return '\n'.join(textwrap.wrap(label.replace('_', ' ') + suffix, width=38))
 
 
 def draw_pair(ax, df, x, y, config, annotate, highlight_errors, compact=False):

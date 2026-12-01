@@ -116,8 +116,8 @@ class FeatureConfig:
     # 실제 사용하는 손으로 변경하세요.
     hand: Literal["left", "right"] = "left"
 
-    # action: 명령 궤적 / state: 기록된 관절 상태
-    source: Literal["action", "state"] = "action"
+    # action: 명령 궤적 / state: 기록된 관절 상태 / both: 두 입력의 특징을 결합
+    source: Literal["action", "state", "both"] = "action"
 
     timestamp_column: str = "timestamp"
 
@@ -225,8 +225,8 @@ class FeatureConfig:
         if self.hand not in {"left", "right"}:
             raise ValueError("hand는 left 또는 right여야 합니다.")
 
-        if self.source not in {"action", "state"}:
-            raise ValueError("source는 action 또는 state여야 합니다.")
+        if self.source not in {"action", "state", "both"}:
+            raise ValueError("source는 action, state, both 중 하나여야 합니다.")
 
         if self.timestamp_scale_to_seconds <= 0:
             raise ValueError("시간 변환 배율은 양수여야 합니다.")
@@ -365,10 +365,15 @@ class FeatureConfig:
                 )
 
         if self.validate_urdf_limits:
+            # both 모드의 공통 개방 판정은 state의 관절을 사용합니다.
+            columns = (
+                tuple(f"state.{self.side}_{suffix}" for suffix in self.finger_joint_suffixes)
+                if self.source == "both" else self.finger_columns
+            )
             validate_joint_positions(
                 [[closed_positions[s] for s in self.finger_joint_suffixes],
                  [open_positions[s] for s in self.finger_joint_suffixes]],
-                self.finger_columns, position_unit=self.position_unit,
+                columns, position_unit=self.position_unit,
                 finger_mapping_confirmed=self.finger_mapping_confirmed,
                 tolerance=self.joint_limit_tolerance_rad,
             )

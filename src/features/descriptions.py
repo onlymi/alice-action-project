@@ -1,7 +1,12 @@
 """보고서에서 사용하는 특징 의미와 실제 관찰 구간 설명."""
 
+from .inputs import split_motion_feature_name
+
 
 def describe_feature(name, config):
+    source, name = split_motion_feature_name(name)
+    if source:
+        return f'{source} 입력, state에서 검출한 공통 개방 시각 사용. {describe_feature(name, config)}'
     if name == 'pre_opening_low_wrist_motion_duration_s':
         return '개방 시작 직전 관찰 구간에서 손목이 높이 기준 이하이고 XY 속력이 기준 이상인 마지막 연속 구간의 길이(초). 검출 구간이 없으면 0초.'
     if name == 'pre_opening_low_wrist_motion_to_opening_delay_s':

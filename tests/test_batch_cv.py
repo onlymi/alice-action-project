@@ -15,6 +15,7 @@ from comparison.runner import experiment_settings, run_batch_cv, select_entries
 from models import ModelConfig, create_model
 from models import model_metadata
 from features.config import FEATURE_CONFIG, FEATURE_NAMES
+from features.inputs import active_motion_feature_names
 from comparison.report import configuration_sections
 
 
@@ -54,7 +55,8 @@ class BatchCVTest(unittest.TestCase):
             self.assertIs(read_augmentation(), common)
             folder = next((Path(directory)/'batch_cv').iterdir())
             snapshot = json.loads((folder/'batch_config.json').read_text())
-            self.assertEqual(snapshot['feature_groups']['on'], ['post_opening_arm_speed'])
+            self.assertEqual(tuple(snapshot['feature_groups']['on']),
+                             active_motion_feature_names(('post_opening_arm_speed',), FEATURE_CONFIG.source))
             self.assertTrue(snapshot['group_augmentation']['on']['enabled'])
             self.assertIn('그룹별 실제 증강 설정', (folder/'comparison.md').read_text())
             for name, enabled in zip(groups, seen):
@@ -71,7 +73,8 @@ class BatchCVTest(unittest.TestCase):
 
     def test_shared_feature_configuration(self):
         self.assertIs(baseline.FEATURE_CONFIG, FEATURE_CONFIG)
-        self.assertEqual(baseline.ACTIVE_FEATURE_NAMES, FEATURE_NAMES)
+        self.assertEqual(baseline.ACTIVE_FEATURE_NAMES,
+                         active_motion_feature_names(FEATURE_NAMES, FEATURE_CONFIG.source))
 
     def test_report_uses_saved_settings_and_all_model_defaults(self):
         config = asdict(replace(FEATURE_CONFIG, pre_opening_window_seconds=1.25,
@@ -88,7 +91,7 @@ class BatchCVTest(unittest.TestCase):
         self.assertIn('개방 완료 시각 − 시작 시각', report)
         self.assertIn('| `pre_opening_window_seconds` | `1.25` |', report)
         self.assertIn('closed_positions', report)
-        self.assertIn('통계 특징 104개', report)
+        self.assertIn(f'통계 특징 {208 if config["source"] == "both" else 104}개', report)
         self.assertIn('"kernel": "linear"', report)
         self.assertIn('"kernel": "rbf"', report)
         self.assertIn('"nu": 0.5', report)
@@ -98,7 +101,8 @@ class BatchCVTest(unittest.TestCase):
         before = (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE)
         with self.assertRaises(RuntimeError):
             with experiment_settings(baseline, ('statistics',), ModelConfig(name="lda")):
-                self.assertEqual(len(baseline.ACTIVE_FEATURE_NAMES), 104)
+                self.assertEqual(len(baseline.ACTIVE_FEATURE_NAMES),
+                                 208 if FEATURE_CONFIG.source == "both" else 104)
                 self.assertEqual(baseline.FEATURE_MODE, 'statistics')
                 raise RuntimeError('test')
         self.assertEqual(before, (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE))

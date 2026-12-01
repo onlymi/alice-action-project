@@ -11,15 +11,16 @@ def json_block(value):
 def configuration_sections(snapshot):
     config = snapshot['feature_config']
     groups = snapshot['feature_groups']
+    stats_count = 208 if config.get('source') == 'both' else 104
     lines = ['## 특징 그룹과 특징 설명', '', '| 그룹 | 입력 특징 (순서대로) |', '|---|---|']
     for name, features in groups.items():
-        lines.append(f'| {name} | ' + ', '.join(f'`{f}`' for f in features) + ' |' if tuple(features) != ('statistics',) else f'| {name} | 통계 특징 104개 |')
+        lines.append(f'| {name} | ' + ', '.join(f'`{f}`' for f in features) + ' |' if tuple(features) != ('statistics',) else f'| {name} | 통계 특징 {stats_count}개 |')
     lines += ['', '| 특징 | 계산 의미·구간·단위 |', '|---|---|']
     for name in dict.fromkeys(f for features in groups.values() for f in features):
         if name != "statistics":
             lines.append(f'| `{name}` | {describe_feature(name, config)} |')
     if any(tuple(features) == ("statistics",) for features in groups.values()):
-        lines += ['', '통계 특징: 선택한 source의 좌우 관절 26개에 대해 에피소드 전체 mean·std·min·max를 계산합니다. std는 ddof=0이며 개방 탐지·전후 창은 사용하지 않습니다.']
+        lines += ['', '통계 특징은 선택한 입력 종류 각각의 좌우 관절 26개에 대해 에피소드 전체 mean·std·min·max를 계산합니다. std는 ddof=0입니다.']
     lines += ['', '## 특징 계산 기준 (실제 적용값)', '',
               '아래 값은 실행 시작 시 저장한 공통 설정입니다. 선택한 특징에 관련된 항목만 계산에 사용합니다.', '',
               '| 설정 | 값 |', '|---|---|']

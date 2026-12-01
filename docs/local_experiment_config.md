@@ -43,8 +43,22 @@ cp -n experiment.example.json experiment.local.json
 ```
 
 모델·특징에는 기본 선택이 없습니다. 비어 있으면 학습 전에 오류로 종료합니다.
-통계 특징 104개는 `["statistics"]`로 명시합니다.
+통계 특징은 `["statistics"]`로 명시합니다. 한 입력 종류를 선택하면 104개, 두 종류를 선택하면 208개입니다.
 `parameters: {}`는 선택 모델의 기본 파라미터를 사용합니다. KNN 이웃 수와 K-means 군집 수도 여기서 설정합니다.
+
+### state와 action 함께 사용
+
+`feature_config.source`를 `"both"`로 설정하면, 선택한 관절 특징을 같은 에피소드에서
+`state__특징명`과 `action__특징명`으로 추출해 한 모델에 넣습니다. JSON의 특징 목록에는 기존 이름을 한 번만 적습니다.
+두 입력의 관찰 구간은 `state`의 개방 시작·완료 시각을 공유합니다.
+공통 개방 시간, 작업 단계 시간, 두 입력의 차이를 이미 계산하는 추종 오차는 각각 한 열만 사용합니다.
+손가락 정규화에는 설정된 관절별 닫힘·열림 기준값을 두 입력에 공통 적용합니다.
+
+`source: "both"`에서 특정 입력만 쓸 특징은 `state__` 또는 `action__`을 붙입니다.
+예를 들어 `"feature_names": ["action__pre_opening_arm_speed", "state__post_opening_wrist_speed", "tracking_error_mae"]`
+는 각 입력에서 지정한 특징 하나씩과 공통 추종 오차 한 열을 사용합니다.
+접두사 없는 관절 특징을 같은 목록에 넣으면 두 입력의 값이 각각 별도 열로 추가됩니다.
+공통 특징은 접두사 없이 선택합니다.
 
 ## 적용 우선순위와 독립 선택
 

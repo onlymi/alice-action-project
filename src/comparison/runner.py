@@ -13,6 +13,7 @@ import pandas as pd
 
 from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS
 from comparison.report import configuration_sections
+from features.inputs import active_motion_feature_names
 from models import model_metadata
 
 
@@ -44,7 +45,9 @@ def experiment_settings(baseline, features, model):
         baseline.USE_CUSTOM_FEATURES = tuple(features) != ("statistics",)
         baseline.FEATURE_MODE = "custom" if baseline.USE_CUSTOM_FEATURES else "statistics"
         baseline.FEATURE_VERSION = "motion_v3" if baseline.USE_CUSTOM_FEATURES else "statistics_v1"
-        baseline.ACTIVE_FEATURE_NAMES = tuple(features) if baseline.USE_CUSTOM_FEATURES else tuple(
+        baseline.ACTIVE_FEATURE_NAMES = active_motion_feature_names(
+            features, baseline.FEATURE_CONFIG.source
+        ) if baseline.USE_CUSTOM_FEATURES else tuple(
             f"{stat}__{column}" for stat in ("mean", "std", "min", "max")
             for column in baseline.STAT_JOINT_COLUMNS
         )
@@ -130,7 +133,11 @@ def run_batch_cv(baseline, group_names=None, model_names=None):
     status = "failed"
     try:
         config = {
-            "feature_groups": groups,
+            "feature_groups": {
+                name: active_motion_feature_names(features, baseline.FEATURE_CONFIG.source)
+                if tuple(features) != ("statistics",) else features
+                for name, features in groups.items()
+            },
             "models": {name: model_metadata(model) for name, model in models.items()},
             "feature_config": asdict(baseline.FEATURE_CONFIG),
             "robot_metadata": baseline.robot_metadata(),
