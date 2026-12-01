@@ -7,19 +7,24 @@ from .episode import load_episode
 from .events import calculate_opening_progress
 from .extended import window_segments
 
+POST_WRIST_SECONDS = 0.25
+POST_WRIST_CHANGE_PREFIX = 'post_opening_wrist_angle_change_025s__'
+
 
 def release_features(path, config, opening_config, velocity_config,
                      opening_episode, start, complete, names):
     """새 특징만 계산합니다. 이름의 부위는 post_velocity_group과 독립적입니다."""
     result = {}
     wrist_prefixes = ('opening_start_wrist_position__', 'opening_complete_wrist_position__')
+    change_names = [name for name in names if name.startswith(POST_WRIST_CHANGE_PREFIX)]
     for group in ('wrist', 'arm'):
         speed_name = f'opening_{group}_speed'
         peak_name = f'post_opening_peak_{group}_speed'
         position_names = [n for n in names if n.startswith(wrist_prefixes)] if group == 'wrist' else []
         iqr_name = f'opening_{group}_speed_iqr'
         use_iqr = iqr_name in names
-        if not ({speed_name, peak_name} & set(names) or position_names or use_iqr):
+        joint_changes = change_names if group == 'wrist' else []
+        if not ({speed_name, peak_name} & set(names) or position_names or use_iqr or joint_changes):
             continue
         group_config = replace(velocity_config, post_velocity_group=group)
         episode = load_episode(path, group_config)
@@ -47,6 +52,17 @@ def release_features(path, config, opening_config, velocity_config,
             time = start if prefix == wrist_prefixes[0] else complete
             # 검출 시각은 샘플 시각이며, 입력 source가 다를 경우에도 동일 시각을 사용합니다.
             result[name] = float(np.interp(time, times, positions[:, group_config.wrist_joint_suffixes.index(suffix)]))
+        if joint_changes:
+            end = complete + POST_WRIST_SECONDS
+            if end > times[-1] + 1e-9:
+                raise ValueError('손목 각도 변화에는 개방 완료 후 0.25초의 기록이 필요합니다.')
+            for name in joint_changes:
+                suffix = name.removeprefix(POST_WRIST_CHANGE_PREFIX)
+                if suffix not in group_config.wrist_joint_suffixes:
+                    raise ValueError(f'{name}: 설정된 wrist_joint_suffixes에 없는 손목 관절입니다.')
+                angles = positions[:, group_config.wrist_joint_suffixes.index(suffix)]
+                start_angle, end_angle = np.interp([complete, end], times, angles)
+                result[name] = float(end_angle - start_angle)
     prefix = 'opening_complete_finger_progress__'
     progress_names = [n for n in names if n.startswith(prefix)]
     if progress_names:
@@ -66,4 +82,4 @@ def is_release_feature(name):
                     'opening_wrist_speed_iqr', 'opening_arm_speed_iqr',
                     'post_opening_peak_wrist_speed', 'post_opening_peak_arm_speed'} or name.startswith((
                         'opening_start_wrist_position__', 'opening_complete_wrist_position__',
-                        'opening_complete_finger_progress__'))
+                        'opening_complete_finger_progress__', POST_WRIST_CHANGE_PREFIX))

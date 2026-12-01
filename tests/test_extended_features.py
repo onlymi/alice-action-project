@@ -270,6 +270,25 @@ class ExtendedFeaturesTest(unittest.TestCase):
         self.assertEqual(set(samples['boundary']), {'start', 'complete'})
         self.assertEqual(set(samples['path']), {str(self.path)})
         self.assertTrue((samples['relative_to_boundary_s'].abs() <= .25).all())
+        crossings = pd.read_csv(self.path.parent / 'opening_finger_crossings.csv')
+        completed = crossings.loc[crossings['status'].eq('completed')]
+        np.testing.assert_allclose(completed['onset_s'], 1.0)
+        np.testing.assert_allclose(completed['first_complete_s'], 1.2)
+        np.testing.assert_allclose(completed['held_complete_s'], 1.2)
+        self.assertTrue(crossings.loc[crossings['status'].eq('start_not_found'), 'onset_s'].isna().all())
+        wrist = pd.read_csv(self.path.parent / 'opening_wrist_angle_changes.csv')
+        self.assertEqual(set(wrist['joint']), set(self.config.wrist_joint_suffixes))
+        np.testing.assert_allclose(wrist['during_change'], .4)
+        np.testing.assert_allclose(wrist['post_change'], .5)
+
+    def test_post_opening_wrist_angle_change_is_signed_and_interpolated(self):
+        self.df['state.l_wr_r'] = -2 * self.df['timestamp']
+        self.df.to_csv(self.path, index=False)
+        names = ('state__post_opening_wrist_angle_change_025s__wr_r',
+                 'state__post_opening_wrist_angle_change_025s__wr_y')
+        config = replace(self.config, source='both', post_opening_window_seconds=.5)
+        result = extract_episode_features(self.path, config, feature_names=names)
+        np.testing.assert_allclose(list(result.values()), [-.5, .5])
 
     def test_pre_opening_tracking_error_uses_arm_and_excludes_opening_start(self):
         t = self.df['timestamp']

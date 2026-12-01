@@ -48,6 +48,8 @@ def axis_label(name, config):
         suffix = ' (m/s)'
     elif name.endswith(('_height_m', '_height_change_m')):
         suffix = ' (m)'
+    elif name.startswith('post_opening_wrist_angle_change_025s__') and unit:
+        suffix = f' ({unit})'
     elif name.endswith('_s') or name.startswith('stage_duration_s__'):
         suffix = ' (s)'
     elif unit:

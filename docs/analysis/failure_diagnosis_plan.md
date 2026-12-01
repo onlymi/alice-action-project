@@ -41,6 +41,8 @@
 
 [두 쌍의 개방 구간 대조 기록](../../outputs/analysis/opening_alignment_28_27_45_46/findings.md) · [Development 개방 검출 결과](../../outputs/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_events.csv) · [경계 주변 진행도](../../outputs/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_progress_samples.csv)
 
+후속 진단에서는 `opening_finger_crossings.csv`에 공통 개방 이후 손가락별 시작 기준 최초 초과, 완료 기준 최초 도달, 유지 완료의 시작 시각을 저장합니다. `opening_wrist_angle_changes.csv`에는 손목 3축의 개방 중과 완료 직후 0.25초의 부호 있는 변화량을 기록합니다. 둘 다 기존 진단 CSV와 함께 저장되며 `both`에서는 state를 관찰합니다. [Development 40개 비교](../../outputs/analysis/opening_finger_wrist_diagnostics/findings.md)
+
 ### 3. 손가락 진행속도가 놓치는 움직임 확인
 
 순 개방 진행속도는 `(완료 진행도 − 시작 진행도) / 개방 시간`입니다. 시작과 끝의 값이 같으면, 중간에 열렸다가 되닫힌 경우도 같은 값이 될 수 있습니다.

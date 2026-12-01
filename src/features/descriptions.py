@@ -41,6 +41,9 @@ def describe_feature(name, config):
     group = {'wrist': '손목', 'arm': '팔', 'wrist_and_arm': '손목+팔'}[config['post_velocity_group']]
     before = f'개방 시작 직전 {pre}초'
     after = f'개방 완료 후 {post}초'
+    if name.startswith('post_opening_wrist_angle_change_025s__'):
+        joint = name.removeprefix('post_opening_wrist_angle_change_025s__')
+        return f'{joint} 손목 각도의 개방 완료 0.25초 후 값에서 완료 시점 값을 뺀 부호 있는 변화량. 끝점 선형 보간. 단위: {unit}.'
     if name.startswith(('opening_start_wrist_position__', 'opening_complete_wrist_position__')):
         prefix = 'opening_start_wrist_position__' if name.startswith('opening_start_') else 'opening_complete_wrist_position__'
         when = '시작' if name.startswith('opening_start_') else '완료'
