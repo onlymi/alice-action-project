@@ -1,0 +1,87 @@
+"""보고서에서 사용하는 특징 의미와 실제 관찰 구간 설명."""
+
+
+def describe_feature(name, config):
+    if name == 'thumb_initial_opening_duration_s':
+        return f'공통 개방 시작~완료 안에서 엄지 굽힘(hand_thumb_p)이 처음 시작 기준({config["opening_start_ratio"]})을 초과한 샘플부터 처음 완료 기준({config["opening_complete_ratio"]}) 이상인 샘플까지 시간. 유지 조건 없이 첫 도달, 보간 없음, 같은 샘플이면 0초.'
+    if name == 'thumb_opening_max_reversal':
+        return '공통 개방 시작~완료의 엄지 굽힘 진행도에서 max(이전까지 최고 진행도−현재 진행도). 누적 감소량 합이 아닌 최대 되돌림, 무차원, 진행도 클리핑 없음.'
+    if name == 'thumb_completion_delay_s':
+        return f'공통 개방 시작 이후 엄지 굽힘의 최초 완료 유지 구간 시작 시각 − 다른 검출 손가락 최초 완료 유지 구간 시작 시각의 산술 평균. 기준 {config["opening_complete_ratio"]}, 유지 {config["opening_hold_seconds"]}초, 양수는 엄지가 늦음. 이후 되닫혀도 최초 유지 완료를 사용, 단위 초.'
+    if name in ('opening_start_elbow_height_m', 'opening_start_wrist_height_m'):
+        point = '팔꿈치(el_p 관절 원점)' if 'elbow' in name else '손목(wr_y 관절 원점)'
+        return f'개방 시작 시 {point}의 URDF FK 위치. torso_link 기준 Z 성분, 단위 m. 바닥·상자 기준 아님; 몸통 움직임 미반영.'
+    if name in ('opening_elbow_linear_speed_m_s', 'opening_wrist_linear_speed_m_s'):
+        point = '팔꿈치' if 'elbow' in name else '손목'
+        return f'개방 시작~완료 동안 torso_link 기준 {point} FK 위치의 구간별 유클리드 이동거리 합/시간. 경계 선형 보간, 단위 m/s. 샘플 간 공간 궤적을 직선 근사.'
+    if name == 'opening_complete_wrist_height_m':
+        return '개방 완료 시각의 손목(wr_y 관절 원점) FK 높이. torso_link 기준 Z 성분, 단위 m.'
+    if name == 'opening_wrist_height_change_m':
+        return 'torso_link 기준 손목의 개방 완료 높이에서 시작 높이를 뺀 값. 양수면 올라갔고 음수면 내려갔음. 단위 m.'
+    if name.startswith('opening_mean_finger_progress_rate__'):
+        return f'{name.removeprefix("opening_mean_finger_progress_rate__")}: [r(완료)−r(시작)]/개방 시간, r=(위치−닫힘)/(열림−닫힘). 부호 유지, 역방향은 음수, 단위 1/s. 평균 절댓값 각속력과 다름.'
+    if name == 'opening_mean_four_finger_progress_rate':
+        return '공통 개방 시작~완료 동안 검지·중지·소지·약지의 순 개방 진행속도 산술 평균. 단위 1/s.'
+    if name == 'opening_thumb_minus_four_finger_progress_rate':
+        return '개방 중 엄지 굽힘의 순 개방 진행속도에서 검지·중지·소지·약지의 평균을 뺀 값. 양수면 엄지의 순 개방이 더 빠름. 단위 1/s.'
+    unit = config['position_unit']
+    pre = config['pre_opening_window_seconds']
+    post = config['post_opening_window_seconds']
+    group = {'wrist': '손목', 'arm': '팔', 'wrist_and_arm': '손목+팔'}[config['post_velocity_group']]
+    before = f'개방 시작 직전 {pre}초'
+    after = f'개방 완료 후 {post}초'
+    if name.startswith(('opening_start_wrist_position__', 'opening_complete_wrist_position__')):
+        prefix = 'opening_start_wrist_position__' if name.startswith('opening_start_') else 'opening_complete_wrist_position__'
+        when = '시작' if name.startswith('opening_start_') else '완료'
+        return f'개방 {when} 시각의 {name.removeprefix(prefix)} 손목 관절 위치. 부호 유지, 위치는 선형 보간. 단위: {unit}.'
+    if name.startswith('opening_complete_finger_progress__'):
+        return f'전체 손가락 개방 완료 유지 구간의 시작 시각에서 {name.removeprefix("opening_complete_finger_progress__")}의 (위치−닫힘)/(열림−닫힘). 무차원, 0~1로 자르지 않음.'
+    if name in ('opening_wrist_speed_iqr', 'opening_arm_speed_iqr'):
+        part = '손목' if name == 'opening_wrist_speed_iqr' else '팔'
+        return f'개방 시작~완료와 겹치는 기록 간격에서 {part} 관절별 절댓값 속력의 Q75−Q25를 계산한 뒤 관절 간 평균. 기록 간격은 동일 가중치. 단위: {unit}/s.'
+    if name in ('opening_wrist_speed', 'opening_arm_speed'):
+        part = '손목' if name == 'opening_wrist_speed' else '팔'
+        return f'개방 시작~완료 동안 {part} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.'
+    if name in ('post_opening_peak_wrist_speed', 'post_opening_peak_arm_speed'):
+        part = '손목' if name == 'post_opening_peak_wrist_speed' else '팔'
+        return f'개방 완료 후 {config.get("post_opening_peak_window_seconds")}초와 겹치는 기록 구간에서 {part} 모든 관절의 최대 절댓값 속력. 샘플 간 차분 근사, 단위: {unit}/s.'
+    if name.startswith('pre_opening_mean_finger_position__'):
+        suffix = name.removeprefix('pre_opening_mean_finger_position__')
+        return f'{before}, {suffix} 관절 위치를 시간에 대해 적분한 뒤 관찰 시간으로 나눈 평균 위치. 경계는 선형 보간하며 부호를 유지합니다. 단위: {unit}.'
+    if name.startswith('pre_opening_mean_finger_speed__'):
+        suffix = name.removeprefix('pre_opening_mean_finger_speed__')
+        return f'{before}, {suffix} 관절의 시간 가중 평균 절댓값 속력. 관찰 구간과 겹치는 기록 구간의 시간만 반영합니다. 단위: {unit}/s.'
+    if name == 'pre_opening_mean_finger_speed':
+        suffixes = config['finger_joint_suffixes']
+        return f'{before}, 설정된 손가락 {len(suffixes)}개({", ".join(suffixes)})의 관절별 시간 가중 평균 절댓값 속력을 동일 가중치로 평균. 단위: {unit}/s.'
+    for kind, rule in (
+        ('mean', '관절별 시간 가중 평균 절댓값 각가속도의 관절 간 평균'),
+        ('max', '해당 관절과 시간 구간 전체에서 최대 절댓값 각가속도'),
+    ):
+        prefix = f'pre_opening_{kind}_abs_acceleration__'
+        if name.startswith(prefix):
+            part = name.removeprefix(prefix)
+            return f'{before}에 완전히 포함된 기록 간격의 중점 속도를 차분. {part}: {rule}. 단위: {unit}/s².'
+    descriptions = {
+        'opening_duration_s': '개방 완료 시각 − 시작 시각. 단위: 초.',
+        'post_opening_wrist_speed': f'{after}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_arm_speed': f'{after}, 팔 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_joint_speed': f'{after}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_joint_speed': f'{before}, {group} 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_wrist_speed': f'{before}, 손목 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'pre_opening_arm_speed': f'{before}, 팔 관절별 시간 가중 평균 절댓값 속력의 관절 간 평균. 단위: {unit}/s.',
+        'post_opening_max_joint_speed': f'{after}, {group}의 모든 구간·관절 중 최대 절댓값 속력. 단위: {unit}/s.',
+        'post_opening_joint_travel': f'{after}, {group} 관절별 누적 절대 이동량의 관절 간 평균. 단위: {unit}. 같은 부위 평균 속력 × 관찰 길이와 동일.',
+        'finger_completion_spread_s': '손가락별 완료 유지 조건을 만족한 최초 시각의 최대 − 최소. 단위: 초.',
+        'opening_progress_reversal': '개방 시작~완료 사이 손가락별 진행도 감소량 합계의 평균. 무차원.',
+        'pre_opening_still_duration_s': f'에피소드 시작~개방 시작 범위에서, 개방 직전 {group}의 모든 관절이 정지 속력 기준 이하로 연속 유지된 시간. pre 창 길이로 제한하지 않음. 단위: 초.',
+        'post_opening_mean_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도를 중점에 배치하여 차분. {group} 관절별 시간 가중 평균 절댓값 가속도의 평균. 단위: {unit}/s².',
+        'post_opening_max_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도의 중점 차분으로 구한 {group} 최대 절댓값 가속도. 단위: {unit}/s².',
+        'tracking_error_mae': f'개방 시작~완료 샘플에서 {group}의 action − state 절댓값 평균. 단위: {unit}.',
+        'tracking_error_max_abs': f'개방 시작~완료 샘플에서 {group}의 action − state 최대 절댓값. 단위: {unit}.',
+        'opening_joint_velocity_std': f'{before}~{after}, {group} 관절별 부호 있는 속도의 시간 가중 표준편차 평균. 단위: {unit}/s.',
+    }
+    if name.startswith('stage_duration_s__'):
+        stage = name.removeprefix('stage_duration_s__')
+        return f'단계 주석 컬럼 {config["stage_column"]}에서 {stage}로 표시된 샘플부터 다음 샘플까지의 시간 합. 단위: 초.'
+    return descriptions.get(name, '사용자 정의 특징: 추출 구현에서 계산 정의를 확인하세요.')

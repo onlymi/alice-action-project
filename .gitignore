@@ -25,3 +25,6 @@ dist/
 *.pt
 
 /alice_m1_urdf/meshes/
+# 개인 실험 설정 (공유 템플릿은 추적)
+/experiment.local.json
+/experiment.*.local.json

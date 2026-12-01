@@ -1,0 +1,216 @@
+# 특징 선택과 계산 기준
+
+특징 이름은 `experiment.local.json`의 단독 `feature_names` 또는 batch 그룹의 `features`에 지정합니다.
+[설정 파일](local_experiment_config.md) · [batch 비교](batch_cv_usage.md) · [산점도](feature_scatter_usage.md)
+전체 선택 목록은 [프로젝트 README](../README.md#추가-동작-특징-선택), 구현 구조는 [features 패키지](../src/features/README.md)를 참고하세요.
+
+## 공통 시간·부위·단위
+
+- 개방 시작은 닫힘을 관측한 뒤 하나 이상의 검출 손가락이 시작 기준을 초과한 샘플입니다.
+- 완료는 모든 검출 손가락이 완료 기준 이상으로 유지되기 시작한 샘플입니다. 유지가 끝난 시각과 다릅니다.
+- `pre_opening_window_seconds`: 개방 **시작 직전**의 관찰 시간.
+- `post_opening_window_seconds`: 개방 **완료 후**의 평균 속력·일반 최대 속력 등 관찰 시간.
+- `post_opening_peak_window_seconds`: 부위별 직후 최대 속력 전용 시간. 해당 특징을 사용할 때 지정합니다.
+- 이름에 `wrist`·`arm`이 있는 평균/최대 속력은 그 부위를 사용합니다. 일반 `joint` 특징은 `post_velocity_group`을 따릅니다.
+- 평균 절댓값 각속력은 구간별 `|Δ관절각|/Δt`를 겹침 시간으로 가중 평균한 후 관절 사이에서 평균합니다. rad/s이며 공간 이동 속력(m/s)과 다릅니다.
+- 최대 속력은 관찰 구간의 **모든 관절·시간 중 최대 절댓값**입니다. 관절별 최대의 평균이 아닙니다.
+- 관찰 구간 전체가 없거나 개방이 검출되지 않으면 0으로 대체하지 않고 오류를 냅니다.
+
+같은 부위·구간에서는 누적 이동량 = 평균 절댓값 속력 × 관찰 시간입니다. 중복 선택은 금지됩니다.
+`post_opening_max_joint_speed`와 부위별 `post_opening_peak_*_speed`도 부위와 시간이 같으면 같은 값이므로 하나만 선택하세요.
+
+## 개방 전 손가락 평균 위치
+
+
+손가락이 열리기 시작하기 직전의 설정한 시간 동안 각 손가락 관절의 평균 위치를 계산합니다.
+`feature_config.pre_opening_window_seconds`가 2이면 개방 시작 2초 전부터 시작 시각까지 사용합니다.
+평균은 위치를 시간에 대해 적분한 값을 관찰 시간으로 나눈 **시간 가중 평균**입니다.
+기록 사이 위치는 선형으로 변한다고 가정하고 관찰 구간 경계는 보간합니다.
+음수 위치를 절댓값으로 바꾸거나 개방 진행률로 정규화하지 않습니다.
+단위는 입력 관절 위치와 같으며, 손끝의 공간 좌표나 접촉 여부를 직접 측정하는 특징이 아닙니다.
+
+### 평균 위치 5개를 포함한 입력 예시
+
+`experiment.local.json`의 `feature_names`를 다음과 같이 선택합니다.
+
+```json
+"feature_names": [
+  "pre_opening_arm_speed",
+  "pre_opening_wrist_speed",
+  "pre_opening_mean_finger_position__hand_index",
+  "pre_opening_mean_finger_position__hand_middle",
+  "pre_opening_mean_finger_position__hand_pinky",
+  "pre_opening_mean_finger_position__hand_ring",
+  "pre_opening_mean_finger_position__hand_thumb_p",
+  "post_opening_arm_speed",
+  "post_opening_wrist_speed"
+]
+```
+
+기존 `feature_config`의 다른 설정은 유지하고 `pre_opening_window_seconds`를 2로 지정하세요.
+이 예시는 선택 가능한 조합이며 현재 로컬 설정이 이 조합이라는 뜻은 아닙니다.
+
+```bash
+.venv/bin/python -m training cv
+```
+
+손가락을 각각 넣으므로 총 **9개 입력 특징**이며 단독 결과는 `custom/9_features/모델명/`에 저장됩니다.
+모델은 로컬 `model` 항목에서 직접 선택해야 합니다. 위 배열을 `batch.feature_groups`의 원하는
+그룹 값으로 넣으면 비교 실행에서도 사용할 수 있습니다. 기존 batch 그룹은 자동 변경하지 않습니다.
+
+### 손가락 선택과 입력 종류
+
+| 특징 끝부분 | 관절 |
+|---|---|
+| `hand_index` | 검지 |
+| `hand_middle` | 중지 |
+| `hand_pinky` | 소지 |
+| `hand_ring` | 약지 |
+| `hand_thumb_p` | 엄지 굽힘 축 |
+
+특징 끝부분은 `finger_joint_suffixes`에 설정된 관절 중에서 선택해야 합니다.
+설정에 없는 관절은 조용히 대체하지 않고 오류로 처리합니다.
+`hand_thumb_y`는 현재 개방 판정의 손가락 목록에서 제외되어 있어 위 조합에도 포함하지 않습니다.
+
+로컬 실행은 `source`와 `hand`에 지정된 입력을 사용합니다.
+추출 API에서 개방 입력을 따로 지정한 경우에는 `opening_source`와 같은 손가락 기록을 사용합니다.
+`post_velocity_group`은 손가락 평균 위치 계산에 영향을 주지 않습니다.
+
+개방 시작을 찾지 못하거나, 개방 시작 전에 2초의 기록이 확보되지 않으면 오류입니다.
+손가락 위치만 선택했을 때는 개방 완료 후 관찰 구간 길이를 확보할 필요가 없습니다.
+다만 기존 공통 추출 정책에 따라 개방 완료 자체는 탐지되어야 합니다.
+
+평균 위치가 거의 동일하게 나오는 관절은 이번 데이터에서 분류 정보가 적을 수 있습니다.
+실험 결과의 특징 CSV와 모든 특징 쌍 산점도로 분포를 확인하세요.
+
+
+## 높이·공간 이동 속력·손가락 개방 진행속도
+
+기존 관절 평균 각속력(rad/s)과 별도의 특징입니다. 손목 관절각을 높이로 대체해 해석하지 않습니다.
+
+### 기준 좌표계와 지점
+
+`alice_m1_urdf/alice_m1.urdf`의 joint origin xyz/rpy와 joint axis로 순기구학을 계산합니다.
+URDF 변환 순서는 `부모 변환 × origin(translation, Rz·Ry·Rx) × 관절축 회전`입니다.
+
+- 기준: **torso_link**, Z축을 높이 축으로 사용. 몸통 좌표계에서의 상대 높이입니다.
+- 팔 지점: `l_el_p` 또는 `r_el_p` 관절 원점(팔꿈치).
+- 손목 지점: `l_wr_y` 또는 `r_wr_y` 관절 원점. 손끝이나 물병 중심이 아닙니다.
+- 길이 단위 m. 어깨·팔꿈치 관절값은 rad여야 하며 CSV 부호·영점이 URDF 정의와 일치한다는 전제가 있습니다.
+- torso 자세·이동은 포함하지 않습니다. 데이터에 몸통 관절이나 외부 기준 정보가 없으므로 바닥·상자 기준 높이는 계산하지 않습니다.
+- 음수 높이는 torso 원점 아래라는 의미이며 잘못된 값이라는 뜻은 아닙니다.
+- FK는 집계용 `post_velocity_group`과 무관하게 실제 URDF 경로 관절을 사용합니다. FK에서 필요한 값이 없으면 0으로 채우지 않고 오류를 냅니다.
+
+### 특징 이름과 계산식
+
+| 이름 | 계산 |
+|---|---|
+| `opening_start_elbow_height_m` | 개방 시작 시 팔꿈치 FK 위치의 Z, m |
+| `opening_start_wrist_height_m` | 개방 시작 시 손목 FK 위치의 Z, m |
+| `opening_complete_wrist_height_m` | 개방 완료 시 손목 FK 위치의 Z, m |
+| `opening_wrist_height_change_m` | 완료 높이 − 시작 높이. 양수는 상승, 음수는 하강. 단위 m |
+| `opening_elbow_linear_speed_m_s` | 개방 시작~완료의 팔꿈치 이동거리 합 / 소요 시간, m/s |
+| `opening_wrist_linear_speed_m_s` | 개방 시작~완료의 손목 이동거리 합 / 소요 시간, m/s |
+| `opening_mean_finger_progress_rate__hand_index` | 검지의 순 개방 진행속도, 1/s |
+| `opening_mean_finger_progress_rate__hand_middle` | 중지의 순 개방 진행속도, 1/s |
+| `opening_mean_finger_progress_rate__hand_pinky` | 소지의 순 개방 진행속도, 1/s |
+| `opening_mean_finger_progress_rate__hand_ring` | 약지의 순 개방 진행속도, 1/s |
+| `opening_mean_finger_progress_rate__hand_thumb_p` | 엄지 굽힘의 순 개방 진행속도, 1/s |
+| `opening_mean_finger_progress_rate__hand_thumb_y` | 엄지 회전의 순 개방 진행속도, 1/s. 별도 닫힘·열림 보정 필요 |
+
+공간 평균 이동 속력은 프레임별 FK 위치 `p_i`에 대해 다음과 같습니다.
+
+```text
+Σ(||p_(i+1) − p_i|| × 해당 기록 구간의 관찰 시간 겹침 비율) / (완료 − 시작)
+```
+
+각 기록 구간의 공간 경로를 직선으로 근사합니다. 시작점에서 끝점까지의 변위 크기만 나누는 방식이 아니므로 왕복 이동도 반영됩니다.
+
+손가락 진행속도는 다음과 같습니다.
+
+```text
+r(t) = (q(t) − q_closed) / (q_open − q_closed)
+특징 = [r(완료) − r(시작)] / (완료 − 시작)
+```
+
+부호를 유지한 **순 진행속도**입니다. 개방 방향은 양수, 닫힘 방향은 음수이며 왕복 움직임은 상쇄될 수 있습니다.
+단위는 rad/s가 아니라 **1/s**입니다. 시간 구간 전체에서 변화율을 평균하면 이 끝점 차분과 같습니다.
+기존 `pre_opening_mean_finger_speed`는 개방 전 평균 절댓값 각속력(rad/s)이므로 다른 특징입니다.
+
+개방 시작·완료는 기존 `finger_joint_suffixes`의 검출 기준을 그대로 사용합니다.
+엄지 회전을 새 특징으로 선택해도 완료 판정에 자동 추가하지 않습니다.
+그 관절의 닫힘·열림 기준은 `feature_config.closed_positions`와 `open_positions`에 별도로 넣어야 합니다.
+현재 수동 보정에는 `hand_thumb_y` 기준이 없으므로, 실제 동작을 확인한 값 없이 해당 특징을 선택하면 오류가 납니다.
+값을 0 또는 URDF 끝점으로 임의 대체하지 않습니다.
+
+### 첫 비교
+
+기존 5개를 유지하고 새 묶음을 하나씩 추가합니다. `feature_names` 또는 batch 그룹의 `features`에 추가하세요.
+
+```json
+"feature_names": [
+  "post_opening_wrist_speed",
+  "post_opening_arm_speed",
+  "pre_opening_arm_speed",
+  "pre_opening_mean_finger_speed",
+  "tracking_error_mae",
+  "opening_start_elbow_height_m",
+  "opening_start_wrist_height_m"
+]
+```
+
+이 예시는 높이 2개를 추가한 7개 입력입니다. 공간 속력 비교는 마지막 두 항목을
+`opening_elbow_linear_speed_m_s`, `opening_wrist_linear_speed_m_s`로 바꿉니다.
+엄지 비교는 기존 5개에 `opening_mean_finger_progress_rate__hand_thumb_p`만 추가한 6개로 시작할 수 있습니다.
+
+```bash
+.venv/bin/python src/train_baseline.py cv
+```
+
+Development에서 먼저 증강 없이 비교한 후 필요하면 그룹별 증강을 비교합니다. 기존 Test를 다시 평가하지 않습니다.
+개방 구간이 한 프레임 간격 정도로 짧으면 속력·진행속도의 표본 해상도가 낮으므로 시계열과 함께 해석하세요.
+
+### 엄지 초기 열림·되돌림·상대 완료 시각
+
+다음 세 특징은 **엄지 굽힘 `hand_thumb_p`**를 대상으로 합니다. 엄지 회전 `hand_thumb_y`와 합치지 않습니다.
+기존 개방 검출 설정에 `hand_thumb_p`가 포함되어 있어야 합니다. 계산은 개방 검출과 같은 source·닫힘/열림 보정을 사용합니다.
+
+| 특징 | 계산 |
+|---|---|
+| `thumb_initial_opening_duration_s` | 공통 시작~완료 안에서 엄지가 처음 시작 기준을 초과한 샘플부터 처음 완료 기준에 도달한 샘플까지 시간(초) |
+| `thumb_opening_max_reversal` | 같은 구간의 엄지 진행도에서 `max(이전까지 최고 진행도 − 현재 진행도)` |
+| `thumb_completion_delay_s` | 엄지의 최초 유지 완료 시각 − 다른 검출 손가락의 최초 유지 완료 시각 평균(초) |
+
+- 첫 특징은 **첫 도달**을 측정하며 완료 유지 조건을 적용하지 않습니다. 초기 열림 후 재닫힘이 있어도 첫 도달 시각을 씁니다.
+- 시작·완료 비율은 `opening_start_ratio`, `opening_complete_ratio`를 따릅니다(현재 0.1·0.9). 시각은 보간하지 않아 한 프레임에서 두 기준을 넘으면 0초입니다. 이것은 실제 동작 시간이 정확히 0초라는 뜻이 아닙니다.
+- 최대 되돌림은 감소량 누적합과 다릅니다. 진행도 `0.2→1.0→0.8→1.0→0.8`의 값은 0.2이며 0.4가 아닙니다. 진행도는 0~1로 잘라내지 않습니다.
+- 상대 완료 시각은 양수면 엄지가 늦고, 음수면 빠릅니다. 다른 손가락은 `finger_joint_suffixes` 중 `hand_thumb_p`를 제외한 관절입니다.
+- 완료는 각 손가락이 완료 기준 이상을 `opening_hold_seconds`만큼 처음 유지한 구간의 시작 시각입니다. 이후 다시 닫혀도 최초 유지 완료를 사용합니다. 전체 손가락이 최종적으로 동시에 유지된 시각과는 다를 수 있습니다.
+- 유지 확인은 공통 완료 시각+유지 시간에 도달한 첫 기록 샘플까지만 사용합니다. 다른 동작의 나중 개방을 찾지 않습니다.
+
+기존 5개에 이 세 항목을 추가하면 입력 8개입니다. 우선 하나씩 또는 세 개 묶음으로 Development CV에서 비교할 수 있습니다.
+
+```json
+"feature_names": [
+  "pre_opening_arm_speed",
+  "pre_opening_mean_finger_speed",
+  "tracking_error_mae",
+  "post_opening_wrist_speed",
+  "post_opening_arm_speed",
+  "thumb_initial_opening_duration_s",
+  "thumb_opening_max_reversal",
+  "thumb_completion_delay_s"
+]
+```
+
+## 개방 시작 전 각가속도
+
+`pre_opening_mean_abs_acceleration__부위`와 `pre_opening_max_abs_acceleration__부위`를
+선택할 수 있습니다. 부위는 `arm`, `wrist`, `finger`(설정된 손가락 전체)
+또는 설정된 개별 손가락 이름(예를 들어 `hand_thumb_p`)입니다.
+
+`pre_opening_window_seconds`로 지정한 개방 직전 구간에 완전히 포함되는 기록 간격만
+사용합니다. 각 간격의 관절 속도를 중점에 배치하고 인접 속도 차이를 중점 간 시간으로
+나눕니다. 평균은 관절별 절댓값을 시간 가중 평균한 뒤 관절끼리 평균합니다.
+최대는 해당 관절·시간 전체에서 가장 큰 절댓값입니다. 입력이 rad이면 단위는 rad/s²입니다.
+온전한 기록 간격이 두 개 미만이면 계산 오류를 표시합니다.
