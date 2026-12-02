@@ -24,10 +24,10 @@ def main() -> None:
 
     parser.add_argument(
         "mode",
-        choices=["cv", "test", "batch-cv"],
+        choices=["cv", "test", "batch-cv", "nested-cv", "saved-test"],
         help=(
             "cv: 5-fold 학습·검증 / "
-            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교"
+            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교 / nested-cv: 중첩 CV"
         ),
     )
 
@@ -38,7 +38,31 @@ def main() -> None:
     parser.add_argument("--feature-groups", nargs="+", help="batch-cv에서 사용할 그룹 키")
     parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
     parser.add_argument("--oof-reference", help="cv 및 batch-cv의 기준 oof_predictions.csv 경로")
+    parser.add_argument('--model-file', type=Path, help='saved-test로 평가할 신뢰하는 model.joblib')
+    parser.add_argument('--test-manifest', type=Path, help='saved-test의 Test 목록, 생략 시 data/splits/test.csv')
     args = parser.parse_args()
+    if args.mode == 'saved-test':
+        if args.model_file is None:
+            parser.error('saved-test에는 --model-file이 필요합니다.')
+        if any(v is not None for v in (args.model, args.models, args.feature_groups, args.oof_reference)):
+            parser.error('saved-test는 저장된 모델 설정을 사용합니다.')
+        from .saved_test import evaluate_saved_model
+        try:
+            evaluate_saved_model(runner, args.model_file, args.test_manifest or runner.SPLIT_DIR / 'test.csv')
+        except (ValueError, OSError, KeyError) as exc:
+            parser.error(str(exc))
+        return
+    if args.model_file is not None or args.test_manifest is not None:
+        parser.error('--model-file과 --test-manifest는 saved-test 전용입니다.')
+    if args.mode == "nested-cv":
+        if any(value is not None for value in
+               (args.model, args.models, args.feature_groups, args.oof_reference)):
+            parser.error("nested-cv 후보는 nested_cv 설정에서 지정하세요.")
+        from nested_cv.runner import run_nested_cv
+        try:
+            raise SystemExit(run_nested_cv(runner))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
     if args.mode == "test" and args.oof_reference is not None:
         parser.error("--oof-reference는 cv와 batch-cv에서만 사용할 수 있습니다.")
     reference: Path | None = None

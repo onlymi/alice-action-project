@@ -85,5 +85,12 @@
   "scatter": {
     "group": "",
     "model": ""
+  },
+  "nested_cv": {
+    "inner_splits": 4,
+    "selection_metric": "balanced_accuracy",
+    "seed": 42,
+    "feature_groups": {},
+    "models": {}
   }
 }
