@@ -59,6 +59,7 @@ cp -n experiment.example.json experiment.local.json
 는 각 입력에서 지정한 특징 하나씩과 공통 추종 오차 한 열을 사용합니다.
 접두사 없는 관절 특징을 같은 목록에 넣으면 두 입력의 값이 각각 별도 열로 추가됩니다.
 공통 특징은 접두사 없이 선택합니다.
+단일 입력 모드에서도 현재 입력과 같은 접두사를 쓸 수 있습니다. 예를 들어 `source: "state"`는 `state__pre_opening_arm_speed`를 읽습니다.
 
 ### 기준 OOF와 에피소드별 비교
 

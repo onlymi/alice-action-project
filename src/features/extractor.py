@@ -10,7 +10,7 @@ from .config import FeatureConfig
 from .episode import load_episode
 from .events import OpeningEvent, detect_opening
 from .extended import absolute_acceleration, extended_features
-from .inputs import SOURCES, active_motion_feature_names, split_motion_feature_name
+from .inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
 from .release import is_release_feature, release_features
 from .spatial import is_spatial_feature, spatial_features
 from .thumb import THUMB_FEATURES, thumb_features
@@ -36,9 +36,15 @@ def extract_episode_features(
     )
     config.validate_feature_selection(names)
     if config.source != "both":
-        return _extract_single_source(
-            path, config, names, opening_source=opening_source, velocity_source=velocity_source,
+        base_names = single_source_motion_feature_names(names, config.source)
+        if base_names != names and any(
+            source is not None and source != config.source for source in (opening_source, velocity_source)
+        ):
+            raise ValueError("입력 접두사가 있는 특징은 다른 opening_source 또는 velocity_source와 함께 지정할 수 없습니다.")
+        values = _extract_single_source(
+            path, config, base_names, opening_source=opening_source, velocity_source=velocity_source,
         )
+        return {name: values[base] for name, base in zip(names, base_names)}
     if opening_source is not None or velocity_source is not None:
         raise ValueError('source="both"에서는 opening_source와 velocity_source를 따로 지정할 수 없습니다.')
 

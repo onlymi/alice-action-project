@@ -17,7 +17,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from features.config import FEATURE_NAMES, FEATURE_CONFIG
-from features.inputs import SOURCES, active_motion_feature_names, split_motion_feature_name
+from features.inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
 from models import MODEL_CONFIG, create_model, model_metadata
 from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
 
@@ -153,7 +153,10 @@ def validate_feature_settings() -> None:
                 if names:
                     FEATURE_CONFIG.validate_feature_selection(names)
         else:
-            FEATURE_CONFIG.validate_feature_selection(ACTIVE_FEATURE_NAMES)
+            names = single_source_motion_feature_names(ACTIVE_FEATURE_NAMES, FEATURE_CONFIG.source)
+            if "statistics" in names or reserved_names.intersection(names):
+                raise ValueError("통계 특징은 단독으로 선택하고 결과 저장용 이름은 사용하지 마세요.")
+            FEATURE_CONFIG.validate_feature_selection(names)
         FEATURE_CONFIG.validate_opening_calibration()
 
 

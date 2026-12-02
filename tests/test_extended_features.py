@@ -252,6 +252,17 @@ class ExtendedFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '컬럼'):
             self.extract(('tracking_error_mae',))
 
+    def test_single_source_accepts_matching_feature_prefix(self):
+        base = 'pre_opening_arm_speed'
+        for source, other in (('state', 'action'), ('action', 'state')):
+            with self.subTest(source=source):
+                config = replace(self.config, source=source)
+                name = f'{source}__{base}'
+                actual = extract_episode_features(self.path, config, feature_names=(name,))
+                self.assertAlmostEqual(actual[name], 2.0)
+                with self.assertRaisesRegex(ValueError, '입력이 다릅니다'):
+                    extract_episode_features(self.path, config, feature_names=(f'{other}__{base}',))
+
     def test_opening_diagnostics_saves_success_and_missing_start(self):
         from features.opening_diagnostics import save_opening_diagnostics
 
