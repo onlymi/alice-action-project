@@ -93,13 +93,14 @@
 | `opening_palm_vertical_velocity_mean` | `(p_z(t_c) − p_z(t_s))/(t_c − t_s)`, m/s. 양수 상승, 음수 하강. 개방 시간이 0이면 오류 |
 | `post_opening_palm_horizontal_displacement_m` | `norm(p_xy(t_c + T) − p_xy(t_c))`, m. T는 `post_opening_window_seconds`. 왕복 거리가 아닌 순변위 |
 | `opening_finger_midpoint_spread_s` | 검출용 각 손가락 진행도의 첫 0.5 상승 통과 시각 최대 − 최소, 초 |
-| `palm_motion_onset_relative_to_opening_complete_s` | 손바닥 이동 시작 − 개방 완료, 초. 음수는 완료 전 이동, 양수는 완료 후 이동 |
+| `palm_motion_onset_detected` | 이동 시작 검출 시 1, 미검출 시 0. 무차원 |
+| `palm_motion_onset_relative_to_opening_complete_s` | 손바닥 이동 시작 − 개방 완료, 초. 음수는 완료 전 이동, 양수는 완료 후 이동. 미검출은 0으로 채움 |
 
 기울기 기준 축은 `palm_tilt_axis`에 `"x"`, `"y"`, `"z"` 중 선택합니다. 선택한 손바닥 프레임의 **양의 로컬 축**이며 기본 선택은 없습니다. URDF의 고정 hand 변환까지 반영합니다. `"z"`는 손바닥 프레임 +Z를 사용한다는 의미이며, 실제 손바닥 법선·물병 축과 같다는 보장은 없습니다. 로봇 시각화와 대조하여 고정하세요. 시작·완료는 실제 샘플 시각이므로 해당 회전행렬을 직접 사용합니다.
 
 50% 통과는 `finger_joint_suffixes`와 기존 열림·닫힘 보정을 사용합니다. 공통 시작 직전 한 샘플부터 공통 완료까지에서 `<0.5 → >=0.5`인 첫 상승 통과를 찾고 두 샘플 사이를 선형 보간합니다. 재닫힘 뒤 재통과는 무시하며 유지 시간은 적용하지 않습니다. 한 손가락이라도 상승 통과를 확인할 수 없으면 오류입니다. 진행도가 시작 샘플에서 크게 뛰면 보간 시각이 공통 시작보다 앞설 수 있습니다. thumb_y는 목록에 넣고 보정한 경우에만 포함됩니다.
 
-이동 시작은 `[t_s − pre_opening_window_seconds, t_c + post_opening_window_seconds]` 전체에서 찾습니다. 샘플 간 FK 공간 속력 `norm(Δp)/Δt`가 `palm_motion_speed_threshold_m_s`를 **초과**한 상태가 `palm_motion_hold_seconds` 이상 연속 지속되는 첫 구간의 시작입니다. 실제 겹침 시간으로 유지 길이를 계산하며 시작 시각은 기록 간격의 왼쪽 경계입니다. 먼저 기준 이하 속력의 구간을 관측해야 합니다. 왼쪽 경계에서 이미 움직이는 경우 해당 진행 중 움직임은 제외하고, 정지 후 다음 움직임을 찾습니다. 관찰 구간 부족·미검출은 오류로 표시하고 0이나 음수 센티널로 대체하지 않습니다.
+이동 시작은 `[t_s − pre_opening_window_seconds, t_c + post_opening_window_seconds]` 전체에서 찾습니다. 샘플 간 FK 공간 속력 `norm(Δp)/Δt`가 `palm_motion_speed_threshold_m_s`를 **초과**한 상태가 `palm_motion_hold_seconds` 이상 연속 지속되는 첫 구간의 시작입니다. 실제 겹침 시간으로 유지 길이를 계산하며 시작 시각은 기록 간격의 왼쪽 경계입니다. 먼저 기준 이하 속력의 구간을 관측해야 합니다. 왼쪽 경계에서 이미 움직이는 경우 해당 진행 중 움직임은 제외하고, 정지 후 다음 움직임을 찾습니다. 미검출은 검출 여부 0과 상대 시각 0으로 반환합니다. 검출 여부와 상대 시각을 **같은 source의 한 쌍으로 반드시 선택**해야 하며 단독 선택은 오류입니다. `(1, 0)`은 완료와 동시 검출, `(0, 0)`은 미검출로 구별합니다. 이때 기준 이하를 관측하지 못한 경우와 지속 조건을 만족한 재이동이 없는 경우는 모두 미검출입니다. 구간 부족, 설정 누락, 잘못된 입력은 그대로 오류이며 미검출로 숨기지 않습니다.
 
 설정 예시입니다. 아래 속력과 유지 시간은 사용법 예시이며 데이터에서 검증된 최적값이 아닙니다.
 
@@ -111,6 +112,7 @@
     "opening_palm_vertical_velocity_mean",
     "post_opening_palm_horizontal_displacement_m",
     "opening_finger_midpoint_spread_s",
+    "palm_motion_onset_detected",
     "palm_motion_onset_relative_to_opening_complete_s"
   ],
   "feature_config": {
@@ -122,3 +124,5 @@
 ```
 
 기존 로컬 설정의 해당 키에 추가합니다. `experiment.example.json`에는 새 선택값을 null로 남겼습니다. 특징과 모델의 실제 선택은 변경하지 않았습니다. `both`에서는 기존 운동 특징과 동일하게 state/action 별도 열을 만들고 state의 공통 개방 시각을 사용합니다. 50% 통과는 각 입력의 손가락 진행도로 계산합니다. 높이 변화·개방 시간 등 기존 특징과의 중복성은 별도 실험으로 확인해야 합니다.
+
+미검출 처리를 반영하면 원래 손바닥 후보 6개는 입력 열 7개가 됩니다. 현재 G그룹은 공통 특징 10개와 이동 시작 2개로 12개 입력입니다. 검출된 에피소드의 상대 시각 정의는 유지되지만, 기존 모델에 검출 열을 임의 추가할 수는 없으므로 새 입력 구성으로 재학습해야 합니다. 이전 결과 파일은 보존합니다.

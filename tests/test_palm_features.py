@@ -64,12 +64,35 @@ class PalmFeaturesTest(unittest.TestCase):
         for onset in (.8, 1.4):
             palm = np.column_stack((.1*np.maximum(t-onset, 0), t*0, t*0))
             self.assertAlmostEqual(motion_onset(t, palm, 1, 1.2, config), onset-1.2)
-        with self.assertRaisesRegex(ValueError, '찾지 못'):
-            motion_onset(t, np.zeros((31, 3)), 1, 1.2, config)
-        with self.assertRaisesRegex(ValueError, '찾지 못'):
-            motion_onset(t, np.column_stack((t, t*0, t*0)), 1, 1.2, config)
+        self.assertIsNone(motion_onset(t, np.zeros((31, 3)), 1, 1.2, config))
+        self.assertIsNone(motion_onset(t, np.column_stack((t, t*0, t*0)), 1, 1.2, config))
         with self.assertRaisesRegex(ValueError, '지정'):
             motion_onset(t, np.zeros((31, 3)), 1, 1.2, self.config)
+
+    def test_detected_pair_distinguishes_missing_and_zero_delay(self):
+        names = ('palm_motion_onset_detected', 'palm_motion_onset_relative_to_opening_complete_s')
+        config = replace(self.config, position_unit='rad', source='both',
+                         palm_motion_speed_threshold_m_s=.02, palm_motion_hold_seconds=.1)
+        transforms = np.tile(np.eye(4), (len(self.df), 1, 1))
+        for delay, expected in ((None, [0, 0, 0, 0]), (0., [1, 1, 0, 0]),
+                                (-.2, [1, 1, -.2, -.2])):
+            with patch('features.palm.forward_transforms', return_value=transforms), \
+                 patch('features.palm.motion_onset', return_value=delay):
+                values = extract_episode_features(self.path, config, feature_names=names)
+            np.testing.assert_allclose(list(values.values()), expected)
+        for source in ('state', 'both'):
+            for single in names:
+                with self.assertRaisesRegex(ValueError, '함께 선택'):
+                    extract_episode_features(self.path, replace(config, source=source), feature_names=(single,))
+        with self.assertRaisesRegex(ValueError, '함께 선택'):
+            config.validate_feature_selection(('state__'+names[0], 'action__'+names[1]))
+        # Missing settings and truncated records remain genuine errors.
+        with self.assertRaisesRegex(ValueError, '지정'):
+            with patch('features.palm.forward_transforms', return_value=transforms):
+                extract_episode_features(self.path, replace(config, source='state', palm_motion_hold_seconds=None), feature_names=names)
+        with self.assertRaisesRegex(ValueError, '관찰 구간'):
+            with patch('features.palm.forward_transforms', return_value=transforms):
+                extract_episode_features(self.path, replace(config, source='state', post_opening_window_seconds=100), feature_names=names)
 
     def test_new_settings_require_positive_finite_values(self):
         for key in ('palm_motion_speed_threshold_m_s', 'palm_motion_hold_seconds'):

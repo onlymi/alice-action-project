@@ -23,7 +23,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "opening_palm_vertical_velocity_mean",
     # "post_opening_palm_horizontal_displacement_m",
     # "opening_finger_midpoint_spread_s",
-    # "palm_motion_onset_relative_to_opening_complete_s",
+    # "palm_motion_onset_detected",  # 이동 시작 검출 1, 미검출 0. 상대 시각과 함께 선택
+    # "palm_motion_onset_relative_to_opening_complete_s",  # 미검출은 0초로 채움
 
     # 개방 시작 전
     # "pre_opening_wrist_speed",  # 개방 시작 직전 손목 관절의 평균 절댓값 속력
@@ -346,9 +347,18 @@ class FeatureConfig:
         ))
 
     def validate_feature_selection(self, names: tuple[str, ...]) -> None:
-        """같은 부위·같은 고정 구간의 평균 속력과 이동량 중복을 방지합니다."""
+        """미검출 보조 특징의 동시 선택과 평균 속력·이동량 중복을 검사합니다."""
         if not names or len(set(names)) != len(names):
             raise ValueError("특징 이름은 비어 있거나 중복되면 안 됩니다.")
+        from .inputs import active_motion_feature_names, single_source_motion_feature_names
+        selected = set(active_motion_feature_names(names, self.source) if self.source == "both"
+                       else single_source_motion_feature_names(names, self.source))
+        for prefix in ("", "state__", "action__"):
+            pair = {prefix + "palm_motion_onset_detected",
+                    prefix + "palm_motion_onset_relative_to_opening_complete_s"}
+            if selected & pair and not pair <= selected:
+                raise ValueError("손바닥 이동 시작은 같은 source의 palm_motion_onset_detected와 "
+                                 "palm_motion_onset_relative_to_opening_complete_s를 함께 선택하세요.")
         if "post_opening_joint_travel" not in names:
             return
         speed_names = {"post_opening_joint_speed"}

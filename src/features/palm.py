@@ -14,6 +14,7 @@ PALM_FEATURES = {
     'opening_palm_vertical_velocity_mean',
     'post_opening_palm_horizontal_displacement_m',
     'opening_finger_midpoint_spread_s',
+    'palm_motion_onset_detected',
     'palm_motion_onset_relative_to_opening_complete_s',
 }
 
@@ -55,7 +56,7 @@ def motion_onset(times, palm, start, complete, config):
                 candidate = float(edges[i])
             if edges[i + 1] - candidate + 1e-9 >= hold:
                 return candidate - complete
-    raise ValueError('관찰 구간에서 정지 후 유지 조건을 만족하는 손바닥 이동 시작을 찾지 못했습니다.')
+    return None
 
 
 def palm_features(path, config, opening_config, opening_episode, start, complete, names):
@@ -100,6 +101,9 @@ def palm_features(path, config, opening_config, opening_episode, start, complete
         if end > times[-1] + 1e-9:
             raise ValueError('손바닥 수평 순변위의 관찰 구간 전체가 에피소드 안에 있어야 합니다.')
         result['post_opening_palm_horizontal_displacement_m'] = float(np.linalg.norm((position(end) - position(complete))[:2]))
-    if 'palm_motion_onset_relative_to_opening_complete_s' in names:
-        result['palm_motion_onset_relative_to_opening_complete_s'] = motion_onset(times, palm, start, complete, config)
+    onset_names = {'palm_motion_onset_detected', 'palm_motion_onset_relative_to_opening_complete_s'}
+    if onset_names & set(names):
+        delay = motion_onset(times, palm, start, complete, config)
+        result['palm_motion_onset_detected'] = float(delay is not None)
+        result['palm_motion_onset_relative_to_opening_complete_s'] = 0.0 if delay is None else delay
     return result

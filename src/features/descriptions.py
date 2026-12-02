@@ -20,7 +20,8 @@ def describe_feature(name, config):
         'opening_palm_vertical_velocity_mean': '개방 완료 손바닥 Z−시작 Z를 개방 시간으로 나눈 평균 수직 속도. 양수 상승, 음수 하강, m/s.',
         'post_opening_palm_horizontal_displacement_m': f'개방 완료 후 {config.get("post_opening_window_seconds")}초의 손바닥 XY 끝점 순변위 크기. 누적 이동거리 아님, m.',
         'opening_finger_midpoint_spread_s': '검출용 손가락별 진행도 0.5 최초 상승 통과 시각의 최대−최소. 시작 직전 샘플~공통 완료, 선형 보간, 재통과 무시, 초.',
-        'palm_motion_onset_relative_to_opening_complete_s': f'개방 전후 관찰 구간에서 정지를 관측한 뒤 손바닥 공간 속력이 {config.get("palm_motion_speed_threshold_m_s")}m/s를 {config.get("palm_motion_hold_seconds")}초 이상 초과한 최초 구간 시작−개방 완료. 미검출 오류, 음수면 완료 전 이동, 초.',
+        'palm_motion_onset_detected': '관찰 구간에서 정지 후 유지 조건을 만족하는 손바닥 재이동 시작이 검출되면 1, 미검출이면 0. 상대 시각과 함께 사용, 무차원.',
+        'palm_motion_onset_relative_to_opening_complete_s': f'개방 전후 관찰 구간에서 정지를 관측한 뒤 손바닥 공간 속력이 {config.get("palm_motion_speed_threshold_m_s")}m/s를 {config.get("palm_motion_hold_seconds")}초 이상 초과한 최초 구간 시작−개방 완료. 미검출 시 0으로 채움. 검출 여부와 함께 사용하며 음수면 완료 전 이동, 초.',
     }
     if name in palm_descriptions:
         return palm_descriptions[name]

@@ -460,3 +460,5 @@ python3.14 -m venv .venv
 중첩 교차검증은 `.venv/bin/python src/train_baseline.py nested-cv`로 실행합니다. 후보 설정과 결과 파일은 [중첩 CV 사용법](docs/nested_cv_usage.md)을 참고하세요.
 
 손바닥 기울기·개방 중 수직 속도·개방 후 수평 순변위·손가락 50% 개방 시차·손바닥 이동 시작 상대 시각 특징도 사용할 수 있습니다. 이름과 수식, 축 선택 및 검출 설정은 [특징 설명](src/features/README.md#손바닥-자세이동과-손가락-중간-개방-시차)에 정리했습니다.
+
+손바닥 이동 시작은 `palm_motion_onset_detected`와 `palm_motion_onset_relative_to_opening_complete_s`를 함께 선택합니다. 미검출은 `(0, 0)`, 완료와 동시 검출은 `(1, 0)`으로 구분합니다.
