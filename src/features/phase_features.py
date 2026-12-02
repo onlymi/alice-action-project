@@ -2,6 +2,7 @@
 from dataclasses import replace
 import numpy as np
 import pandas as pd
+from scipy.spatial.transform import Rotation
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_transforms
 from .episode import load_episode
@@ -13,6 +14,19 @@ PHASE_FEATURES = {
     "transport_palm_y_velocity_mean",
 }
 HAND_SUFFIXES = ("hand_index", "hand_middle", "hand_pinky", "hand_ring", "hand_thumb_y", "hand_thumb_p")
+
+
+def post_release_angular_speed(times, rotations, start, end):
+    """인접 회전의 최단 회전각/시간. 관찰 구간과 겹치는 간격만 사용합니다."""
+    if end <= start or start < times[0] - 1e-9 or end > times[-1] + 1e-9:
+        raise ValueError("놓은 직후 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+    overlap = np.minimum(times[1:], end) - np.maximum(times[:-1], start)
+    relative = rotations[1:] @ rotations[:-1].transpose(0, 2, 1)
+    speed = Rotation.from_matrix(relative).magnitude() / np.diff(times)
+    active = overlap > 1e-12
+    if not active.any():
+        raise ValueError("놓은 직후 각속력 관찰 구간에 시간 간격이 없습니다.")
+    return float(speed[active].max())
 
 
 def phase_features(path, config, names):
@@ -45,11 +59,7 @@ def phase_features(path, config, names):
             end = release + config.post_release_window_seconds
             if end > times[-1] + 1e-9:
                 raise ValueError("놓은 직후 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
-            delta = rotations[1:] @ rotations[:-1].transpose(0, 2, 1)
-            skew = .5 * (delta - delta.transpose(0, 2, 1))
-            omega = np.column_stack((skew[:, 2, 1], skew[:, 0, 2], skew[:, 1, 0])) / np.diff(times)[:, None]
-            omega = np.vstack((omega[0], omega))
-            result[name] = float(np.linalg.norm(omega[(times >= release) & (times < end)], axis=1).max())
+            result[name] = post_release_angular_speed(times, rotations, release, end)
             continue
         phase = {"approach_tracking_error_std": "approach",
                  "grasp_lift_thumb_finger_gap_mean": "grasp",

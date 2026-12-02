@@ -162,13 +162,14 @@ def main():
         output = args.output_dir or csv_path.parent / 'scatter' / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
         output.mkdir(parents=True, exist_ok=True)
         title = f'Feature pairs | {csv_path.parent.parent.name} / {csv_path.parent.name} | n={len(df)}'
-        annotate = args.annotate if args.annotate is not None else ('all' if len(features) == 2 else 'none')
+        annotate = args.annotate if args.annotate is not None else ('all' if len(features) == 2 else 'errors')
         print(f'특징 {len(features)}개, {len(features) * (len(features) - 1) // 2}개 쌍을 모두 그립니다.', flush=True)
         report_info = save_pairwise_reports(df, features, output, title, config, annotate, args.pairs_per_page)
         if len(features) == 2:
             make_plot(df, output / 'scatter_labels.png', title, config, features[0], features[1], annotate)
             make_plot(df, output / 'scatter_oof_errors.png', title, config, features[0], features[1], annotate, True)
         df.to_csv(output / 'scatter_points.csv', index=False)
+        df.loc[df['misclassified']].to_csv(output / 'oof_errors.csv', index=False)
         (output / 'source.json').write_text(json.dumps({
             'input_csv': str(csv_path), 'feature_config': config,
             'feature_groups': snapshot.get('feature_groups') if snapshot else None,

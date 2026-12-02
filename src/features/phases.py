@@ -5,7 +5,8 @@ import numpy as np
 def _smooth(values):
     if len(values) < 7:
         return values.copy()
-    return np.convolve(values, np.ones(7) / 7, mode="same")
+    return np.convolve(np.pad(values, (3, 3), mode="edge"),
+                       np.ones(7) / 7, mode="valid")
 
 
 def _edge(values, threshold, start, persist, rising):

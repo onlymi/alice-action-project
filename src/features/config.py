@@ -12,7 +12,7 @@ from robot.joints import (
 FEATURE_NAMES: tuple[str, ...] = (
     # 자동 단계별 특징
     # "approach_tracking_error_std",  # 접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad
-    # "grasp_lift_thumb_finger_gap_mean",  # 잡기·들기에서 엄지 2관절 절댓값 평균 - 네 손가락 절댓값 평균, rad
+    # "grasp_lift_thumb_finger_gap_mean",  # 잡기·들기에서 엄지 2관절 절댓값 평균 − 네 손가락 절댓값 평균, 음수 가능, rad
     # "lift_hand_closure_slope",  # 들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s
     # "post_release_palm_angular_speed_max",  # 닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s
     # "transport_palm_y_velocity_mean",  # carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s
