@@ -14,6 +14,16 @@ def describe_feature(name, config):
 
     if name in phase_descriptions:
         return phase_descriptions[name]
+    palm_descriptions = {
+        'opening_start_palm_tilt_rad': f'개방 시작 시 손바닥 로컬 +{config.get("palm_tilt_axis")} 축과 torso_link +Z축 사이 각도. 0~π rad, 물병 기울기가 아님.',
+        'opening_palm_tilt_change_rad': '손바닥 기준 축의 몸통 수직축에 대한 기울기 완료값−시작값. 부호 유지, rad.',
+        'opening_palm_vertical_velocity_mean': '개방 완료 손바닥 Z−시작 Z를 개방 시간으로 나눈 평균 수직 속도. 양수 상승, 음수 하강, m/s.',
+        'post_opening_palm_horizontal_displacement_m': f'개방 완료 후 {config.get("post_opening_window_seconds")}초의 손바닥 XY 끝점 순변위 크기. 누적 이동거리 아님, m.',
+        'opening_finger_midpoint_spread_s': '검출용 손가락별 진행도 0.5 최초 상승 통과 시각의 최대−최소. 시작 직전 샘플~공통 완료, 선형 보간, 재통과 무시, 초.',
+        'palm_motion_onset_relative_to_opening_complete_s': f'개방 전후 관찰 구간에서 정지를 관측한 뒤 손바닥 공간 속력이 {config.get("palm_motion_speed_threshold_m_s")}m/s를 {config.get("palm_motion_hold_seconds")}초 이상 초과한 최초 구간 시작−개방 완료. 미검출 오류, 음수면 완료 전 이동, 초.',
+    }
+    if name in palm_descriptions:
+        return palm_descriptions[name]
     if name == 'pre_opening_low_wrist_motion_duration_s':
         return '개방 시작 직전 관찰 구간에서 손목이 높이 기준 이하이고 XY 속력이 기준 이상인 마지막 연속 구간의 길이(초). 검출 구간이 없으면 0초.'
     if name == 'pre_opening_low_wrist_motion_to_opening_delay_s':

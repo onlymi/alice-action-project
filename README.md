@@ -458,3 +458,5 @@ python3.14 -m venv .venv
 개방 전 각가속도는 `pre_opening_window_seconds` 구간에서 관절 각속도가 얼마나 빠르게 변하는지를 나타냅니다. 평균 절댓값은 구간 전반의 변화 크기, 최대 절댓값은 가장 큰 변화를 나타냅니다. 관절각이 rad이면 단위는 rad/s²입니다. [계산 기준](docs/feature_guide.md#개방-시작-전-각가속도)
 
 중첩 교차검증은 `.venv/bin/python src/train_baseline.py nested-cv`로 실행합니다. 후보 설정과 결과 파일은 [중첩 CV 사용법](docs/nested_cv_usage.md)을 참고하세요.
+
+손바닥 기울기·개방 중 수직 속도·개방 후 수평 순변위·손가락 50% 개방 시차·손바닥 이동 시작 상대 시각 특징도 사용할 수 있습니다. 이름과 수식, 축 선택 및 검출 설정은 [특징 설명](src/features/README.md#손바닥-자세이동과-손가락-중간-개방-시차)에 정리했습니다.

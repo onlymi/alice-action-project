@@ -17,6 +17,14 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "post_release_palm_angular_speed_max",  # 닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s
     # "transport_palm_y_velocity_mean",  # carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s
 
+    # 손바닥 자세·이동과 개방 동시성
+    # "opening_start_palm_tilt_rad",
+    # "opening_palm_tilt_change_rad",
+    # "opening_palm_vertical_velocity_mean",
+    # "post_opening_palm_horizontal_displacement_m",
+    # "opening_finger_midpoint_spread_s",
+    # "palm_motion_onset_relative_to_opening_complete_s",
+
     # 개방 시작 전
     # "pre_opening_wrist_speed",  # 개방 시작 직전 손목 관절의 평균 절댓값 속력
     # "pre_opening_arm_speed",  # 개방 시작 직전 팔 관절의 평균 절댓값 속력
@@ -169,6 +177,11 @@ class FeatureConfig:
     post_opening_peak_window_seconds: float | None = None
     post_opening_wrist_angle_change_window_seconds: float = 0.25
 
+    # 손바닥 기준 축과 이동 시작 검출 기준은 사용할 때 명시합니다.
+    palm_tilt_axis: Literal["x", "y", "z"] | None = None
+    palm_motion_speed_threshold_m_s: float | None = None
+    palm_motion_hold_seconds: float | None = None
+
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
     # pre/post_opening_wrist_speed / pre/post_opening_arm_speed는 이름의 부위 사용.
     post_velocity_group: Literal[
@@ -191,6 +204,13 @@ class FeatureConfig:
 
     def __post_init__(self) -> None:
         import math
+
+        if self.palm_tilt_axis not in (None, "x", "y", "z"):
+            raise ValueError("palm_tilt_axis는 x, y, z 중 선택하세요.")
+        for key in ("palm_motion_speed_threshold_m_s", "palm_motion_hold_seconds"):
+            value = getattr(self, key)
+            if value is not None and (not math.isfinite(value) or value <= 0):
+                raise ValueError(f"{key}는 유한한 양수여야 합니다.")
 
         wrist_window = self.post_opening_wrist_angle_change_window_seconds
         if not math.isfinite(wrist_window) or wrist_window <= 0:

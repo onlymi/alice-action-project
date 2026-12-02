@@ -81,3 +81,44 @@
 단계 통계는 샘플 동일 가중치입니다. 회귀 기울기는 참고 코드의 프레임당 값에서 초당 값으로 바꿨습니다. 잘못된 timestamp는 30Hz로 치환하지 않고 기존 검증 오류를 사용합니다. 단계 누락·놓기 미검출·관찰 길이 부족도 오류를 냅니다. both에서는 추종 오차를 state 기반 단계에서 한 번 계산하고 다른 특징은 각 입력별로 계산합니다. 기존 CSV stage 라벨은 이 자동 추정에 필요하지 않습니다.
 
 단계 검출의 7샘플 이동평균은 양끝 값을 연장하여 계산합니다. 기록 밖을 0으로 채워 가짜 손 열림이나 높이 변화를 만들지 않습니다. 단계는 휴리스틱 추정이며 영상에서 확정한 접촉 시각이 아닙니다.
+
+## 손바닥 자세·이동과 손가락 중간 개방 시차
+
+`features/palm.py`에서 계산합니다. `t_s`는 공통 개방 시작, `t_c`는 공통 개방 완료입니다. 손바닥은 URDF의 좌/우 hand 관절 child link 원점이며 기존 손바닥 각속력과 동일한 FK 프레임입니다. 몸통 기준 위치 단위는 m, 관절 입력은 rad가 필요합니다.
+
+| 특징 이름 | 계산과 해석 |
+|---|---|
+| `opening_start_palm_tilt_rad` | `acos(clip((R(t_s) a)·Z, −1, 1))`. 손바닥 로컬 기준 축과 몸통 +Z 사이 각도, 0~π rad |
+| `opening_palm_tilt_change_rad` | 완료 기울기 − 시작 기울기, rad. 양수면 기준 축이 +Z에서 더 멀어짐. 특정 roll/pitch 방향을 의미하지 않음 |
+| `opening_palm_vertical_velocity_mean` | `(p_z(t_c) − p_z(t_s))/(t_c − t_s)`, m/s. 양수 상승, 음수 하강. 개방 시간이 0이면 오류 |
+| `post_opening_palm_horizontal_displacement_m` | `norm(p_xy(t_c + T) − p_xy(t_c))`, m. T는 `post_opening_window_seconds`. 왕복 거리가 아닌 순변위 |
+| `opening_finger_midpoint_spread_s` | 검출용 각 손가락 진행도의 첫 0.5 상승 통과 시각 최대 − 최소, 초 |
+| `palm_motion_onset_relative_to_opening_complete_s` | 손바닥 이동 시작 − 개방 완료, 초. 음수는 완료 전 이동, 양수는 완료 후 이동 |
+
+기울기 기준 축은 `palm_tilt_axis`에 `"x"`, `"y"`, `"z"` 중 선택합니다. 선택한 손바닥 프레임의 **양의 로컬 축**이며 기본 선택은 없습니다. URDF의 고정 hand 변환까지 반영합니다. `"z"`는 손바닥 프레임 +Z를 사용한다는 의미이며, 실제 손바닥 법선·물병 축과 같다는 보장은 없습니다. 로봇 시각화와 대조하여 고정하세요. 시작·완료는 실제 샘플 시각이므로 해당 회전행렬을 직접 사용합니다.
+
+50% 통과는 `finger_joint_suffixes`와 기존 열림·닫힘 보정을 사용합니다. 공통 시작 직전 한 샘플부터 공통 완료까지에서 `<0.5 → >=0.5`인 첫 상승 통과를 찾고 두 샘플 사이를 선형 보간합니다. 재닫힘 뒤 재통과는 무시하며 유지 시간은 적용하지 않습니다. 한 손가락이라도 상승 통과를 확인할 수 없으면 오류입니다. 진행도가 시작 샘플에서 크게 뛰면 보간 시각이 공통 시작보다 앞설 수 있습니다. thumb_y는 목록에 넣고 보정한 경우에만 포함됩니다.
+
+이동 시작은 `[t_s − pre_opening_window_seconds, t_c + post_opening_window_seconds]` 전체에서 찾습니다. 샘플 간 FK 공간 속력 `norm(Δp)/Δt`가 `palm_motion_speed_threshold_m_s`를 **초과**한 상태가 `palm_motion_hold_seconds` 이상 연속 지속되는 첫 구간의 시작입니다. 실제 겹침 시간으로 유지 길이를 계산하며 시작 시각은 기록 간격의 왼쪽 경계입니다. 먼저 기준 이하 속력의 구간을 관측해야 합니다. 왼쪽 경계에서 이미 움직이는 경우 해당 진행 중 움직임은 제외하고, 정지 후 다음 움직임을 찾습니다. 관찰 구간 부족·미검출은 오류로 표시하고 0이나 음수 센티널로 대체하지 않습니다.
+
+설정 예시입니다. 아래 속력과 유지 시간은 사용법 예시이며 데이터에서 검증된 최적값이 아닙니다.
+
+```json
+{
+  "feature_names": [
+    "opening_start_palm_tilt_rad",
+    "opening_palm_tilt_change_rad",
+    "opening_palm_vertical_velocity_mean",
+    "post_opening_palm_horizontal_displacement_m",
+    "opening_finger_midpoint_spread_s",
+    "palm_motion_onset_relative_to_opening_complete_s"
+  ],
+  "feature_config": {
+    "palm_tilt_axis": "z",
+    "palm_motion_speed_threshold_m_s": 0.03,
+    "palm_motion_hold_seconds": 0.1
+  }
+}
+```
+
+기존 로컬 설정의 해당 키에 추가합니다. `experiment.example.json`에는 새 선택값을 null로 남겼습니다. 특징과 모델의 실제 선택은 변경하지 않았습니다. `both`에서는 기존 운동 특징과 동일하게 state/action 별도 열을 만들고 state의 공통 개방 시각을 사용합니다. 50% 통과는 각 입력의 손가락 진행도로 계산합니다. 높이 변화·개방 시간 등 기존 특징과의 중복성은 별도 실험으로 확인해야 합니다.
