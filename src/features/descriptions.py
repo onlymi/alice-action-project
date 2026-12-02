@@ -15,6 +15,9 @@ def describe_feature(name, config):
     if name in phase_descriptions:
         return phase_descriptions[name]
     palm_descriptions = {
+        'opening_palm_path_efficiency': f'개방 중 손바닥 3D 순변위/누적 공간 이동거리. 경계 위치 선형 보간, 무차원 0~1. 누적 거리가 palm_path_min_travel_m={config.get("palm_path_min_travel_m")}m 이하이면 0 반환(정지와 왕복의 0을 구별하지 않음).',
+        'opening_finger_progress_dispersion_mean': '공통 개방 구간에서 설정된 손가락 진행도들의 모집단 표준편차(ddof=0)를 시각별 계산 후 실제 시간으로 사다리꼴 적분/개방 시간. 경계 진행도 선형 보간, 클리핑 없음, 무차원.',
+        'post_opening_palm_tilt_range_rad': f'개방 완료 후 {config.get("post_opening_window_seconds")}초의 손바닥 로컬 +{config.get("palm_tilt_axis")} 축 기울기 최대−최소, rad. 기록 샘플과 양끝 사용, 끝점 회전은 최단 회전 Slerp 보간.',
         'opening_start_palm_tilt_rad': f'개방 시작 시 손바닥 로컬 +{config.get("palm_tilt_axis")} 축과 torso_link +Z축 사이 각도. 0~π rad, 물병 기울기가 아님.',
         'opening_palm_tilt_change_rad': '손바닥 기준 축의 몸통 수직축에 대한 기울기 완료값−시작값. 부호 유지, rad.',
         'opening_palm_vertical_velocity_mean': '개방 완료 손바닥 Z−시작 Z를 개방 시간으로 나눈 평균 수직 속도. 양수 상승, 음수 하강, m/s.',
@@ -112,6 +115,7 @@ def describe_feature(name, config):
         'post_opening_max_abs_acceleration': f'{after}에 완전히 포함되는 구간 속도의 중점 차분으로 구한 {group} 최대 절댓값 가속도. 단위: {unit}/s².',
         'tracking_error_mae': f'개방 시작~완료 샘플에서 {group}의 action − state 절댓값 평균. 단위: {unit}.',
         'tracking_error_max_abs': f'개방 시작~완료 샘플에서 {group}의 action − state 최대 절댓값. 단위: {unit}.',
+        'pre_opening_tracking_error_slope': f'{before}의 {group} action−state L2 오차 크기에 대한 실제 초 기준 최소제곱 회귀 기울기. 샘플 동일 가중치, 개방 시작 샘플 제외, 양수 증가·음수 감소. 단위: {unit}/s.',
         'pre_opening_tracking_error_mae': f'{before}의 {group} action − state 절댓값을 샘플과 관절에 대해 동일 가중치로 평균. 개방 시작 샘플 제외. 단위: {unit}.',
         'pre_opening_tracking_error_max_abs': f'{before}의 {group} action − state 절댓값 중 전체 샘플·관절의 최댓값. 개방 시작 샘플 제외. 단위: {unit}.',
         'opening_joint_velocity_std': f'{before}~{after}, {group} 관절별 부호 있는 속도의 시간 가중 표준편차 평균. 단위: {unit}/s.',

@@ -9,6 +9,7 @@ SHARED_FEATURES = {
     "tracking_error_max_abs",
     "pre_opening_tracking_error_mae",
     "pre_opening_tracking_error_max_abs",
+    "pre_opening_tracking_error_slope",
 }
 
 

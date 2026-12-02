@@ -21,8 +21,11 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "opening_start_palm_tilt_rad",
     # "opening_palm_tilt_change_rad",
     # "opening_palm_vertical_velocity_mean",
+    # "opening_palm_path_efficiency",  # 개방 중 손바닥 순변위 / 누적 이동거리
     # "post_opening_palm_horizontal_displacement_m",
+    # "post_opening_palm_tilt_range_rad",  # 개방 완료 후 손바닥 최대 기울기 − 최소 기울기
     # "opening_finger_midpoint_spread_s",
+    # "opening_finger_progress_dispersion_mean",  # 개방 중 손가락별 진행도 표준편차의 시간 평균
     # "palm_motion_onset_detected",  # 이동 시작 검출 1, 미검출 0. 상대 시각과 함께 선택
     # "palm_motion_onset_relative_to_opening_complete_s",  # 미검출은 0초로 채움
 
@@ -43,6 +46,7 @@ FEATURE_NAMES: tuple[str, ...] = (
     # "pre_opening_mean_finger_position__hand_thumb_p",  # 엄지 굽힘 관절 평균 위치
     # "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
     # "pre_opening_tracking_error_mae",  # 개방 시작 전 명령 위치와 실제 위치의 평균 절댓값 오차
+    # "pre_opening_tracking_error_slope",  # 개방 전 action-state L2 오차의 시간 회귀 기울기
     # "pre_opening_tracking_error_max_abs",  # 개방 시작 전 명령 위치와 실제 위치의 최대 절댓값 오차
     # "pre_opening_low_wrist_motion_duration_s",  # 마지막 낮은 손목 수평 이동 구간의 길이(초)
     # "pre_opening_low_wrist_motion_to_opening_delay_s",  # 해당 구간 종료부터 개방 시작까지의 시간(초)
@@ -182,6 +186,7 @@ class FeatureConfig:
     palm_tilt_axis: Literal["x", "y", "z"] | None = None
     palm_motion_speed_threshold_m_s: float | None = None
     palm_motion_hold_seconds: float | None = None
+    palm_path_min_travel_m: float | None = None
 
     # 일반 운동·추종 특징에서 사용할 관절 부위입니다.
     # pre/post_opening_wrist_speed / pre/post_opening_arm_speed는 이름의 부위 사용.
@@ -208,7 +213,8 @@ class FeatureConfig:
 
         if self.palm_tilt_axis not in (None, "x", "y", "z"):
             raise ValueError("palm_tilt_axis는 x, y, z 중 선택하세요.")
-        for key in ("palm_motion_speed_threshold_m_s", "palm_motion_hold_seconds"):
+        for key in ("palm_motion_speed_threshold_m_s", "palm_motion_hold_seconds",
+                    "palm_path_min_travel_m"):
             value = getattr(self, key)
             if value is not None and (not math.isfinite(value) or value <= 0):
                 raise ValueError(f"{key}는 유한한 양수여야 합니다.")

@@ -40,7 +40,8 @@ def extended_features(path, config, opening_config, velocity_config,
     # 일반 운동·추종 특징은 사용자가 선택한 관절 부위를 따릅니다.
     motion_config = velocity_config
     opening_tracking = {"tracking_error_mae", "tracking_error_max_abs"}
-    pre_tracking = {"pre_opening_tracking_error_mae", "pre_opening_tracking_error_max_abs"}
+    pre_tracking = {"pre_opening_tracking_error_mae", "pre_opening_tracking_error_max_abs",
+                    "pre_opening_tracking_error_slope"}
     requested = set(names)
     motion_names = requested - {
         "finger_completion_spread_s", "opening_progress_reversal",
@@ -123,11 +124,21 @@ def extended_features(path, config, opening_config, velocity_config,
             pre = start - config.pre_opening_window_seconds
             if pre < times[0] - 1e-9:
                 raise ValueError("개방 전 추종 오차의 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
-            pre_error = error[(times >= pre - 1e-9) & (times < start)]
+            pre_mask = (times >= pre - 1e-9) & (times < start)
+            pre_error = error[pre_mask]
             if not pre_error.size:
                 raise ValueError("개방 전 추종 오차의 관찰 구간에 샘플이 없습니다.")
             result["pre_opening_tracking_error_mae"] = pre_error.mean()
             result["pre_opening_tracking_error_max_abs"] = pre_error.max()
+            if "pre_opening_tracking_error_slope" in names:
+                if pre_mask.sum() < 2:
+                    raise ValueError("개방 전 추종 오차 기울기는 샘플이 2개 이상 필요합니다.")
+                t = times[pre_mask]
+                centered = t - t.mean()
+                magnitude = np.linalg.norm(pre_error, axis=1)
+                result["pre_opening_tracking_error_slope"] = float(
+                    np.dot(centered, magnitude - magnitude.mean()) / np.dot(centered, centered)
+                )
 
     stage_names = [name for name in names if name.startswith("stage_duration_s__")]
     if stage_names:

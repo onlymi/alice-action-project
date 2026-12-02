@@ -200,3 +200,17 @@ def mean_position(timestamps: NDArray, positions: NDArray,
         np.interp(selected_times, times, column) for column in values.T
     ])
     return np.trapezoid(selected_values, selected_times, axis=0) / (end_time - start_time)
+
+
+def sample_window(timestamps: NDArray, positions: NDArray,
+                  start_time: float, end_time: float) -> tuple[NDArray, NDArray]:
+    """구간 내부 샘플과 선형 보간한 양끝을 반환합니다. 전체 구간을 요구합니다."""
+    times, values = validate_time_positions(timestamps, positions)
+    if not np.isfinite([start_time, end_time]).all() or end_time <= start_time:
+        raise ValueError("관찰 구간은 유한하고 길이가 양수여야 합니다.")
+    if start_time < times[0] - 1e-9 or end_time > times[-1] + 1e-9:
+        raise ValueError("요청한 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+    start_time = max(float(times[0]), start_time)
+    end_time = min(float(times[-1]), end_time)
+    selected = np.r_[start_time, times[(times > start_time) & (times < end_time)], end_time]
+    return selected, np.column_stack([np.interp(selected, times, column) for column in values.T])

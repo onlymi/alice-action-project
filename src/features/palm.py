@@ -2,14 +2,18 @@
 from dataclasses import replace
 
 import numpy as np
+from scipy.spatial.transform import Rotation, Slerp
 
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_transforms
 from .episode import load_episode
 from .events import calculate_opening_progress
 from .extended import window_segments
+from .kinematics import sample_window
 
 PALM_FEATURES = {
+    'opening_palm_path_efficiency', 'opening_finger_progress_dispersion_mean',
+    'post_opening_palm_tilt_range_rad',
     'opening_start_palm_tilt_rad', 'opening_palm_tilt_change_rad',
     'opening_palm_vertical_velocity_mean',
     'post_opening_palm_horizontal_displacement_m',
@@ -17,6 +21,24 @@ PALM_FEATURES = {
     'palm_motion_onset_detected',
     'palm_motion_onset_relative_to_opening_complete_s',
 }
+
+
+def path_efficiency(times, palm, start, complete, min_travel):
+    if min_travel is None:
+        raise ValueError('손바닥 경로 효율에는 palm_path_min_travel_m을 지정하세요.')
+    _, positions = sample_window(times, palm, start, complete)
+    travel = float(np.linalg.norm(np.diff(positions, axis=0), axis=1).sum())
+    if travel <= min_travel:
+        # 거의 정지한 구간은 방향 효율을 해석하지 않는다는 0 반환 규칙입니다.
+        return 0.0
+    displacement = float(np.linalg.norm(positions[-1] - positions[0]))
+    return float(np.clip(displacement / travel, 0, 1))
+
+
+def progress_dispersion_mean(times, progress, start, complete):
+    selected, values = sample_window(times, progress, start, complete)
+    dispersion = values.std(axis=1, ddof=0)
+    return float(np.trapezoid(dispersion, selected) / (selected[-1] - selected[0]))
 
 
 def midpoint_spread(times, progress, start, complete):
@@ -61,11 +83,16 @@ def motion_onset(times, palm, start, complete, config):
 
 def palm_features(path, config, opening_config, opening_episode, start, complete, names):
     result = {}
-    if 'opening_finger_midpoint_spread_s' in names:
+    finger_names = {'opening_finger_midpoint_spread_s', 'opening_finger_progress_dispersion_mean'}
+    if finger_names & set(names):
         progress = calculate_opening_progress(
             opening_episode.get_positions(opening_config.finger_columns), opening_config)
-        result['opening_finger_midpoint_spread_s'] = midpoint_spread(
-            opening_episode.timestamps, progress, start, complete)
+        if 'opening_finger_midpoint_spread_s' in names:
+            result['opening_finger_midpoint_spread_s'] = midpoint_spread(
+                opening_episode.timestamps, progress, start, complete)
+        if 'opening_finger_progress_dispersion_mean' in names:
+            result['opening_finger_progress_dispersion_mean'] = progress_dispersion_mean(
+                opening_episode.timestamps, progress, start, complete)
     if not set(names) - result.keys():
         return result
     if config.position_unit != 'rad':
@@ -80,7 +107,8 @@ def palm_features(path, config, opening_config, opening_episode, start, complete
         load_joint_info()[f'{config.side}_hand'].child_link)
     palm = transforms[:, :3, 3]
     position = lambda time: np.array([np.interp(time, times, col) for col in palm.T])
-    tilt_names = {'opening_start_palm_tilt_rad', 'opening_palm_tilt_change_rad'}
+    tilt_names = {'opening_start_palm_tilt_rad', 'opening_palm_tilt_change_rad',
+                  'post_opening_palm_tilt_range_rad'}
     if tilt_names & set(names):
         axis = config.palm_tilt_axis
         if axis is None:
@@ -92,6 +120,15 @@ def palm_features(path, config, opening_config, opening_episode, start, complete
             result['opening_start_palm_tilt_rad'] = float(tilt[0])
         if 'opening_palm_tilt_change_rad' in names:
             result['opening_palm_tilt_change_rad'] = float(tilt[1] - tilt[0])
+        if 'post_opening_palm_tilt_range_rad' in names:
+            selected, _ = sample_window(times, palm, complete,
+                                        complete + config.post_opening_window_seconds)
+            rotations = Slerp(times, Rotation.from_matrix(transforms[:, :3, :3]))(selected)
+            angles = np.arccos(np.clip(rotations.as_matrix()[:, 2, 'xyz'.index(axis)], -1, 1))
+            result['post_opening_palm_tilt_range_rad'] = float(np.ptp(angles))
+    if 'opening_palm_path_efficiency' in names:
+        result['opening_palm_path_efficiency'] = path_efficiency(
+            times, palm, start, complete, config.palm_path_min_travel_m)
     if 'opening_palm_vertical_velocity_mean' in names:
         if complete <= start:
             raise ValueError('손바닥 수직 평균 속도는 개방 시간이 양수여야 합니다.')

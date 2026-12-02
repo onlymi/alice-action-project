@@ -53,6 +53,7 @@
     "palm_tilt_axis": null,
     "palm_motion_speed_threshold_m_s": null,
     "palm_motion_hold_seconds": null,
+    "palm_path_min_travel_m": null,
     "post_velocity_group": "wrist",
     "still_speed_threshold": null,
     "stage_column": null,
