@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 from features.inputs import split_motion_feature_name
 
-METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_id', 'misclassified'}
+METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_id', 'misclassified',
+                    'selected_group', 'selected_model'}
 
 
 def feature_columns(columns, snapshot=None, group=None):
