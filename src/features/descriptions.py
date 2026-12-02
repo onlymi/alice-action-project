@@ -8,6 +8,9 @@ def describe_feature(name, config):
     if source:
         opening_source = 'state' if config.get('source') == 'both' else source
         return f'{source} 입력, {opening_source}에서 검출한 개방 시각 사용. {describe_feature(name, config)}'
+    phase_descriptions = {'approach_tracking_error_std': '접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad', 'grasp_lift_thumb_finger_gap_mean': '잡기·들기에서 엄지 2관절 절댓값 평균 - 네 손가락 절댓값 평균, rad', 'lift_hand_closure_slope': '들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s', 'post_release_palm_angular_speed_max': '닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s', 'transport_palm_y_velocity_mean': 'carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s'}
+    if name in phase_descriptions:
+        return phase_descriptions[name]
     if name == 'pre_opening_low_wrist_motion_duration_s':
         return '개방 시작 직전 관찰 구간에서 손목이 높이 기준 이하이고 XY 속력이 기준 이상인 마지막 연속 구간의 길이(초). 검출 구간이 없으면 0초.'
     if name == 'pre_opening_low_wrist_motion_to_opening_delay_s':

@@ -4,6 +4,7 @@ SOURCES = ("state", "action")
 SOURCE_PREFIXES = tuple(source + "__" for source in SOURCES)
 SHARED_FEATURES = {
     "opening_duration_s",
+    "approach_tracking_error_std",
     "tracking_error_mae",
     "tracking_error_max_abs",
     "pre_opening_tracking_error_mae",

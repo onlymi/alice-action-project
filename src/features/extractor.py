@@ -14,6 +14,7 @@ from .inputs import SOURCES, active_motion_feature_names, single_source_motion_f
 from .release import is_release_feature, release_features
 from .spatial import is_spatial_feature, spatial_features
 from .thumb import THUMB_FEATURES, thumb_features
+from .phase_features import PHASE_FEATURES, phase_features
 from .kinematics import (
     aggregate_joint_velocity,
     mean_absolute_velocity,
@@ -252,10 +253,13 @@ def _extract_single_source(
         unknown_acceleration = acceleration_names - features.keys()
         if unknown_acceleration:
             raise ValueError(f"지원하지 않는 개방 전 가속도 특징: {sorted(unknown_acceleration)}")
+        phase_names = tuple(name for name in names if name in PHASE_FEATURES)
+        if phase_names:
+            features.update(phase_features(path, velocity_config, phase_names))
         extra_names = tuple(name for name in names if name not in {
             "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
             finger_speed_name, *finger_speed_names,
-        } and name not in acceleration_names and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names)
+        } and name not in acceleration_names and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names and name not in phase_names)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

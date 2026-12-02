@@ -10,6 +10,13 @@ from robot.joints import (
 # 모델 입력에 사용할 특징 순서입니다. 사용할 항목의 주석을 해제하세요.
 # 기본 선택은 없습니다. 로컬 feature_names에서 선택하세요. 통계 특징은 ["statistics"]로 명시합니다.
 FEATURE_NAMES: tuple[str, ...] = (
+    # 자동 단계별 특징
+    # "approach_tracking_error_std",  # 접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad
+    # "grasp_lift_thumb_finger_gap_mean",  # 잡기·들기에서 엄지 2관절 절댓값 평균 - 네 손가락 절댓값 평균, rad
+    # "lift_hand_closure_slope",  # 들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s
+    # "post_release_palm_angular_speed_max",  # 닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s
+    # "transport_palm_y_velocity_mean",  # carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s
+
     # 개방 시작 전
     # "pre_opening_wrist_speed",  # 개방 시작 직전 손목 관절의 평균 절댓값 속력
     # "pre_opening_arm_speed",  # 개방 시작 직전 팔 관절의 평균 절댓값 속력
@@ -152,6 +159,7 @@ class FeatureConfig:
 
     pre_opening_window_seconds: float = 2
     post_opening_window_seconds: float = 1
+    post_release_window_seconds: float = 0.4
 
     # 개방 전 낮은 손목 움직임 기준. 높이는 torso_link 기준입니다.
     pre_opening_low_wrist_height_threshold_m: float | None = None
@@ -195,7 +203,7 @@ class FeatureConfig:
             raise ValueError('post_opening_peak_window_seconds는 유한한 양수여야 합니다.')
 
         for value in (
-            self.timestamp_scale_to_seconds, self.opening_hold_seconds,
+            self.timestamp_scale_to_seconds, self.opening_hold_seconds, self.post_release_window_seconds,
             self.pre_opening_window_seconds, self.post_opening_window_seconds,
         ):
             if not math.isfinite(value):
@@ -251,7 +259,7 @@ class FeatureConfig:
             raise ValueError("개방 유지 시간은 양수여야 합니다.")
 
         if (
-            self.pre_opening_window_seconds <= 0
+            self.post_release_window_seconds <= 0 or self.pre_opening_window_seconds <= 0
             or self.post_opening_window_seconds <= 0
         ):
             raise ValueError("관찰 구간 길이는 양수여야 합니다.")

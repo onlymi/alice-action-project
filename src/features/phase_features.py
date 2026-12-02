@@ -1,0 +1,79 @@
+"""자동 추정 단계별 추종 오차·손가락 모양·손바닥 움직임."""
+from dataclasses import replace
+import numpy as np
+import pandas as pd
+from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
+from robot.kinematics import forward_transforms
+from .episode import load_episode
+from .phases import estimate_phases
+
+PHASE_FEATURES = {
+    "approach_tracking_error_std", "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope", "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean",
+}
+HAND_SUFFIXES = ("hand_index", "hand_middle", "hand_pinky", "hand_ring", "hand_thumb_y", "hand_thumb_p")
+
+
+def phase_features(path, config, names):
+    if config.position_unit != "rad":
+        raise ValueError("단계별 FK 특징은 position_unit=rad가 필요합니다.")
+    measured = replace(config, finger_joint_suffixes=HAND_SUFFIXES,
+                       arm_joint_suffixes=ARM_SUFFIXES, wrist_joint_suffixes=WRIST_SUFFIXES,
+                       post_velocity_group="wrist_and_arm")
+    episode = load_episode(path, measured)
+    times = episode.timestamps
+    joints = ARM_SUFFIXES + WRIST_SUFFIXES
+    q = episode.get_positions(tuple(measured.column_name(j) for j in joints))
+    hand = episode.get_positions(measured.finger_columns)
+    closure = np.abs(hand).mean(axis=1)
+    transforms = forward_transforms(
+        {f"{config.side}_{joint}": q[:, i] for i, joint in enumerate(joints)},
+        load_joint_info()[f"{config.side}_hand"].child_link,
+    )
+    palm, rotations = transforms[:, :3, 3], transforms[:, :3, :3]
+    phases = estimate_phases(palm, closure, times)
+    result = {}
+    for name in names:
+        if name == "post_release_palm_angular_speed_max":
+            low, high = closure.min(), closure.max()
+            closed_seen = np.maximum.accumulate(closure >= low + .55 * (high - low))
+            releases = np.flatnonzero(closed_seen & (closure <= low + .25 * (high - low)))
+            if high - low < 1e-6 or not releases.size:
+                raise ValueError("놓은 직후 각속력의 release 기준 통과를 찾지 못했습니다.")
+            release = times[releases[0]]
+            end = release + config.post_release_window_seconds
+            if end > times[-1] + 1e-9:
+                raise ValueError("놓은 직후 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+            delta = rotations[1:] @ rotations[:-1].transpose(0, 2, 1)
+            skew = .5 * (delta - delta.transpose(0, 2, 1))
+            omega = np.column_stack((skew[:, 2, 1], skew[:, 0, 2], skew[:, 1, 0])) / np.diff(times)[:, None]
+            omega = np.vstack((omega[0], omega))
+            result[name] = float(np.linalg.norm(omega[(times >= release) & (times < end)], axis=1).max())
+            continue
+        phase = {"approach_tracking_error_std": "approach",
+                 "grasp_lift_thumb_finger_gap_mean": "grasp",
+                 "lift_hand_closure_slope": "lift",
+                 "transport_palm_y_velocity_mean": "carry_right"}[name]
+        mask = phases == phase
+        if name == "grasp_lift_thumb_finger_gap_mean":
+            mask |= phases == "lift"
+        if not mask.any():
+            raise ValueError(f"{name}: 자동 검출된 {phase} 단계가 없습니다.")
+        if name == "approach_tracking_error_std":
+            df = pd.read_csv(path)
+            action = df[[f"action.{config.side}_{j}" for j in joints]].to_numpy(dtype=float)
+            state = df[[f"state.{config.side}_{j}" for j in joints]].to_numpy(dtype=float)
+            if not np.isfinite(action).all() or not np.isfinite(state).all():
+                raise ValueError("추종 오차 입력에 비유한 값이 있습니다.")
+            result[name] = float(np.linalg.norm(action - state, axis=1)[mask].std(ddof=0))
+        elif name == "grasp_lift_thumb_finger_gap_mean":
+            gap = np.abs(hand[:, 4:]).mean(axis=1) - np.abs(hand[:, :4]).mean(axis=1)
+            result[name] = float(gap[mask].mean())
+        elif name == "lift_hand_closure_slope":
+            if mask.sum() < 3:
+                raise ValueError("손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.")
+            result[name] = float(np.polyfit(times[mask] - times[mask][0], closure[mask], 1)[0])
+        else:
+            result[name] = float(np.gradient(palm, times, axis=0)[mask, 1].mean())
+    return result
