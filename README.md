@@ -464,3 +464,5 @@ python3.14 -m venv .venv
 손바닥 이동 시작은 `palm_motion_onset_detected`와 `palm_motion_onset_relative_to_opening_complete_s`를 함께 선택합니다. 미검출은 `(0, 0)`, 완료와 동시 검출은 `(1, 0)`으로 구분합니다.
 
 추가 후보 `opening_palm_path_efficiency`, `pre_opening_tracking_error_slope`, `opening_finger_progress_dispersion_mean`, `post_opening_palm_tilt_range_rad`의 수식·부호·거의 정지한 경로 처리는 [특징 README](src/features/README.md)에 정리했습니다. 경로 효율을 선택할 때는 `palm_path_min_travel_m`도 지정하세요.
+
+증강은 `augmentation.method`로 `smooth`와 프레임별 독립 잡음 `jittering`을 선택할 수 있습니다. [증강 사용법](src/augmentation/README.md)에 강도·재현·저장 규칙을 정리했습니다.

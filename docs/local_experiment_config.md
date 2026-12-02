@@ -135,3 +135,5 @@ Development 전체로 새 모델을 학습하고 고정 Test를 평가해 `model
 Fold 모델을 고르거나 합치는 방식은 아닙니다. 현재 고정 Test는 이미 평가했으므로 추가 개선은 Development CV에서 비교합니다.
 같은 Test를 보며 수정한 모델의 점수는 독립 최종 성능으로 보고하지 않으며, 새 독립 데이터로 확인하는 것이 좋습니다.
 증강이 활성화되어 있으면 현재 구현은 Test 실행을 차단합니다.
+
+증강 방식은 `augmentation.method`에서 `"smooth"` 또는 `"jittering"`을 선택합니다. Jittering은 프레임·관절별 독립 균등 잡음이며 `amplitude_rad`는 최대 절댓값입니다. 설정과 두 방식의 차이는 [증강 사용법](../src/augmentation/README.md#프레임별-독립-잡음-jittering)을 참고하세요.

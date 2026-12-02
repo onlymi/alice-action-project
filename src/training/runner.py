@@ -902,14 +902,17 @@ def print_experiment_settings() -> None:
     if augmentation.enabled:
         print("적용 범위: 각 Fold Train만 증강, 원본 유지 / Valid 원본 유지")
         parts = '손목·팔·설정된 손가락' if augmentation.include_fingers else '손목·팔'
-        print(f"변형: 선택한 손의 {parts}에 부드러운 잡음, action/state 동일 적용 / timestamp 유지")
+        noise_label = "프레임별 독립 균등 잡음 (Jittering)" if augmentation.method == "jittering" else "부드러운 잡음"
+        print(f"변형: 선택한 손의 {parts}에 {noise_label}, action/state 동일 적용 / timestamp 유지")
         if augmentation.include_fingers:
             print('손가락 변형 후 개방 시작·완료를 다시 검출합니다. 관찰 구간 변경으로 추종 오차 특징도 달라질 수 있습니다.')
         else:
             print('손가락 유지: 개방 검출 시점 유지')
+        spacing_label = ("프레임마다 독립 표본, knot_spacing_seconds 미사용" if augmentation.method == "jittering"
+                         else f"기준점 간격 {augmentation.knot_spacing_seconds}초")
         print(f"원본당 증강 {augmentation.copies_per_original}개 / "
               f"위치 잡음 상한 ±{augmentation.amplitude_rad} rad / "
-              f"기준점 간격 {augmentation.knot_spacing_seconds}초 / seed={augmentation.seed}")
+              f"{spacing_label} / seed={augmentation.seed}")
     else:
         print("증강: 비활성 (원본만 학습)")
 
