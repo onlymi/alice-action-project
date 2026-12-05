@@ -18,36 +18,40 @@ from .storage import timeseries_directory
 
 def main():
     config = read_augmentation()
-    output = PROJECT_ROOT/'outputs/analysis/augmentation_preview'/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    from experiment.dataset import read_dataset_config
+    dataset = read_dataset_config()
+    root = PROJECT_ROOT/'outputs/analysis' if dataset.name == 'data1' else dataset.output_path/'analysis'
+    output = root/'augmentation_preview'/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     output.mkdir(parents=True)
-    train = pd.read_csv(PROJECT_ROOT/'data/splits/fold_1/train.csv')
+    train = pd.read_csv(dataset.split_path/'fold_1/train.csv')
     rng = np.random.default_rng(np.random.SeedSequence([config.seed, 1]))
     audit = []; plotted = set()
     with timeseries_directory(output, config.save_timeseries) as series_dir:
-        for row in train.itertuples():
-            original = pd.read_csv(row.path)
-            before = extract_episode_features(Path(row.path), FEATURE_CONFIG, feature_names=FEATURE_NAMES)
+        for row_index, row in enumerate(train.to_dict(orient="records")):
+            original = pd.read_csv(row["path"])
+            before = extract_episode_features(Path(row["path"]), FEATURE_CONFIG, feature_names=FEATURE_NAMES)
             for copy in range(config.copies_per_original):
                 augmented = augment_frame(original, FEATURE_CONFIG, config, rng)
-                path = series_dir / f'{row.Index+1:04d}_label{int(row.label)}_{Path(row.path).stem}_aug{copy+1:03d}.csv'
+                path = series_dir / f'{row_index+1:04d}_label{int(row["label"])}_{Path(row["path"]).stem}_aug{copy+1:03d}.csv'
                 augmented.to_csv(path,index=False,mode='x')
                 after = extract_episode_features(path, FEATURE_CONFIG, feature_names=FEATURE_NAMES)
-                audit.append({'source_path':row.path,'augmented_path':path.relative_to(output).as_posix() if config.save_timeseries else None,'label':row.label,'copy':copy+1,
+                audit.append({'source_path':row["path"],'augmented_path':path.relative_to(output).as_posix() if config.save_timeseries else None,'label':row["label"],'copy':copy+1,
                               **{f'original__{n}':before[n] for n in FEATURE_NAMES},
                               **{f'augmented__{n}':after[n] for n in FEATURE_NAMES},
                               **{f'delta__{n}':after[n]-before[n] for n in FEATURE_NAMES}})
-                if row.label not in plotted:
-                    plotted.add(row.label)
+                if row["label"] not in plotted:
+                    plotted.add(row["label"])
                     times=original[FEATURE_CONFIG.timestamp_column]*FEATURE_CONFIG.timestamp_scale_to_seconds
                     suffixes = ['wr_y', 'el_p'] + ([FEATURE_CONFIG.finger_joint_suffixes[0]] if config.include_fingers else [])
                     fig,axes=plt.subplots(len(suffixes),1,figsize=(11,3.5*len(suffixes)),layout='constrained')
                     for ax,suffix in zip(axes,suffixes):
-                        col=FEATURE_CONFIG.column_name(suffix)
+                        canonical=FEATURE_CONFIG.column_name(suffix)
+                        col=FEATURE_CONFIG.column_mapping.get(canonical,canonical)
                         ax.plot(times,original[col],label='original',lw=1.5)
                         ax.plot(times,augmented[col],label='augmented',ls='--',lw=1)
                         ax.set_ylabel(col+' (rad)');ax.set_xlabel('Time (s)');ax.legend();ax.grid(alpha=.2)
-                    fig.suptitle(('Failure' if row.label==0 else 'Success')+' / '+Path(row.path).name+' / Fold 1 Train')
-                    fig.savefig(output/f'label_{row.label}_preview.png',dpi=150);plt.close(fig)
+                    fig.suptitle(('Failure' if row["label"]==0 else 'Success')+' / '+Path(row["path"]).name+' / Fold 1 Train')
+                    fig.savefig(output/f'label_{row["label"]}_preview.png',dpi=150);plt.close(fig)
     pd.DataFrame(audit).to_csv(output/'feature_changes.csv',index=False)
     (output/'augmentation_config.json').write_text(json.dumps(asdict(config),indent=2))
     print('Preview (Fold 1 Train only; no training, no Test):',output)

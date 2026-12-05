@@ -39,7 +39,7 @@ def main() -> None:
     parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
     parser.add_argument("--oof-reference", help="cv 및 batch-cv의 기준 oof_predictions.csv 경로")
     parser.add_argument('--model-file', type=Path, help='saved-test로 평가할 신뢰하는 model.joblib')
-    parser.add_argument('--test-manifest', type=Path, help='saved-test의 Test 목록, 생략 시 data/splits/test.csv')
+    parser.add_argument('--test-manifest', type=Path, help='saved-test의 Test 목록, 생략 시 선택 데이터셋의 split_dir/test.csv')
     args = parser.parse_args()
     if args.mode == 'saved-test':
         if args.model_file is None:
@@ -88,7 +88,7 @@ def main() -> None:
     if args.model is not None:
         runner.MODEL_CONFIG = ModelConfig(name=args.model)
     if not runner.MODEL_CONFIG.name.strip():
-        parser.error("model.name이 비어 있습니다. 모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+        parser.error("model.name이 비어 있습니다. 모델을 선택하세요. 선택한 실험 JSON의 model.name 또는 --model을 지정하세요.")
     try:
         runner.validate_feature_settings()
         metadata = model_metadata(runner.MODEL_CONFIG)
@@ -115,6 +115,9 @@ def main() -> None:
         exist_ok=False,
     )
 
+    from dataclasses import asdict
+    (output_dir / "dataset_config.json").write_text(
+        json.dumps(asdict(runner.DATASET_CONFIG), ensure_ascii=False, indent=2), encoding='utf-8')
     (output_dir / "robot_joint_info.json").write_text(
         json.dumps(robot_metadata(), ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",

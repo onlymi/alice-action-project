@@ -5,7 +5,7 @@ import pandas as pd
 from scipy.spatial.transform import Rotation
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_transforms
-from .episode import load_episode
+from .episode import load_episode, read_joint_frame
 from .phases import estimate_phases
 
 PHASE_FEATURES = {
@@ -71,7 +71,7 @@ def phase_features(path, config, names):
         if not mask.any():
             raise ValueError(f"{name}: 자동 검출된 {phase} 단계가 없습니다.")
         if name == "approach_tracking_error_std":
-            df = pd.read_csv(path)
+            df = read_joint_frame(path, config)
             action = df[[f"action.{config.side}_{j}" for j in joints]].to_numpy(dtype=float)
             state = df[[f"state.{config.side}_{j}" for j in joints]].to_numpy(dtype=float)
             if not np.isfinite(action).all() or not np.isfinite(state).all():

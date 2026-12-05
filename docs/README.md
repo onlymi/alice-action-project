@@ -5,6 +5,7 @@
 
 | 작업 | 문서 |
 |---|---|
+| data2 전용 설정·분할·입력 매핑·CV 실행 | [data2 사용법](data2_usage.md) |
 | 설정 파일 준비·단독 CV·우선순위·모델 가중치 | [로컬 실험 설정](local_experiment_config.md) |
 | 그룹 × 모델 비교·그룹별 증강·결과와 시간 기록 | [batch CV](batch_cv_usage.md) |
 | 시간 구간·손가락 위치·FK 높이/속력·엄지 타이밍 | [특징 가이드](feature_guide.md) |

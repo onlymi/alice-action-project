@@ -137,3 +137,5 @@ Fold 모델을 고르거나 합치는 방식은 아닙니다. 현재 고정 Test
 증강이 활성화되어 있으면 현재 구현은 Test 실행을 차단합니다.
 
 증강 방식은 `augmentation.method`에서 `"smooth"` 또는 `"jittering"`을 선택합니다. Jittering은 프레임·관절별 독립 균등 잡음이며 `amplitude_rad`는 최대 절댓값입니다. 설정과 두 방식의 차이는 [증강 사용법](../src/augmentation/README.md#프레임별-독립-잡음-jittering)을 참고하세요.
+
+`dataset`에서 데이터셋 이름·원본·분할·출력 경로와 클래스 개수·Test 개수·Fold 수·seed를 지정할 수 있습니다. 생략하면 기존 data1 설정을 유지합니다. data2는 `experiment.data2.local.json`을 환경변수로 선택하며 [별도 사용법](data2_usage.md)을 따릅니다.

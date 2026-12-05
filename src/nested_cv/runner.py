@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 import json
+from typing import Any, cast
 
 import joblib
 import numpy as np
@@ -20,20 +21,21 @@ from .report import save_candidate_matrices
 
 
 def scores(y, prediction):
+    # sklearn의 타입 선언은 str로 추론하지만 API는 숫자 0도 지원합니다.
     return {'accuracy': float(accuracy_score(y, prediction)),
             'balanced_accuracy': float(balanced_accuracy_score(y, prediction)),
-            'macro_f1': float(f1_score(y, prediction, average='macro', zero_division=0)),
-            'failure_recall': float(recall_score(y, prediction, pos_label=0, zero_division=0))}
+            'macro_f1': float(f1_score(y, prediction, average='macro', zero_division=cast(Any, 0))),
+            'failure_recall': float(recall_score(y, prediction, pos_label=0, zero_division=cast(Any, 0)))}
 
 
 def outer_folds(baseline, development):
     mapping = baseline.manifest_mapping(development)
     folds, seen = [], []
-    for fold in range(1, 6):
+    for fold in range(1, baseline.DATASET_CONFIG.n_splits + 1):
         directory = baseline.SPLIT_DIR / f'fold_{fold}'
         train = baseline.read_manifest(directory / 'train.csv')
         valid = baseline.read_manifest(directory / 'valid.csv')
-        if len(train) != 32 or len(valid) != 8 or set(train.path) & set(valid.path):
+        if len(valid) not in baseline.DATASET_CONFIG.valid_sizes or len(train)+len(valid) != len(development) or set(train.path) & set(valid.path):
             raise ValueError(f'바깥 Fold {fold}의 Train/Valid 분할을 확인하세요.')
         if baseline.manifest_mapping(pd.concat([train, valid])) != mapping:
             raise ValueError(f'바깥 Fold {fold}가 Development와 일치하지 않습니다.')
@@ -59,7 +61,7 @@ def fit_model(baseline, manifest, X, y, model_config, augmentation, fold, folder
 def run_nested_cv(baseline):
     config = nested_settings()
     development = baseline.read_manifest(baseline.SPLIT_DIR / 'development.csv')
-    baseline.validate_class_counts(development, expected={0: 17, 1: 23}, name='Development')
+    baseline.validate_class_counts(development, expected=baseline.DATASET_CONFIG.development_counts, name='Development')
     folds = outer_folds(baseline, development)
     for _, train, _ in folds:
         if train.label.value_counts().min() < config['inner_splits']:
@@ -77,7 +79,7 @@ def run_nested_cv(baseline):
     start = perf_counter()
     common = read_augmentation()
     snapshot = {**config, 'feature_config': asdict(baseline.FEATURE_CONFIG),
-                'augmentation': asdict(common), 'split_dir': str(baseline.SPLIT_DIR),
+                'augmentation': asdict(common), 'split_dir': str(baseline.SPLIT_DIR), 'dataset': asdict(baseline.DATASET_CONFIG),
                 'model_metadata': {name: model_metadata(model) for name, model in models.items()}}
     (out / 'nested_config.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2))
     all_inner, outer, predictions = [], [], []
@@ -102,12 +104,12 @@ def run_nested_cv(baseline):
                     candidate_id = f'candidate_{group_index:03}_{model_index:03}'
                     row = {'outer_fold': fold, 'group': group, 'model_variant': variant,
                            'candidate_id': candidate_id, 'status': 'failed', 'error': ''}
+                    inner_scores = []
                     with experiment_settings(baseline, names, model_config):
                         try:
                             if augmentation.enabled and not baseline.USE_CUSTOM_FEATURES:
                                 raise ValueError('통계 특징의 시계열 증강은 지원하지 않습니다.')
                             X, y = baseline.load_dataset(train)
-                            inner_scores = []
                             for inner, (fit, check) in enumerate(inner_indices, 1):
                                 model = fit_model(baseline, train.iloc[fit], X[fit], y[fit], model_config,
                                                   augmentation, fold * 100 + inner,
@@ -149,18 +151,18 @@ def run_nested_cv(baseline):
             predictions.append(points)
             pd.DataFrame(outer).to_csv(out / 'outer_metrics.csv', index=False)
             pd.concat(predictions).to_csv(out / 'oof_predictions.csv', index=False)
-            print(f'바깥 Fold {fold}: {group} × {variant}, inner={value:.4f}, outer={row["correct"]}/8', flush=True)
+            print(f'바깥 Fold {fold}: {group} × {variant}, inner={value:.4f}, outer={row["correct"]}/{len(valid)}', flush=True)
         points = pd.concat(predictions)
         pd.DataFrame([scores(points.label, points.prediction)]).to_csv(out / 'oof_metrics.csv', index=False)
         lines = ['# 중첩 CV 결과', '', f'안쪽 선택 지표는 {config["selection_metric"]}입니다. 동점이면 설정 순서에서 앞선 후보를 선택합니다.', '',
                  '| 바깥 Fold | 선택 그룹 | 선택 모델 | 안쪽 평균 | 바깥 정답 |', '|---|---|---|---:|---:|']
-        lines.extend(f'| {r["fold"]} | {r["group"]} | {r["model_variant"]} | {r["inner_score"]:.4f} | {r["correct"]}/8 |' for r in outer)
+        lines.extend(f'| {r["fold"]} | {r["group"]} | {r["model_variant"]} | {r["inner_score"]:.4f} | {r["correct"]}/{r["n_valid"]} |' for r in outer)
         lines += ['', '## 바깥 Fold별 모든 지표', '',
                   '| Fold | 정확도 | 균형 정확도 | Macro F1 | 실패 Recall |', '|---|---:|---:|---:|---:|']
         for result in outer:
             values = ' | '.join(f'{result[key]:.4f}' for key in ('accuracy', 'balanced_accuracy', 'macro_f1', 'failure_recall'))
             lines.append(f'| {result["fold"]} | {values} |')
-        for fold in range(1, 6):
+        for fold in range(1, baseline.DATASET_CONFIG.n_splits + 1):
             lines += [f'- [바깥 Fold {fold} 안쪽 전체 후보](outer_{fold}/candidate_comparison.md)']
         lines += ['', '## 바깥 OOF 지표', '', *[f'- {key} = {val:.4f}' for key, val in scores(points.label, points.prediction).items()], '',
                   '평가 대상은 안쪽 CV로 후보를 고르는 절차 전체입니다. 고정 Test는 사용하지 않습니다.']

@@ -157,6 +157,7 @@ def run_batch_cv(baseline, group_names=None, model_names=None, *, oof_reference=
             "split_dir": str(baseline.SPLIT_DIR),
         }
         config['augmentation'] = asdict(common_augmentation)
+        config['dataset'] = asdict(baseline.DATASET_CONFIG)
         if oof_reference is not None:
             config['oof_reference_csv'] = str(oof_reference)
         config['group_augmentation'] = {name: asdict(value) for name, value in group_augmentation.items()}

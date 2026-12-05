@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from experiment.paths import PROJECT_ROOT
+from experiment.paths import PROJECT_ROOT, episode_comparison_id
 
 CHANGE_TYPES = (
     "newly_detected_failure", "newly_missed_failure",
@@ -26,11 +26,11 @@ def read_oof_predictions(path: Path) -> pd.DataFrame:
         raise ValueError(f"OOF 결과를 읽을 수 없습니다: {path}: {exc}") from exc
     if rows.empty or rows.isna().any().any() or rows["path"].astype(str).str.strip().eq("").any():
         raise ValueError(f"OOF 결과가 비어 있거나 누락값이 있습니다: {path}")
-    if not rows["label"].isin([0, 1]).all() or not rows["prediction"].isin([0, 1]).all():
+    if not pd.Series(rows["label"]).isin([0, 1]).all() or not pd.Series(rows["prediction"]).isin([0, 1]).all():
         raise ValueError(f"OOF의 실제값과 예측값은 0 또는 1이어야 합니다: {path}")
-    if not rows["fold"].isin(range(1, 6)).all():
+    if not pd.Series(rows["fold"]).isin(range(1, 6)).all():
         raise ValueError(f"OOF의 Fold는 1~5여야 합니다: {path}")
-    rows["episode_id"] = rows["path"].map(lambda value: Path(str(value)).stem)
+    rows["episode_id"] = rows["path"].map(episode_comparison_id)
     if rows["episode_id"].duplicated().any():
         raise ValueError(f"OOF에 중복된 에피소드 ID가 있습니다: {path}")
     return rows.set_index("episode_id").sort_index()
@@ -42,7 +42,7 @@ def save_oof_comparison(reference_path: Path, candidate_path: Path, output_dir: 
     if not reference.index.equals(candidate.index):
         raise ValueError("기준과 새 OOF의 에피소드 ID 목록이 다릅니다.")
     for column in ("label", "fold"):
-        if not reference[column].eq(candidate[column]).all():
+        if not pd.Series(reference[column]).eq(pd.Series(candidate[column])).all():
             raise ValueError(f"기준과 새 OOF의 {column} 값이 일치하지 않습니다.")
 
     comparison = candidate[["label", "fold"]].copy()
@@ -56,7 +56,7 @@ def save_oof_comparison(reference_path: Path, candidate_path: Path, output_dir: 
              ~failure & ~now_correct, ~failure & now_correct)
     for change, mask in zip(CHANGE_TYPES, masks):
         comparison.loc[changed & mask, "change"] = change
-    counts = {key: int(comparison["change"].eq(key).sum()) for key in (*CHANGE_TYPES, "unchanged")}
+    counts = {key: int(pd.Series(comparison["change"]).eq(key).sum()) for key in (*CHANGE_TYPES, "unchanged")}
     output_dir.mkdir(parents=True, exist_ok=True)
     comparison.to_csv(output_dir / "oof_episode_comparison.csv")
     (output_dir / "oof_episode_comparison_summary.json").write_text(

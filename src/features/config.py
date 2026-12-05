@@ -3,7 +3,7 @@ from typing import Literal
 
 from robot.joints import (
     ARM_SUFFIXES, WRIST_SUFFIXES, FINGER_SUFFIXES,
-    limit_opening_calibration, validate_joint_positions,
+    limit_opening_calibration, validate_joint_positions, JOINT_SUFFIXES,
 )
 
 
@@ -148,6 +148,10 @@ class FeatureConfig:
     # 원본이 초라면 1.0, 밀리초라면 0.001
     timestamp_scale_to_seconds: float = 1.0
 
+    # 공통 관절 이름 → 원본 CSV 컬럼. 비어 있으면 기존 형식을 사용합니다.
+    column_mapping: dict[str, str] = field(default_factory=dict)
+    statistics_joint_suffixes: tuple[str, ...] = JOINT_SUFFIXES
+
     # 관절값 단위를 확인해서 기록하세요.
     position_unit: str = "unconfirmed"
 
@@ -210,6 +214,14 @@ class FeatureConfig:
 
     def __post_init__(self) -> None:
         import math
+        import re
+        if not self.statistics_joint_suffixes or len(set(self.statistics_joint_suffixes)) != len(self.statistics_joint_suffixes) or set(self.statistics_joint_suffixes)-set(JOINT_SUFFIXES):
+            raise ValueError('statistics_joint_suffixes에는 중복 없는 지원 관절을 선택하세요.')
+        if not isinstance(self.column_mapping, dict) or any(
+            not isinstance(k, str) or not re.fullmatch(r'(state|action)\.[lr]_[a-z_]+', k)
+            or not isinstance(v, str) or not v.strip() for k, v in self.column_mapping.items()
+        ) or len(set(self.column_mapping.values())) != len(self.column_mapping):
+            raise ValueError('column_mapping은 중복 없는 공통 관절 이름과 실제 CSV 컬럼의 대응이어야 합니다.')
 
         if self.palm_tilt_axis not in (None, "x", "y", "z"):
             raise ValueError("palm_tilt_axis는 x, y, z 중 선택하세요.")

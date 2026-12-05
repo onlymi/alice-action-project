@@ -23,11 +23,11 @@ def select_and_fit_final(baseline, development, folds, config, groups, models, c
         for model_index, (variant, model_config) in enumerate(models.items(), 1):
             candidate_dir = folder / f'candidate_{group_index:03}_{model_index:03}'
             row = {'group': group, 'model_variant': variant, 'status': 'failed', 'error': ''}
+            fold_scores = []
             with experiment_settings(baseline, names, model_config):
                 try:
                     if augmentation.enabled and not baseline.USE_CUSTOM_FEATURES:
                         raise ValueError('통계 특징의 시계열 증강은 지원하지 않습니다.')
-                    fold_scores = []
                     for fold, train, valid in folds:
                         X_train, y_train = baseline.load_dataset(train)
                         X_valid, y_valid = baseline.load_dataset(valid)
@@ -53,6 +53,7 @@ def select_and_fit_final(baseline, development, folds, config, groups, models, c
         X, y = baseline.load_dataset(development)
         model = fit_model(baseline, development, X, y, models[variant], augmentation, 1000, folder / 'fit')
         selected = {'group': group, 'model_variant': variant,
+                    'dataset': asdict(baseline.DATASET_CONFIG),
                     'selection_metric': config['selection_metric'], 'selection_cv_score': value,
                     'score_purpose': 'configuration_selection_only', 'n_original_training_episodes': len(y),
                     'feature_names': list(baseline.ACTIVE_FEATURE_NAMES),
@@ -60,6 +61,9 @@ def select_and_fit_final(baseline, development, folds, config, groups, models, c
                     'model': model_metadata(models[variant]), 'augmentation': asdict(augmentation)}
         (folder / 'selected_config.json').write_text(json.dumps(selected, ensure_ascii=False, indent=2))
         joblib.dump({'model': model, 'feature_names': selected['feature_names'],
-                     'feature_config': selected['feature_config'], 'model_config': asdict(models[variant])},
+                     'feature_config': selected['feature_config'], 'model_config': asdict(models[variant]),
+                     'dataset': asdict(baseline.DATASET_CONFIG),
+                     'feature_mode': baseline.FEATURE_MODE,
+                     'stat_joint_columns': list(baseline.STAT_JOINT_COLUMNS) if not baseline.USE_CUSTOM_FEATURES else None},
                     folder / 'model.joblib')
     return selected

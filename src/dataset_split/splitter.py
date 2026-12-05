@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from .config import (
+    DATASET_CONFIG,
     EXPECTED_COUNTS,
     LABELS,
     N_SPLITS,
@@ -69,8 +70,8 @@ def collect_episodes() -> list[dict]:
             seen_hashes[file_hash] = str(path)
 
             episodes.append({
-                "episode_id": path.relative_to(RAW_DIR).as_posix(),
-                "path": path.relative_to(PROJECT_ROOT).as_posix(),
+                "episode_id": f"{DATASET_CONFIG.name}/{path.relative_to(RAW_DIR).as_posix()}",
+                "path": (path.relative_to(PROJECT_ROOT).as_posix() if path.is_relative_to(PROJECT_ROOT) else str(path)),
                 "label": label,
                 "sha256": file_hash,
             })
@@ -231,7 +232,7 @@ def save_manifest(path: Path, episodes: list[dict]):
     fields = ["episode_id", "path", "label"]
 
     with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fields)
+        writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
 
         for episode in sorted(
@@ -283,7 +284,9 @@ def run():
         save_manifest(fold_dir / "train.csv", fold["train"])
         save_manifest(fold_dir / "valid.csv", fold["valid"])
 
+    from dataclasses import asdict
     metadata = {
+        "dataset": asdict(DATASET_CONFIG),
         "seed": SEED,
         "n_splits": N_SPLITS,
         "labels": LABELS,

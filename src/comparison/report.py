@@ -11,7 +11,7 @@ def json_block(value):
 def configuration_sections(snapshot):
     config = snapshot['feature_config']
     groups = snapshot['feature_groups']
-    stats_count = 208 if config.get('source') == 'both' else 104
+    stats_count = 4 * 2 * len(config.get('statistics_joint_suffixes', ('sh_p','sh_r','sh_y','el_p','wr_y','wr_p','wr_r','hand_index','hand_middle','hand_pinky','hand_ring','hand_thumb_y','hand_thumb_p'))) * (2 if config.get('source') == 'both' else 1)
     lines = ['## 특징 그룹과 특징 설명', '', '| 그룹 | 입력 특징 (순서대로) |', '|---|---|']
     for name, features in groups.items():
         lines.append(f'| {name} | ' + ', '.join(f'`{f}`' for f in features) + ' |' if tuple(features) != ('statistics',) else f'| {name} | 통계 특징 {stats_count}개 |')
@@ -20,7 +20,7 @@ def configuration_sections(snapshot):
         if name != "statistics":
             lines.append(f'| `{name}` | {describe_feature(name, config)} |')
     if any(tuple(features) == ("statistics",) for features in groups.values()):
-        lines += ['', '통계 특징은 선택한 입력 종류 각각의 좌우 관절 26개에 대해 에피소드 전체 mean·std·min·max를 계산합니다. std는 ddof=0입니다.']
+        lines += ['', '통계 특징은 선택한 입력 종류 각각의 설정된 좌우 관절에 대해 에피소드 전체 mean·std·min·max를 계산합니다. std는 ddof=0입니다.']
     lines += ['', '## 특징 계산 기준 (실제 적용값)', '',
               '아래 값은 실행 시작 시 저장한 공통 설정입니다. 선택한 특징에 관련된 항목만 계산에 사용합니다.', '',
               '| 설정 | 값 |', '|---|---|']

@@ -1,4 +1,20 @@
 {
+  "dataset": {
+    "name": "data1",
+    "raw_dir": "data/raw/data1",
+    "split_dir": "data/splits",
+    "output_root": "outputs/baseline",
+    "expected_counts": {
+      "success": 27,
+      "fail": 21
+    },
+    "test_counts": {
+      "success": 4,
+      "fail": 4
+    },
+    "n_splits": 5,
+    "seed": 42
+  },
   "model": {
     "name": "",
     "parameters": {}
@@ -9,6 +25,22 @@
     "source": "state",
     "timestamp_column": "timestamp",
     "timestamp_scale_to_seconds": 1.0,
+    "column_mapping": {},
+    "statistics_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p",
+      "wr_y",
+      "wr_p",
+      "wr_r",
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_y",
+      "hand_thumb_p"
+    ],
     "position_unit": "rad",
     "finger_joint_suffixes": [
       "hand_index",

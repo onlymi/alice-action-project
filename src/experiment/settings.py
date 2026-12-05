@@ -58,9 +58,14 @@ def read_settings():
         if not isinstance(data, dict):
             raise ValueError('최상위 설정은 JSON 객체여야 합니다.')
         unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter', 'augmentation',
-                                 'oof_reference_csv', 'nested_cv'}
+                                 'oof_reference_csv', 'nested_cv', 'dataset'}
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
+        if 'dataset' in data:
+            if not isinstance(data['dataset'], dict):
+                raise ValueError('dataset은 객체여야 합니다.')
+            from .dataset import DatasetConfig
+            DatasetConfig(**data['dataset'])
         if 'oof_reference_csv' in data:
             data['oof_reference_csv'] = validate_value(
                 data['oof_reference_csv'], str | None, 'oof_reference_csv')

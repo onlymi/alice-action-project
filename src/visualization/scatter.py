@@ -30,7 +30,10 @@ def find_input(csv_path: Path | None = None, run_dir: Path | None = None,
     if run_dir is not None:
         return (Path(run_dir) / group / model / 'oof_predictions.csv').resolve()
     # 실행 시각 폴더 이름순으로 최신의 완료된 OOF 결과를 선택합니다.
-    candidates = sorted((ROOT / 'outputs/baseline/batch_cv').glob(
+    from experiment.dataset import read_dataset_config
+    configured_root = Path(read_dataset_config().output_root)
+    output_root = configured_root if configured_root.is_absolute() else ROOT / configured_root
+    candidates = sorted((output_root / 'batch_cv').glob(
         f'*/{group}/{model}/oof_predictions.csv'))
     if not candidates:
         raise ValueError(f'{group}/{model}의 OOF 결과가 없습니다. --csv 또는 --run-dir로 결과를 지정하세요.')
@@ -77,7 +80,7 @@ def nested_points(csv_path):
     config = json.loads(config_path.read_text())['feature_config']
     measured = FeatureConfig(**config)
     for index, row in points.iterrows():
-        values = extract_episode_features(Path(row['path']), measured, feature_names=tuple(names))
+        values = extract_episode_features(Path(str(row['path'])), measured, feature_names=tuple(names))
         for name in names:
             points.loc[index, name] = values[name]
     print('중첩 CV의 모든 바깥 Fold에 공통인 특징을 저장 설정으로 재계산합니다.', flush=True)

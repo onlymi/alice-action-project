@@ -35,7 +35,8 @@ def augment_frame(frame, feature_config, config, rng):
                          feature_config.timestamp_scale_to_seconds, len(suffixes), config, rng)
     for j, suffix in enumerate(suffixes):
         for source in ('action', 'state'):
-            column = f'{source}.{feature_config.side}_{suffix}'
+            canonical = f'{source}.{feature_config.side}_{suffix}'
+            column = feature_config.column_mapping.get(canonical, canonical)
             if column not in result:
                 raise ValueError(f'증강에 필요한 컬럼이 없습니다: {column}')
             result[column] = frame[column].to_numpy() + noise[:, j]

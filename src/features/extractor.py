@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 
 from .config import FeatureConfig
+from experiment.paths import resolve_episode_path
 from .episode import load_episode
 from .events import OpeningEvent, detect_opening
 from .extended import absolute_acceleration, extended_features
@@ -59,7 +60,7 @@ def extract_episode_features(
         source, name = split_motion_feature_name(output)
         by_source[source or "state"].append((output, name))
 
-    path = Path(path)
+    path = resolve_episode_path(path)
     state_config = replace(config, source="state")
     episode = load_episode(path, state_config)
     event = detect_opening(
@@ -86,7 +87,7 @@ def _extract_single_source(
     opening_event: OpeningEvent | None = None,
 ) -> dict[str, float]:
     config.validate_feature_selection(names)
-    path = Path(path)
+    path = resolve_episode_path(path)
 
     opening_config = replace(
         config,
@@ -229,7 +230,7 @@ def _extract_single_source(
         }
         for part in ("arm", "wrist", "finger"):
             suffixes = opening_config.finger_joint_suffixes
-            targets = {f"__{part}": slice(None)}
+            targets: dict[str, slice | int] = {f"__{part}": slice(None)}
             if part == "finger":
                 targets.update({f"__{suffix}": index for index, suffix in enumerate(suffixes)})
             selected = [(name, targets[suffix], kind)

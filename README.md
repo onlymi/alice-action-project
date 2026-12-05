@@ -466,3 +466,7 @@ python3.14 -m venv .venv
 추가 후보 `opening_palm_path_efficiency`, `pre_opening_tracking_error_slope`, `opening_finger_progress_dispersion_mean`, `post_opening_palm_tilt_range_rad`의 수식·부호·거의 정지한 경로 처리는 [특징 README](src/features/README.md)에 정리했습니다. 경로 효율을 선택할 때는 `palm_path_min_travel_m`도 지정하세요.
 
 증강은 `augmentation.method`로 `smooth`와 프레임별 독립 잡음 `jittering`을 선택할 수 있습니다. [증강 사용법](src/augmentation/README.md)에 강도·재현·저장 규칙을 정리했습니다.
+
+새 데이터는 `experiment.data2.local.json`으로 기존 실험과 분리해 사용할 수 있습니다. 입력 매핑·별도 분할·통계 특징 시작 방법은 [data2 사용법](docs/data2_usage.md)에 정리했습니다.
+
+원본은 `data/raw/data1/{fail,success,video}`와 `data/raw/data2/{fail,success,video}`로 분리합니다. [데이터 저장 구조](data/README.md)를 참고하세요.

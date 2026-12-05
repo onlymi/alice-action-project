@@ -11,6 +11,7 @@ import pandas as pd
 
 from robot.joints import validate_joint_positions
 from features.config import FeatureConfig
+from features.episode import read_joint_frame
 from features.extractor import extract_episode_features
 from features.opening_diagnostics import save_opening_diagnostics
 
@@ -29,7 +30,7 @@ def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
         raise ValueError('저장된 특징 이름이 중복됩니다.')
     config = FeatureConfig(**saved['feature_config'])
     manifest = baseline.read_manifest(manifest_path)
-    baseline.validate_class_counts(manifest, expected={0: 4, 1: 4}, name='Test')
+    baseline.validate_class_counts(manifest, expected=baseline.DATASET_CONFIG.test_label_counts, name='Test')
     training_manifest = model_path.parent / 'development_manifest.csv'
     if training_manifest.exists():
         training = baseline.read_manifest(training_manifest)
@@ -43,7 +44,7 @@ def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
             columns = saved.get('stat_joint_columns')
             if not columns:
                 raise ValueError('통계 모델에 stat_joint_columns가 필요합니다.')
-            df = pd.read_csv(path)
+            df = read_joint_frame(path, config)
             q = df[columns].to_numpy(dtype=float)
             if len(q) < 2 or not np.isfinite(q).all():
                 raise ValueError(f'{path}: 통계 입력값이 유효하지 않습니다.')

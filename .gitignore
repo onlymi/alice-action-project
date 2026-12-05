@@ -14,7 +14,8 @@ dist/
 # macOS
 .DS_Store
 
-# 원본 데이터
+# 원본 CSV·영상: data/raw/data1/{fail,success,video}, data/raw/data2/{fail,success,video}
+# 전체 원본을 제외하고 data/splits/ 및 data/splits_data2/의 분할 목록은 추적합니다.
 /data/raw/
 
 # 학습 결과
@@ -25,6 +26,6 @@ dist/
 *.pt
 
 /alice_m1_urdf/meshes/
-# 개인 실험 설정 (공유 템플릿은 추적)
+# 개인 실험 설정: data1/data2 local 모두 제외, *.example.json 템플릿은 추적
 /experiment.local.json
 /experiment.*.local.json

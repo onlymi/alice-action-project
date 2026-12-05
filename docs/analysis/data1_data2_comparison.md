@@ -2,6 +2,8 @@
 
 확인 날짜: 2026-12-04
 
+2026-12-06에 data2 전용 입력 매핑·분할·출력 설정을 추가했습니다. 아래의 기존 코드·분할 현황은 비교 당시 기준이며, 현재 실행 방법은 [data2 사용법](../data2_usage.md)을 참고하세요. 원본 데이터의 차이와 단위·엄지 보정 미확정 사항은 그대로입니다.
+
 ## 1. 요약과 확인 범위
 
 2차 데이터는 환경, 작업 물체, 주로 사용하는 손, 기록 주기와 CSV 이름 규칙이 기존과 다릅니다. 기존 데이터의 추가 에피소드로 단순 병합하기 전에 입력 대응과 보정을 확인해야 합니다.
@@ -13,20 +15,20 @@
 
 ## 2. 저장 위치와 폴더 구조
 
-이 문서에서 ‘기존 데이터’와 ‘2차 데이터’는 다음 경로를 뜻합니다. 프로젝트 루트에 `data2/`라는 폴더가 있는 것은 아닙니다.
+2026-12-06 정리 후 위치입니다. 데이터 내용과 분할 구성은 유지하고 경로만 변경했습니다.
 
 ```text
 data/raw/
-├── success/                            # 기존 성공 CSV
-├── fail/                               # 기존 실패 CSV
-├── video/                              # 기존 영상, 클래스 하위 폴더 없음
-└── 26_2_machinelearning_2nd_data/
-    ├── data/
-    │   ├── success/                    # 2차 성공 CSV
-    │   └── fail/                       # 2차 실패 CSV
+├── data1/
+│   ├── success/    # 성공 CSV 27개
+│   ├── fail/       # 실패 CSV 21개
+│   └── video/      # 영상 48개
+└── data2/
+    ├── success/    # 성공 CSV 17개
+    ├── fail/       # 실패 CSV 26개
     └── video/
-        ├── success/                    # 2차 성공 영상
-        └── fail/                       # 2차 실패 영상
+        ├── success/
+        └── fail/
 ```
 
 2차 데이터의 CSV 43개와 영상 43개는 클래스·파일명 기준으로 일대일 대응하며, 각 영상 프레임 수가 해당 CSV 행 수와 일치합니다.
@@ -136,7 +138,7 @@ data/raw/
 
 현재 `data/splits/development.csv`는 기존 40개, `data/splits/test.csv`는 기존 8개를 가리킵니다. 새 데이터 경로는 포함되어 있지 않으므로 기존 CV에 자동 추가되지 않습니다.
 
-`src/dataset_split/splitter.py`도 기본적으로 `data/raw/success/*.csv`와 `data/raw/fail/*.csv`를 찾으며, 새 중첩 폴더까지 재귀 탐색하지 않습니다. 분할 설정의 기대 개수도 기존 성공 27·실패 21개입니다.
+`src/dataset_split/splitter.py`도 기본적으로 `data/raw/data1/success/*.csv`와 `data/raw/data1/fail/*.csv`를 찾으며, 새 중첩 폴더까지 재귀 탐색하지 않습니다. 분할 설정의 기대 개수도 기존 성공 27·실패 21개입니다.
 
 | 대상 | 그대로 재사용할 수 있는지 |
 |---|---|
@@ -153,10 +155,10 @@ data/raw/
 
 ## 9. 근거 파일과 구현 위치
 
-- 기존 CSV: `data/raw/success/*.csv`, `data/raw/fail/*.csv`.
-- 새 CSV: `data/raw/26_2_machinelearning_2nd_data/data/{success,fail}/*.csv`.
-- 기존 대표 영상: `data/raw/video/episode_000001.mp4`.
-- 새 대표 영상: `data/raw/26_2_machinelearning_2nd_data/video/success/episode_000003.mp4`.
+- 기존 CSV: `data/raw/data1/success/*.csv`, `data/raw/data1/fail/*.csv`.
+- 새 CSV: `data/raw/data2/{success,fail}/*.csv`.
+- 기존 대표 영상: `data/raw/data1/video/episode_000001.mp4`.
+- 새 대표 영상: `data/raw/data2/video/success/episode_000003.mp4`.
 - 컬럼 생성·보정: `src/features/config.py`.
 - CSV·timestamp 검증: `src/features/episode.py`.
 - 샘플 기반 단계 검출: `src/features/phases.py`.
