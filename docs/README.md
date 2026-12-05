@@ -16,6 +16,7 @@
 
 ## 보정 근거와 과거 실험 기록
 
+- [기존 데이터와 2차 데이터 비교](analysis/data1_data2_comparison.md): 환경·작업 손·CSV·기록 주기·보정 및 코드 적용 차이.
 - [에피소드 1의 개방 보정 근거](analysis/episode_000001_calibration.md): 영상·CSV 관측과 보정의 한계.
 - [보정 통계 CSV](analysis/episode_000001_state_calibration.csv): 당시 기준값의 수치 근거.
 - [과거 custom 실험 요약](analysis/custom_results_summary.md): 특정 시점의 보관 기록이며 최신 최고 성능표가 아닙니다.
