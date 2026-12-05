@@ -73,7 +73,7 @@ batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
 
 그룹을 `{"features": ["특징명"], "augmentation_enabled": true}` 형식으로 지정하면
 공통 `enabled`보다 그룹의 사용 여부가 우선합니다. 잡음 강도·개수·seed는 공통입니다.
-[로컬 설정 문서](../../docs/local_experiment_config.md)의 A/B 예시를 참고하세요.
+[로컬 설정 문서](../../docs/experiment_guide.md)의 A/B 예시를 참고하세요.
 기존 특징 배열 형식은 공통 사용 여부를 따릅니다.
 
 ## 프레임별 독립 잡음 Jittering

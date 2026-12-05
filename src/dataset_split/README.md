@@ -22,4 +22,4 @@ PYTHONPATH=src .venv/bin/python -m dataset_split
 
 `__pycache__/`가 있다면 Python이 자동 생성한 실행 캐시입니다.
 
-다른 데이터셋은 선택한 실험 JSON의 `dataset` 경로·개수·seed를 사용합니다. data2 분할은 `ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json PYTHONPATH=src .venv/bin/python -m dataset_split`로 생성하며 기본 출력은 `data/splits_data2/`입니다. 이미 분할이 있으면 덮어쓰지 않습니다. [data2 안내](../../docs/data2_usage.md)를 참고하세요.
+다른 데이터셋은 선택한 실험 JSON의 `dataset` 경로·개수·seed를 사용합니다. data2 분할은 `ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json PYTHONPATH=src .venv/bin/python -m dataset_split`로 생성하며 기본 출력은 `data/splits_data2/`입니다. 이미 분할이 있으면 덮어쓰지 않습니다. [data2 안내](../../docs/data2_guide.md)를 참고하세요.

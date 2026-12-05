@@ -470,7 +470,7 @@ FEATURE_CONFIG = FeatureConfig(
 
     # 아래 숫자는 관절 자세의 기준값이며 특정 시각을 나타내지 않습니다.
     # 각 에피소드의 시작·완료는 해당 CSV의 관절 변화로 독립적으로 탐지합니다.
-    # 기준 출처·구간·한계: docs/analysis/episode_000001_calibration.md
+    # 기준 출처·구간·한계: docs/analysis/data1_calibration.md
     closed_positions={
         "hand_index": 1.5432607,
         "hand_middle": 1.5707963,

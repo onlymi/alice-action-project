@@ -24,5 +24,5 @@ data/
 - 정리 과정에서 원본 내용, 정답 라벨, 기존 분할 구성은 변경하지 않았습니다. 분할 CSV의 경로와 데이터셋을 포함한 ID를 갱신했습니다.
 - 같은 에피소드 번호가 있어도 데이터셋을 구별합니다. 예: `data1/fail/episode_000001.csv`.
 - `data/raw/` 전체와 `experiment.*.local.json`은 Git에서 제외합니다. 분할 목록과 공유 example 설정은 Git으로 관리합니다.
-- 기본 설정은 `data/raw/data1/`, data2 전용 설정은 `data/raw/data2/`를 읽습니다. [data2 사용법](../docs/data2_usage.md)을 참고하세요.
+- 기본 설정은 `data/raw/data1/`, data2 전용 설정은 `data/raw/data2/`를 읽습니다. [data2 사용법](../docs/data2_guide.md)을 참고하세요.
 - 기존 결과 파일은 보존합니다. 이전 원본 경로(`data/raw/fail/` 등)는 프로젝트의 특징 로더와 OOF 비교에서 새 위치로 해석합니다. 외부 프로그램에서 직접 CSV를 읽는 경우 새 경로를 사용하세요.

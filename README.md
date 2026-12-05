@@ -2,7 +2,7 @@
 
 소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
 
-실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
+실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/experiment_guide.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
 ### 추가 동작 특징 선택
 
 실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다. 개방 시작 전 → 시작 시점 → 개방 중 → 완료 시점 → 완료 후 순서이며, 전후 전체·작업 단계 특징은 마지막에 모았습니다.
@@ -242,7 +242,7 @@ RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본�
 
 ## 특징 그룹 × 모델 일괄 CV
 
-설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/batch_cv_usage.md)을 참고하세요.
+설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/experiment_guide.md)을 참고하세요.
 
 기존 `cv`·`test`와 별도로 `batch-cv` 모드를 사용합니다.
 `src/comparison/config.py`에서 `FEATURE_GROUPS`에 N개 특징 묶음,
@@ -284,12 +284,12 @@ RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본�
 ```
 
 `experiment.local.json`의 `scatter.group`·`scatter.model`로 선택한 결과의 모든 특징 쌍에 대해 성공·실패 분포와 오분류 강조 PDF를 만듭니다. 기본 선택은 없으며, 누락 시 안내 후 종료합니다.
-전체 특징 쌍은 페이지당 6개씩 PDF 두 개에 묶어 저장합니다. 입력 선택, 부분 특징 비교, 결과 파일과 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
+전체 특징 쌍은 페이지당 6개씩 PDF 두 개에 묶어 저장합니다. 입력 선택, 부분 특징 비교, 결과 파일과 해석은 [산점도 사용법](docs/visualization_guide.md)을 참고하세요.
 
 ## K-means 군집 그림
 
 K-means 실행은 각 Fold에 Train·Valid 군집 분할, 군집 중심, 실제 라벨과 오류 그림을 자동 저장합니다.
-2·3개 군집 모두 지원합니다. [K-means 시각화 사용법](docs/kmeans_visualization.md)을 참고하세요.
+2·3개 군집 모두 지원합니다. [K-means 시각화 사용법](docs/visualization_guide.md)을 참고하세요.
 
 ## 라이브러리 버전 고정
 
@@ -457,7 +457,7 @@ python3.14 -m venv .venv
 
 개방 전 각가속도는 `pre_opening_window_seconds` 구간에서 관절 각속도가 얼마나 빠르게 변하는지를 나타냅니다. 평균 절댓값은 구간 전반의 변화 크기, 최대 절댓값은 가장 큰 변화를 나타냅니다. 관절각이 rad이면 단위는 rad/s²입니다. [계산 기준](docs/feature_guide.md#개방-시작-전-각가속도)
 
-중첩 교차검증은 `.venv/bin/python src/train_baseline.py nested-cv`로 실행합니다. 후보 설정과 결과 파일은 [중첩 CV 사용법](docs/nested_cv_usage.md)을 참고하세요.
+중첩 교차검증은 `.venv/bin/python src/train_baseline.py nested-cv`로 실행합니다. 후보 설정과 결과 파일은 [중첩 CV 사용법](docs/experiment_guide.md)을 참고하세요.
 
 손바닥 기울기·개방 중 수직 속도·개방 후 수평 순변위·손가락 50% 개방 시차·손바닥 이동 시작 상대 시각 특징도 사용할 수 있습니다. 이름과 수식, 축 선택 및 검출 설정은 [특징 설명](src/features/README.md#손바닥-자세이동과-손가락-중간-개방-시차)에 정리했습니다.
 
@@ -467,6 +467,6 @@ python3.14 -m venv .venv
 
 증강은 `augmentation.method`로 `smooth`와 프레임별 독립 잡음 `jittering`을 선택할 수 있습니다. [증강 사용법](src/augmentation/README.md)에 강도·재현·저장 규칙을 정리했습니다.
 
-새 데이터는 `experiment.data2.local.json`으로 기존 실험과 분리해 사용할 수 있습니다. 입력 매핑·별도 분할·통계 특징 시작 방법은 [data2 사용법](docs/data2_usage.md)에 정리했습니다.
+새 데이터는 `experiment.data2.local.json`으로 기존 실험과 분리해 사용할 수 있습니다. 입력 매핑·별도 분할·통계 특징 시작 방법은 [data2 사용법](docs/data2_guide.md)에 정리했습니다.
 
 원본은 `data/raw/data1/{fail,success,video}`와 `data/raw/data2/{fail,success,video}`로 분리합니다. [데이터 저장 구조](data/README.md)를 참고하세요.

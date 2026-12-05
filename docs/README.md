@@ -1,30 +1,40 @@
 # 문서 안내
 
-일상적인 실험 변경은 코드 대신 `experiment.local.json`에서 합니다. 아래 순서로 필요한 문서를 찾으세요.
-예시 설정은 사용법 설명이며 현재 개인 로컬 설정이나 최적 파라미터를 뜻하지 않습니다.
+처음에는 **실험 가이드 → 데이터별 준비 → 특징 선택 → 결과 시각화** 순서로 읽으면 됩니다. 사용법은 아래 네 문서에서 관리하고, 보정 근거와 날짜가 있는 실험 기록은 별도로 보관합니다. 문서의 설정 예시는 현재 local 값이나 최적 파라미터가 아닙니다.
 
-| 작업 | 문서 |
+## 실행할 때 읽는 문서
+
+| 순서 | 문서 | 읽고 할 수 있는 일 |
+|---|---|---|
+| 1 | [실험 설정부터 최종 평가까지](experiment_guide.md) | 설정 파일·데이터셋 선택, 단독 CV, batch, nested CV, 증강 비교, 결과 해석, 최종 학습·저장 모델 평가 |
+| 2 | [data2 준비·보정·실험](data2_guide.md) | data1과의 차이, 라벨 기준, 컬럼 매핑, 분할, 3·4·6번 보정값, URDF 검사와 남은 확인 |
+| 3 | [특징 선택과 계산 기준](feature_guide.md) | 개방 전·중·후 관찰 구간, 관절 각속력과 공간 속력, 위치·가속도·엄지 특징 선택 |
+| 4 | [시각화와 오분류 해석](visualization_guide.md) | OOF 입력 선택, 모든 특징 쌍 PDF, 오류 에피소드 ID, K-means 군집·PCA 해석 |
+
+일반 데이터 보관 구조는 [data 안내](../data/README.md), 전체 구현 구조는 [src 안내](../src/README.md)에 있습니다. 상세 계산식과 모델·증강 API는 해당 패키지 문서를 기준으로 확인합니다.
+
+| 상세 내용 | 문서 |
 |---|---|
-| data2 전용 설정·분할·입력 매핑·CV 실행 | [data2 사용법](data2_usage.md) |
-| 설정 파일 준비·단독 CV·우선순위·모델 가중치 | [로컬 실험 설정](local_experiment_config.md) |
-| 그룹 × 모델 비교·그룹별 증강·결과와 시간 기록 | [batch CV](batch_cv_usage.md) |
-| 시간 구간·손가락 위치·FK 높이/속력·엄지 타이밍 | [특징 가이드](feature_guide.md) |
-| 저장 OOF의 모든 특징 쌍과 오류 확인 | [산점도](feature_scatter_usage.md) |
-| K-means Fold별 군집·PCA·오분류 그림 | [K-means 시각화](kmeans_visualization.md) |
-| 부드러운 잡음·Train 전용 증강·시계열 보존 | [증강 패키지 사용법](../src/augmentation/README.md) |
-| 모델 종류·기본 파라미터·확장 | [모델 패키지](../src/models/README.md) |
-| 소스 구조·실행 진입점 | [소스 안내](../src/README.md) |
+| 전체 특징 정의·필수 설정·단위·경계 처리 | [features](../src/features/README.md) |
+| 모델 이름·지원 파라미터·L1/L2/Elastic Net | [models](../src/models/README.md) |
+| smooth/jittering·Train 전용 증강·시계열 저장 | [augmentation](../src/augmentation/README.md) |
+| URDF 관절·CSV 대응·범위 검사 | [robot](../src/robot/README.md) |
+| 분할 생성과 덮어쓰기 보호 | [dataset_split](../src/dataset_split/README.md) |
 
-## 보정 근거와 과거 실험 기록
+## 보정과 실패 원인을 조사할 때
 
-- [기존 데이터와 2차 데이터 비교](analysis/data1_data2_comparison.md): 환경·작업 손·CSV·기록 주기·보정 및 코드 적용 차이.
-- [에피소드 1의 개방 보정 근거](analysis/episode_000001_calibration.md): 영상·CSV 관측과 보정의 한계.
-- [보정 통계 CSV](analysis/episode_000001_state_calibration.csv): 당시 기준값의 수치 근거.
-- [과거 custom 실험 요약](analysis/custom_results_summary.md): 특정 시점의 보관 기록이며 최신 최고 성능표가 아닙니다.
-- 최신 실행은 `outputs/baseline/`, 생성한 PDF와 근거 목록은 `outputs/reports/날짜_시간/`, 진단 그림은 `outputs/analysis/`에 있습니다.
-  outputs는 Git 제외 자료이므로 다른 환경에는 없을 수 있습니다.
+[data1 에피소드 1 보정 근거](analysis/data1_calibration.md)는 영상과 CSV에서 닫힘·열림 기준을 정한 뒤 손바닥 기울기와 재이동 기준으로 확장한 기록입니다. 수치 원본은 [관절 보정 CSV](analysis/episode_000001_state_calibration.csv)에 있습니다. data2의 보정과 URDF 점검은 별도 파일을 찾지 않고 [data2 가이드](data2_guide.md)에서 이어 읽을 수 있습니다.
 
-## 문서 통합
+[반복 실패 진단](analysis/failure_diagnosis.md)은 특정 RBF SVM·3-NN 실행에서 놓친 실패를 기준으로, 설정 확인 → 개방 구간·영상 대조 → 손가락 시계열 → OOF 변화표 순서로 조사한 기록입니다. 완료 여부와 수치는 그 기록의 대상 실행에만 해당하며, 현재 local의 상태를 대신하지 않습니다.
 
-기존 `pre_opening_finger_positions.md`와 `spatial_opening_features.md`는 특징 가이드로 통합했습니다.
-중복된 batch 설정·시간 설명은 batch CV 문서에서 관리합니다. 실험 수치와 보정 기록은 사용법과 분리해 보존합니다.
+## 날짜가 있는 과거 기록
+
+과거 수치와 구현 변경 근거는 최신 사용법과 섞지 않고 `archive/`에 보존합니다. 아래의 최고점·미실험 목록은 **각 확인 날짜 기준**입니다. 이후 결과를 자동 반영하지 않으며 data2나 Test·중첩 OOF와 합쳐 순위를 만들지 않습니다.
+
+| 날짜 | 보관 문서 | 범위 |
+|---|---|---|
+| 2026-11-24 | [초기 LDA 실험](archive/lda_results_20261124.md) | 당시 custom 8개 실행의 특징·OOF·혼동행렬 |
+| 2026-11-29 | [특징 실험 현황](archive/feature_results_20261129.md) | 당시 511개 OOF 기록의 개선·제한적 효과·미평가 특징 |
+| 2026-12-02 | [특징 계산 검수](archive/feature_audit_20261202.md) | 부호 해석, 단계 평활화·각속력 수정, 추출 범위와 재실행 영향 |
+
+원본 실험 결과는 data1 `outputs/baseline/`, data2 `outputs/data2/`, PDF는 `outputs/reports/날짜_시간/`에 있습니다. outputs는 Git 제외이므로 다른 환경에 없을 수 있습니다. 보관 문서가 참조하는 원본이 없을 때는 해당 경로를 기록으로 남기고 파일이 없음을 표시합니다.

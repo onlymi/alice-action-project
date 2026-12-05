@@ -2,7 +2,7 @@
 
 단독 실행의 기본 모델은 없습니다. `experiment.local.json`의 `model.name` 또는 `--model`로 선택하세요. 모델이 없거나 빈 이름이면 학습 전에 안내 후 종료합니다. 아래 Python 설정 예시는 모델 생성 형식 설명이며 일상적인 설정 변경은 로컬 JSON을 사용하세요.
 
-> 실험 설정은 이제 Git에서 제외되는 `experiment.local.json`에서 변경할 수 있습니다. [로컬 실험 설정 사용법](../../docs/local_experiment_config.md)을 먼저 참고하세요. 아래 코드 config 설명은 로컬 파일에서 생략한 항목의 기본값에 해당합니다.
+> 실험 설정은 이제 Git에서 제외되는 `experiment.local.json`에서 변경할 수 있습니다. [로컬 실험 설정 사용법](../../docs/experiment_guide.md)을 먼저 참고하세요. 아래 코드 config 설명은 로컬 파일에서 생략한 항목의 기본값에 해당합니다.
 
 모델 선택·생성을 학습 코드에서 분리합니다. 모든 모델은 `StandardScaler → 분류기` 파이프라인을 반환합니다.
 정규화와 분류기는 각 Fold의 Train에서만 학습하며 Valid·Test에는 학습된 변환만 적용합니다.

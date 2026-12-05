@@ -37,7 +37,7 @@
 패키지 하위 파일을 `python src/training/cli.py`처럼 직접 실행하지 말고 `-m`을 사용하세요.
 
 실험 설정은 프로젝트 루트의 `experiment.local.json`에서 변경합니다.
-[로컬 설정 사용법](../docs/local_experiment_config.md)을 참고하세요.
+[로컬 설정 사용법](../docs/experiment_guide.md)을 참고하세요.
 단독 모델·특징은 필수 선택이며, batch는 독립된 비교 목록을 사용합니다.
 프로젝트 경로는 `experiment/paths.py`에서 결정하여 실행 위치에 따라 바뀌지 않습니다.
 결과 저장 경로와 학습 방식은 기존과 같습니다.
