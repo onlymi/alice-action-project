@@ -5,6 +5,10 @@ from .inputs import split_motion_feature_name
 
 def describe_feature(name, config):
     phase_descriptions = {'approach_tracking_error_std': '접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad', 'grasp_lift_thumb_finger_gap_mean': '잡기·들기에서 (엄지 2관절 절댓값 평균) − (네 손가락 절댓값 평균)의 샘플 평균. 차이의 부호 유지, 엄지 평균이 작으면 음수, rad', 'lift_hand_closure_slope': '들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s', 'post_release_palm_angular_speed_max': '닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s', 'transport_palm_y_velocity_mean': 'carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s'}
+    if config.get('phase_segmentation_mode') == 'time_based':
+        phase_descriptions['post_release_palm_angular_speed_max'] = '선택한 공통 개방 완료 후 설정 구간의 손바닥 최단 회전 각속력 최대, rad/s'
+        phase_descriptions['transport_palm_y_velocity_mean'] = '초 기반 잡기 유지 종료부터 선택 개방 시작 전까지 몸통 기준 손바닥 Y 속도의 샘플 평균, m/s. 들기·수평 이송·개방 전 하강 포함'
+        phase_descriptions = {key: '실제 초 기반 단계(정규화 손 닫힘 사용). '+value for key,value in phase_descriptions.items()}
     source, name = split_motion_feature_name(name)
     if source and name in phase_descriptions:
         return f'{source} 입력에서 자동 추정한 단계 사용. {phase_descriptions[name]}'

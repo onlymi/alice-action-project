@@ -9,7 +9,7 @@ import numpy as np
 from .config import FeatureConfig
 from experiment.paths import resolve_episode_path
 from .episode import load_episode
-from .events import OpeningEvent, detect_opening
+from .events import OpeningEvent, detect_opening, resolve_opening_config
 from .extended import absolute_acceleration, extended_features
 from .inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
 from .release import is_release_feature, release_features
@@ -63,6 +63,7 @@ def extract_episode_features(
     path = resolve_episode_path(path)
     state_config = replace(config, source="state")
     episode = load_episode(path, state_config)
+    state_config = resolve_opening_config(state_config, episode.get_positions(state_config.finger_columns), episode.timestamps)
     event = detect_opening(
         episode.timestamps, episode.get_positions(state_config.finger_columns), state_config,
     )
@@ -70,7 +71,7 @@ def extract_episode_features(
     for source, selection in by_source.items():
         if selection:
             measured = _extract_single_source(
-                path, replace(config, source=source), tuple(name for _, name in selection),
+                path, replace(state_config, source=source), tuple(name for _, name in selection),
                 opening_event=event,
             )
             values.update({output: measured[name] for output, name in selection})
@@ -123,6 +124,8 @@ def _extract_single_source(
         finger_positions = opening_episode.get_positions(
             opening_config.finger_columns
         )
+
+        opening_config = resolve_opening_config(opening_config, finger_positions, opening_episode.timestamps)
 
         event = opening_event or detect_opening(
             opening_episode.timestamps,

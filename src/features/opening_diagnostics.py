@@ -8,7 +8,7 @@ import pandas as pd
 
 from .config import FeatureConfig
 from .episode import load_episode
-from .events import calculate_opening_progress, detect_opening
+from .events import calculate_opening_progress, detect_opening, resolve_opening_config
 from .thumb import first_held_completion
 
 
@@ -82,6 +82,7 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
     samples = []
     crossings = []
     wrists = []
+    references = []
     for split, manifest in manifests.items():
         for path, label in manifest[["path", "label"]].itertuples(index=False, name=None):
             identity = {"split": split, "path": path, "label": label}
@@ -93,8 +94,14 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
                 episode = load_episode(Path(path), opening_config)
                 times = episode.timestamps
                 positions = episode.get_positions(opening_config.finger_columns)
-                event = detect_opening(times, positions, opening_config)
-                progress = calculate_opening_progress(positions, opening_config)
+                resolved = resolve_opening_config(opening_config, positions, times)
+                event = detect_opening(times, positions, resolved)
+                progress = calculate_opening_progress(positions, resolved)
+                closed_refs, open_refs = resolved.opening_reference_positions()
+                references.extend({**identity, "opening_source": resolved.source, "finger": suffix,
+                                   "closed_position": closed_refs[suffix],
+                                   "open_position": open_refs[suffix]}
+                                  for suffix in resolved.finger_joint_suffixes)
             except (ValueError, OSError, FloatingPointError) as error:
                 row["error"] = str(error)
                 continue
@@ -123,6 +130,7 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
                         "timestamp_s": times[index], "relative_to_boundary_s": times[index] - timestamp,
                         **dict(zip(opening_config.finger_joint_suffixes, progress[index])),
                     })
+    pd.DataFrame(references).to_csv(output_dir / "opening_reference_positions.csv", index=False)
     pd.DataFrame(events).to_csv(output_dir / "opening_events.csv", index=False)
     sample_columns = ["split", "path", "label", "boundary", "sample_index", "timestamp_s",
                       "relative_to_boundary_s", *opening_config.finger_joint_suffixes]

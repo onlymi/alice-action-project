@@ -194,3 +194,30 @@ ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json PYTHONPATH=src \
 CV·batch·nested 스냅샷과 저장 모델은 데이터셋·매핑·특징 순서를 보존합니다. 기본 Test는 `data/splits_data2/test.csv`이며 최종 구성을 정한 뒤 요청한 범위에서만 평가합니다. data1 모델을 이름만 맞춘 data2 입력에 바로 적용해 같은 조건의 성능으로 해석하지 않습니다.
 
 이번 준비 검증에서는 실제 data2 모델 학습·Test 평가를 실행하지 않았습니다. 실제 원본에서는 통계 35개×56열과 보정 에피소드 특징 추출을, 실행 모드 연결은 합성 데이터로 확인했습니다. 이 문서의 수치와 초기값은 성능 개선을 입증한 결과가 아닙니다.
+
+## 8. 9.3Hz 입력의 후속 수정
+
+앞의 세 에피소드 공통 수동 보정은 초기 탐색 기록입니다. 후속 실행에서 들기 단계 1샘플과 개방 미검출을 확인해, data2 local에는 아래 **별도 방식**을 적용했습니다. data1 local과 공유 example은 기존 방식과 미선택 초 설정을 유지합니다.
+
+```json
+"opening_reference_mode": "episode_tail",
+"opening_reference_tail_seconds": 0.5,
+"opening_reference_closed_quantile": 0.9,
+"opening_event_selection": "last",
+"phase_segmentation_mode": "time_based",
+"phase_smoothing_seconds": 0.2,
+"phase_grasp_hold_seconds": 0.2,
+"phase_transition_hold_seconds": 0.1
+```
+
+7샘플 평활화가 9.3Hz에서 약 0.75초로 길어지는 문제는 실제 시간폭 0.2초로 바꿨습니다. 동시에 에피소드 3·11의 앞선 잡기 재시도를 놓기로 선택하는 문제가 있어 마지막 완료 개방을 선택합니다. 에피소드별 파지 깊이와 종료 손 자세가 달라 닫힘은 각 관절의 방향별 90백분위, 열림은 종료 전 0.5초 중앙값으로 정합니다. 이는 0.9 완료 조건을 완화하거나 미검출을 0으로 채운 처리가 아닙니다. ‘완전 열림’에서 ‘종료 손 자세’로 정규화 기준이 바뀐 별도 계산 정의입니다.
+
+사용자 확인에 따라 local의 state 오른손 엄지는 `right_thumb → hand_thumb_p`, `right_thumb_aux → hand_thumb_y`로 연결했습니다. action 엄지나 왼손 매핑을 임의로 추가하지 않았으며 URDF 전체 대응 확인 플래그는 false로 유지했습니다. 사용자 지정 `position_unit=rad`도 유지했지만 표시 자체로 물리 검증이 끝난 것은 아닙니다.
+
+초 기반 단계에서는 이송 Y 속도를 잡기 유지 종료~개방 시작 전의 전체 이송에서 계산하고, release 후 최대 각속력은 공통 개방 완료를 기준으로 합니다. 따라서 기존 carry_right만의 평균 및 닫힘 하강 release 특징과 같은 수치라고 가정하지 않습니다. 자세한 경계·수식·미검출 정책은 [특징 정의](../src/features/README.md#저주기-입력의-초-기반-단계와-에피소드-보정)에 있습니다.
+
+모델·11개 특징 목록·분할·정답·증강 선택은 유지했습니다. Development 35개 모두에서 11개 특징을 추출할 수 있었고, 3번은 개방 완료 약 29.43초, 11번은 약 24.60초로 대표 영상의 최종 놓기 부근을 선택했습니다. 모든 영상의 접촉·분리 시점을 검증한 것은 아닙니다. 종료 구간이 열린 자세라는 가정과 마지막 개방 선택은 다른 작업에도 자동으로 타당하지 않으며, 분류 성능 개선도 아직 평가하지 않았습니다. 기존 결과는 보존하고 다음 명령으로 새 CV를 실행합니다.
+
+```bash
+ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json .venv/bin/python src/train_baseline.py cv
+```

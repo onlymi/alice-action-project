@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
@@ -21,9 +21,36 @@ class OpeningEvent:
     ]
 
 
+def resolve_opening_config(config, finger_positions, timestamps=None):
+    """한 에피소드의 닫힘 분위수와 종료 자세 중앙값을 사용합니다."""
+    if config.opening_reference_mode == "fixed":
+        return config
+    values = np.asarray(finger_positions, dtype=float)
+    if values.ndim != 2 or values.shape[1] != len(config.finger_joint_suffixes) or not np.isfinite(values).all():
+        raise ValueError("에피소드 보정의 손가락 배열이 잘못되었습니다.")
+    if timestamps is None:
+        raise ValueError("episode_tail 보정에는 실제 timestamp가 필요합니다.")
+    times, values = validate_time_positions(timestamps, values)
+    tail, quantile = config.opening_reference_tail_seconds, config.opening_reference_closed_quantile
+    if tail is None or quantile is None or times[-1]-times[0] < tail:
+        raise ValueError("종료 자세 보정 구간 전체가 에피소드 안에 있어야 합니다.")
+    # 종료 전 고정 구간에서 실제 관측된 값만 사용합니다.
+    end_positions = np.median(values[times >= times[-1]-tail], axis=0)
+    closed, opened = dict(config.closed_positions), dict(config.open_positions)
+    for i, suffix in enumerate(config.finger_joint_suffixes):
+        upper = config.closed_at_upper[suffix]
+        closed[suffix] = float(np.quantile(values[:, i], quantile if upper else 1-quantile))
+        opened[suffix] = float(end_positions[i])
+        span = closed[suffix]-opened[suffix] if upper else opened[suffix]-closed[suffix]
+        if span <= 1e-6:
+            raise ValueError(f"{suffix}: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.")
+    return replace(config, opening_reference_mode="fixed", closed_positions=closed, open_positions=opened)
+
+
 def calculate_opening_progress(
     finger_positions: NDArray,
     config: FeatureConfig,
+    timestamps=None,
 ) -> NDArray:
     """
     손가락별 개방 진행도를 반환합니다.
@@ -40,6 +67,7 @@ def calculate_opening_progress(
     관절값이 열릴 때 감소하는 경우도 계산 가능합니다.
     기준 범위를 벗어난 값은 그대로 유지합니다.
     """
+    config = resolve_opening_config(config, finger_positions, timestamps)
     config.validate_opening_calibration()
 
     positions = np.asarray(finger_positions, dtype=float)
@@ -89,7 +117,7 @@ def detect_opening(
     config: FeatureConfig,
 ) -> OpeningEvent:
     """
-    닫힘 상태를 관측한 뒤 첫 번째 완료된 개방 동작을 찾습니다.
+    닫힘 관측 뒤 설정에 따라 첫 번째 또는 마지막 완료 개방을 찾습니다.
 
     시작:
         모든 손가락이 시작 기준 이하인 상태를 관측한 뒤,
@@ -110,6 +138,7 @@ def detect_opening(
         timestamps,
         finger_positions,
     )
+    config = resolve_opening_config(config, positions, times)
     progress = calculate_opening_progress(
         positions,
         config,
@@ -120,6 +149,7 @@ def detect_opening(
     start_time: float | None = None
     complete_candidate: float | None = None
     last_start_time: float | None = None
+    last_event: OpeningEvent | None = None
 
     for timestamp, finger_progress in zip(times, progress):
         now = float(timestamp)
@@ -159,11 +189,17 @@ def detect_opening(
         held_seconds = now - complete_candidate
 
         if held_seconds + 1e-9 >= config.opening_hold_seconds:
-            return OpeningEvent(
-                start_time=start_time,
-                complete_time=complete_candidate,
-                status="completed",
-            )
+            result = OpeningEvent(start_time=start_time, complete_time=complete_candidate, status="completed")
+            if config.opening_event_selection == "first":
+                return result
+            last_event = result
+            # 새 닫힘을 다시 관측한 뒤에만 다음 개방을 셉니다.
+            closed_observed = False
+            start_time = None
+            complete_candidate = None
+
+    if last_event is not None:
+        return last_event
 
     if last_start_time is None:
         return OpeningEvent(

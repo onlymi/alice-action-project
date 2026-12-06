@@ -60,3 +60,54 @@ def estimate_phases(palm, closure, times):
     if place == peak and place < count - 3:
         place = min(place + 1, retreat - 1)
     return names[np.searchsorted([grasp, grasp_end, peak, place, retreat], np.arange(count), side="right")]
+
+
+def smooth_seconds(values, times, width):
+    """선형 보간한 신호를 실제 시간폭으로 평균합니다. 범위 밖을 0으로 채우지 않습니다."""
+    values, times = np.asarray(values, float), np.asarray(times, float)
+    left, right = np.maximum(times[0], times-width/2), np.minimum(times[-1], times+width/2)
+    area = np.r_[0., np.cumsum((values[:-1]+values[1:])*.5*np.diff(times))]
+    def integral(points):
+        indices = np.clip(np.searchsorted(times, points, side='right')-1, 0, len(times)-2)
+        dt = points-times[indices]
+        slope = (values[indices+1]-values[indices])/np.diff(times)[indices]
+        return area[indices]+values[indices]*dt+.5*slope*dt**2
+    return (integral(right)-integral(left))/(right-left)
+
+
+def estimate_time_phases(palm, closure, times, opening_start, opening_complete, *,
+                         smoothing_seconds, grasp_hold_seconds, transition_hold_seconds):
+    """선택한 개방 전 손 닫힘 시작과 높이 변화로 초 기반 단계를 만듭니다."""
+    times, palm, closure = np.asarray(times, float), np.asarray(palm, float), np.asarray(closure, float)
+    if len(times) < 4 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0):
+        raise ValueError('초 기반 단계 검출에는 증가하는 실제 timestamp가 4개 이상 필요합니다.')
+    if not times[0] < opening_start < opening_complete <= times[-1]:
+        raise ValueError('초 기반 단계 검출의 개방 경계가 잘못되었습니다.')
+    closed = smooth_seconds(closure, times, smoothing_seconds)
+    z = smooth_seconds(palm[:, 2], times, smoothing_seconds)
+    low, high = float(closed.min()), float(closed.max())
+    if high-low < .001:
+        raise ValueError('손 닫힘 변화가 작아 초 기반 단계를 검출할 수 없습니다.')
+    threshold = low+.25*(high-low)
+    candidates = []
+    for index in np.flatnonzero((closed[:-1]<threshold)&(closed[1:]>=threshold))+1:
+        end = int(np.searchsorted(times, times[index]+transition_hold_seconds-1e-9))
+        if end < len(times) and times[index] < opening_start and times[end] <= opening_start and np.all(closed[index:end+1]>=threshold):
+            candidates.append(int(index))
+    if not candidates:
+        raise ValueError('선택한 개방 전에 유지 조건을 만족하는 손 닫힘 시작을 찾지 못했습니다.')
+    grasp = candidates[-1]
+    grasp_end = int(np.searchsorted(times, times[grasp]+grasp_hold_seconds-1e-9))
+    release = int(np.searchsorted(times, opening_start))
+    if grasp_end >= release:
+        raise ValueError('잡기 유지 이후부터 개방 전까지 들기 단계를 관찰할 시간이 부족합니다.')
+    peak = grasp_end+int(np.argmax(z[grasp_end:release]))
+    # 최고점 샘플까지 들기에 포함하며 최소 샘플 수를 맞추려고 구간을 늘리지 않습니다.
+    lift_end = peak+1
+    drop = z[peak]-max(.02,.20*abs(z[peak]-z[grasp]))
+    vz = np.gradient(z,times)
+    descents = np.flatnonzero((z[lift_end:release]<=drop)&(vz[lift_end:release]<0))
+    place = lift_end+int(descents[0]) if descents.size else release
+    retreat = int(np.searchsorted(times, opening_complete, side='right'))
+    names = np.array(['approach','grasp','lift','carry_right','place','retreat'])
+    return names[np.searchsorted([grasp,grasp_end,lift_end,place,retreat],np.arange(len(times)),side='right')]

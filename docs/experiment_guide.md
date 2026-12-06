@@ -54,7 +54,7 @@ export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 
 `source="state"`는 기록 상태, `"action"`은 명령 궤적입니다. `"both"`는 운동 특징을 `state__특징명`, `action__특징명`이라는 별도 열로 추출합니다. 평균해서 합치지 않습니다. 일반 개방 특징은 state의 공통 시작·완료를 사용하고, 개방 시간·명시적 단계 시간·추종 오차 같은 공통 특징은 한 열만 사용합니다. 자동 단계 특징의 단계는 각 source에서 다시 추정하며 추종 오차는 state 단계를 씁니다.
 
-both에서 한 입력만 사용하려면 `state__pre_opening_arm_speed`처럼 접두사를 붙입니다. 접두사 없는 운동 특징은 두 열로 확장됩니다. 보정값은 두 source에 공통 적용되므로 데이터별 스케일 확인이 필요합니다. 특징별 경계·단위·필수 설정은 [특징 가이드](feature_guide.md)와 [계산 정의](../src/features/README.md)를 참고하세요.
+both에서 한 입력만 사용하려면 `state__pre_opening_arm_speed`처럼 접두사를 붙입니다. 접두사 없는 운동 특징은 두 열로 확장됩니다. 보정값은 두 source에 공통 적용되므로 데이터별 스케일 확인이 필요합니다. 저주기 데이터의 `phase_segmentation_mode`·초 단위 설정과 에피소드별 개방 보정은 데이터별로 명시하며, 기본 fixed/first/legacy_samples는 기존 동작을 보존합니다. 특징별 경계·단위·필수 설정은 [특징 가이드](feature_guide.md)와 [계산 정의](../src/features/README.md)를 참고하세요.
 
 ## 3. 한 구성으로 CV 실행
 

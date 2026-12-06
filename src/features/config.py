@@ -170,6 +170,18 @@ class FeatureConfig:
     closed_at_upper: dict[str, bool] = field(default_factory=dict)
 
     # 공통 개방 판정 기준과 관찰 길이입니다. 이 값을 수정하면 모든 실행에 적용됩니다.
+    # fixed는 기존 보정, episode_tail는 에피소드의 닫힘 분위수와 종료 자세 기준입니다.
+    opening_reference_mode: Literal["fixed", "episode_tail"] = "fixed"
+    opening_reference_tail_seconds: float | None = None
+    opening_reference_closed_quantile: float | None = None
+    opening_event_selection: Literal["first", "last"] = "first"
+
+    # 기존 단계 추정은 보존하고 저주기 입력은 실제 초 기반 방식을 선택합니다.
+    phase_segmentation_mode: Literal["legacy_samples", "time_based"] = "legacy_samples"
+    phase_smoothing_seconds: float | None = None
+    phase_grasp_hold_seconds: float | None = None
+    phase_transition_hold_seconds: float | None = None
+
     opening_start_ratio: float = 0.1
     opening_complete_ratio: float = 0.9
     opening_hold_seconds: float = 0.1
@@ -222,6 +234,29 @@ class FeatureConfig:
             or not isinstance(v, str) or not v.strip() for k, v in self.column_mapping.items()
         ) or len(set(self.column_mapping.values())) != len(self.column_mapping):
             raise ValueError('column_mapping은 중복 없는 공통 관절 이름과 실제 CSV 컬럼의 대응이어야 합니다.')
+
+        if self.opening_reference_mode not in ("fixed", "episode_tail"):
+            raise ValueError("opening_reference_mode는 fixed 또는 episode_tail여야 합니다.")
+        if self.opening_event_selection not in ("first", "last"):
+            raise ValueError("opening_event_selection은 first 또는 last여야 합니다.")
+        if self.opening_reference_mode == "episode_tail":
+            tail, quantile = self.opening_reference_tail_seconds, self.opening_reference_closed_quantile
+            if tail is None or not math.isfinite(tail) or tail <= 0:
+                raise ValueError("episode_tail에는 양의 opening_reference_tail_seconds가 필요합니다.")
+            if quantile is None or not (.5 < quantile < 1):
+                raise ValueError("닫힘 분위수는 0.5 초과 1 미만이어야 합니다.")
+            if self.opening_calibration != "manual":
+                raise ValueError("episode_tail는 manual 보정에서만 사용할 수 있습니다.")
+            if any(s not in self.closed_at_upper for s in self.finger_joint_suffixes):
+                raise ValueError("episode_tail는 모든 검출 손가락의 closed_at_upper 방향이 필요합니다.")
+        if self.phase_segmentation_mode not in ("legacy_samples", "time_based"):
+            raise ValueError("phase_segmentation_mode는 legacy_samples 또는 time_based여야 합니다.")
+        for key in ("phase_smoothing_seconds", "phase_grasp_hold_seconds", "phase_transition_hold_seconds"):
+            value = getattr(self, key)
+            if value is not None and (not math.isfinite(value) or value <= 0):
+                raise ValueError(f"{key}는 유한한 양수여야 합니다.")
+            if self.phase_segmentation_mode == "time_based" and value is None:
+                raise ValueError(f"time_based 단계 검출에는 {key} 설정이 필요합니다.")
 
         if self.palm_tilt_axis not in (None, "x", "y", "z"):
             raise ValueError("palm_tilt_axis는 x, y, z 중 선택하세요.")
