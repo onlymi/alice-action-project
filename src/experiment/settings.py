@@ -58,7 +58,7 @@ def read_settings():
         if not isinstance(data, dict):
             raise ValueError('최상위 설정은 JSON 객체여야 합니다.')
         unknown = data.keys() - {'model', 'feature_names', 'feature_config', 'batch', 'scatter', 'augmentation',
-                                 'oof_reference_csv', 'nested_cv', 'dataset'}
+                                 'oof_reference_csv', 'nested_cv', 'dataset', 'column_mapping_file'}
         if unknown:
             raise ValueError(f'알 수 없는 설정: {sorted(unknown)}')
         if 'dataset' in data:
@@ -85,6 +85,20 @@ def read_settings():
                 data['feature_names'], tuple[str, ...], 'feature_names')
         if 'feature_config' in data and not isinstance(data['feature_config'], dict):
             raise ValueError('feature_config는 객체여야 합니다.')
+        if 'column_mapping_file' in data:
+            name = data.pop('column_mapping_file')
+            if not isinstance(name, str):
+                raise ValueError('column_mapping_file은 문자열 경로여야 합니다.')
+            if not name.strip():
+                raise ValueError('column_mapping_file 경로가 비어 있습니다.')
+            feature_config = data.setdefault('feature_config', {})
+            if feature_config.get('column_mapping'):
+                raise ValueError('column_mapping_file과 인라인 column_mapping을 동시에 지정할 수 없습니다.')
+            try:
+                mapping = json.loads((ROOT / name).read_text(encoding='utf-8'))
+            except OSError as exc:
+                raise ValueError(f'컬럼 매핑 파일을 읽을 수 없습니다: {name}') from exc
+            feature_config['column_mapping'] = validate_value(mapping, dict[str, str], 'column_mapping_file')
         if 'scatter' in data:
             scatter = data['scatter']
             if not isinstance(scatter, dict) or scatter.keys() - {'group', 'model'}:
