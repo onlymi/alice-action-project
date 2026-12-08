@@ -26,3 +26,32 @@ data/
 - `data/raw/` 전체와 `experiment.*.local.json`은 Git에서 제외합니다. 분할 목록과 공유 example 설정은 Git으로 관리합니다.
 - 기본 설정은 `data/raw/data1/`, data2 전용 설정은 `data/raw/data2/`를 읽습니다. [data2 사용법](../docs/data2_guide.md)을 참고하세요.
 - 기존 결과 파일은 보존합니다. 이전 원본 경로(`data/raw/fail/` 등)는 프로젝트의 특징 로더와 OOF 비교에서 새 위치로 해석합니다. 외부 프로그램에서 직접 CSV를 읽는 경우 새 경로를 사용하세요.
+
+## 관절값 표준편차 저장
+
+프로젝트 루트에서 `.venv/bin/python scripts/joint_std.py`를 실행하면
+data1·data2의 에피소드마다 좌우 관절 26개의 자체 기록을 사용해 표준편차를 계산합니다.
+CSV에는 에피소드당 한 행과 관절별 표준편차 26열이 들어갑니다. 관절 열 이름은 두 데이터셋의 공통 매핑을 따릅니다.
+
+기본 실행은 `state`와 `action`의 CSV 두 개를 같은 폴더에 저장합니다.
+`--source state` 또는 `--source action`으로 한 종류만 저장할 수 있습니다.
+기본 계산은 모집단 표준편차(`ddof=0`)이며, `--ddof 1`은 표본 표준편차를 계산합니다.
+저장 위치는 `outputs/reports/실행시각/`이며 `--output-dir 경로`로 새 폴더를 지정할 수 있습니다.
+
+## 데모용 data1 CSV
+
+`data/raw/data1_sim/{fail,success}/`에는 data1 관절값·timestamp·ID를
+data2의 컬럼 이름과 순서로 재배치한 CSV가 있습니다. 왼손·오른손은 그대로이며
+엄지 pitch는 `thumb`, yaw는 `thumb_aux`로 표기합니다. data2에서 이 이름이
+물리적으로 같은 관절이라는 검증과는 별개입니다.
+
+```bash
+.venv/bin/python scripts/export_data1_sim.py
+ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/train_baseline.py cv
+```
+
+변환은 기존 data1 분할의 구성 그대로 복사한 목록을 `outputs/data1_sim_splits/`에
+저장합니다. 변환본의 실험 결과는 `outputs/data1_sim/`에 저장됩니다. 로컬 설정이
+없는 환경에서는 `experiment.data1_sim.example.json`을 복사해 모델·특징을 선택하세요.
+변환본과 data2는 `column_mapping_file`로 같은 `config/sim_column_mapping.json`을
+읽습니다. 작업 손·개방 보정·실험 후보는 각 데이터셋의 JSON에서 관리합니다.
