@@ -204,7 +204,7 @@ stage_names=("approach", "grasp", "lift", "release"),
 선택한 특징 수에 따라 결과를 분리합니다. 특징 수는 실제 모델 입력인 `ACTIVE_FEATURE_NAMES`의 길이입니다.
 
 ```text
-outputs/baseline/
+outputs/data1/baseline/
 ├── custom/
 │   ├── 1_features/
 │   │   └── lda/cv_실행시각/
@@ -236,7 +236,7 @@ outputs/baseline/
 
 `--model`을 생략하면 로컬 설정 파일의 이름·파라미터를 사용하고, 지정하면 해당 모델의 기본 파라미터를 사용합니다.
 단독 실행의 기본 모델은 없습니다. 로컬 모델이 없거나 이름이 비어 있으면 “모델을 선택하세요” 안내 후 학습 전에 종료합니다.
-결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
+결과는 `outputs/data1/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
 실제 모델 설정은 `model_config.json`에 남깁니다.
 RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본값은 [모델 사용법](src/models/README.md)을 참고하세요.
 
@@ -265,7 +265,7 @@ RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본�
 모델 파라미터도 각 설정의 `parameters`에서 지정할 수 있습니다.
 빈 특징 목록·그룹은 오류입니다. 통계 특징 104개는 `["statistics"]`로 명시합니다.
 
-결과는 `outputs/baseline/batch_cv/실행시각/`에 저장됩니다.
+결과는 `outputs/data1/baseline/batch_cv/실행시각/`에 저장됩니다.
 
 - `comparison.md`: 지표별 비교 표, 특징 설명·계산 기준, 모델별 전체 적용 파라미터
 - `matrix_지표명.csv`: accuracy, balanced_accuracy, macro_f1, failure_recall 비교 표

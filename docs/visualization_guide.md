@@ -8,10 +8,10 @@
 
 ```bash
 .venv/bin/python src/plot_feature_scatter.py \
-  --csv outputs/baseline/custom/특징수_features/모델/cv_실행시각/oof_predictions.csv
+  --csv outputs/data1/baseline/custom/특징수_features/모델/cv_실행시각/oof_predictions.csv
 ```
 
-data2는 `outputs/data2/` 아래 실제 결과 경로로 바꿉니다. `--csv`를 사용하면 그룹·모델의 기본 선택이 필요하지 않습니다. 단독 CV·batch·중첩 CV의 저장 OOF를 입력할 수 있습니다. 중첩 OOF는 바깥 Fold마다 모델이 다를 수 있어, 저장 설정으로 모든 Fold에 공통인 특징을 재계산합니다. 공통 특징이 2개 미만이면 전체 산점도를 만들 수 없습니다.
+data2는 `outputs/data2/baseline/` 아래 실제 결과 경로로 바꿉니다. `--csv`를 사용하면 그룹·모델의 기본 선택이 필요하지 않습니다. 단독 CV·batch·중첩 CV의 저장 OOF를 입력할 수 있습니다. 중첩 OOF는 바깥 Fold마다 모델이 다를 수 있어, 저장 설정으로 모든 Fold에 공통인 특징을 재계산합니다. 공통 특징이 2개 미만이면 전체 산점도를 만들 수 없습니다.
 
 배치 결과를 반복해서 볼 때는 JSON의 `scatter`에 결과 폴더의 실제 그룹·모델 키를 지정합니다. 기본값은 없습니다.
 
@@ -26,7 +26,7 @@ data2는 `outputs/data2/` 아래 실제 결과 경로로 바꿉니다. `--csv`�
 .venv/bin/python src/plot_feature_scatter.py
 # 특정 batch 실행을 고를 때
 .venv/bin/python src/plot_feature_scatter.py \
-  --run-dir outputs/baseline/batch_cv/실행시각 \
+  --run-dir outputs/data1/baseline/batch_cv/실행시각 \
   --group pre_arm_post_wrist_arm_3 --model rbf_C1
 ```
 

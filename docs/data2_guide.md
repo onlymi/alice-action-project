@@ -77,7 +77,16 @@ data2 번호는 3~55 사이 43개로 연속적이지 않으며 **1·2번은 없�
 
 팔 action 이름 `action.r_sh_p` 등은 그대로이고 메타데이터 `episode_index`, `frame_index`, `index`, `task_index`, `timestamp`도 공통입니다. `task_index=0`이 같아도 작업·라벨 의미가 같다는 뜻은 아닙니다.
 
-템플릿은 좌우 팔·손목 7관절과 검지·중지·약지·소지의 state/action 44컬럼만 대응합니다. `right_thumb`, `right_thumb_aux`와 왼손 대응 채널은 기존 `hand_thumb_p/y`에 임의 매핑하지 않았습니다. 수집 코드나 시뮬레이터 모델로 실제 대응을 확인해야 합니다.
+현재 data1 변환본·data2·통합 실험은 [공통 매핑](../config/sim_column_mapping.json)을 사용합니다. 좌우 26관절의 state/action 52컬럼을 대응하며, 아래의 data2 이름은 source 접두사(`observation.state.` 또는 `action.`)를 생략했습니다.
+
+| data1 공통 관절명 | data2 채널 | 참고 해석 |
+|---|---|---|
+| `l_hand_thumb_p` | `left_thumb` | pitch, 굽힘 |
+| `l_hand_thumb_y` | `left_thumb_aux` | yaw, 회전 |
+| `r_hand_thumb_p` | `right_thumb` | pitch, 굽힘 |
+| `r_hand_thumb_y` | `right_thumb_aux` | yaw, 회전 |
+
+이 대응은 이름 관례와 기록에서 관측된 움직임에 근거한 참고 해석입니다. 메타데이터에는 p·y·aux의 물리적 의미가 정의되어 있지 않아 `finger_mapping_confirmed=false`를 유지합니다.
 
 새 오른손 state 최댓값은 검지 약 1.0981, 중지 1.0999, 약지 1.0984, 소지 1.1010으로 기존 왼손 약 1.5708과 다릅니다. 새 검지 action 최댓값은 약 1.5708입니다. 이 차이를 단순 보정 배율이나 실제 추종 오차라고 확정하지 않습니다. state는 소수점 네 자리이며 음수 기록도 있어 차분 정밀도와 스케일·단위·관절 제한을 확인해야 합니다.
 
@@ -89,7 +98,7 @@ cp -n experiment.data2.example.json experiment.data2.local.json
 export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 ```
 
-선택한 파일은 data1 local과 병합되지 않습니다. `dataset`의 기본 data2 경로는 원본 `data/raw/data2`, 분할 `data/splits_data2`, 결과 `outputs/data2`입니다. 단독·batch·nested 선택도 data1과 독립적입니다. 기본 파일로 돌아가려면 `unset ALICE_EXPERIMENT_CONFIG`를 실행하고 새 Python 프로세스를 시작합니다.
+선택한 파일은 data1 local과 병합되지 않습니다. `dataset`의 기본 data2 경로는 원본 `data/raw/data2`, 분할 `data/splits_data2`, 결과 `outputs/data2/baseline`입니다. 단독·batch·nested 선택도 data1과 독립적입니다. 기본 파일로 돌아가려면 `unset ALICE_EXPERIMENT_CONFIG`를 실행하고 새 Python 프로세스를 시작합니다.
 
 공유 example은 모델·특징을 비워 둡니다. local의 사용자 선택을 example로 초기화하지 마세요. 처음에는 보정이 필요 없는 관절 통계로 실행 흐름을 확인할 수 있습니다.
 
@@ -107,7 +116,7 @@ export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 
 이것은 적용하라는 기본값이 아니라 선택 예시입니다. data2의 `statistics_joint_suffixes`는 팔·손목 7관절이며 좌우 모두의 mean/std/min/max를 사용합니다. source 하나는 56열, both는 112열입니다. `hand="right"`는 개방 특징의 작업 손이며 통계를 오른손으로 제한하지 않습니다. 단위가 unconfirmed여도 통계는 원시 기록 단위로 계산하지만 물리 검증까지 완료된 것은 아닙니다.
 
-이 예시 결과는 `outputs/data2/statistics/56_features/extra_trees/cv_실행시각/`에 저장됩니다. 후보 비교는 data2 local의 `batch` 또는 `nested_cv`에 목록을 채운 뒤 같은 환경변수에서 실행합니다.
+이 예시 결과는 `outputs/data2/baseline/statistics/56_features/extra_trees/cv_실행시각/`에 저장됩니다. 후보 비교는 data2 local의 `batch` 또는 `nested_cv`에 목록을 채운 뒤 같은 환경변수에서 실행합니다.
 
 ```bash
 .venv/bin/python src/train_baseline.py batch-cv
@@ -212,7 +221,7 @@ CV·batch·nested 스냅샷과 저장 모델은 데이터셋·매핑·특징 순
 
 7샘플 평활화가 9.3Hz에서 약 0.75초로 길어지는 문제는 실제 시간폭 0.2초로 바꿨습니다. 동시에 에피소드 3·11의 앞선 잡기 재시도를 놓기로 선택하는 문제가 있어 마지막 완료 개방을 선택합니다. 에피소드별 파지 깊이와 종료 손 자세가 달라 닫힘은 각 관절의 방향별 90백분위, 열림은 종료 전 0.5초 중앙값으로 정합니다. 이는 0.9 완료 조건을 완화하거나 미검출을 0으로 채운 처리가 아닙니다. ‘완전 열림’에서 ‘종료 손 자세’로 정규화 기준이 바뀐 별도 계산 정의입니다.
 
-사용자 확인에 따라 local의 state 오른손 엄지는 `right_thumb → hand_thumb_p`, `right_thumb_aux → hand_thumb_y`로 연결했습니다. action 엄지나 왼손 매핑을 임의로 추가하지 않았으며 URDF 전체 대응 확인 플래그는 false로 유지했습니다. 사용자 지정 `position_unit=rad`도 유지했지만 표시 자체로 물리 검증이 끝난 것은 아닙니다.
+당시 local의 state 오른손 엄지는 `right_thumb → hand_thumb_p`, `right_thumb_aux → hand_thumb_y`로 연결했습니다. 당시에는 오른손 state부터 연결했으며, 현재 좌우 state/action 대응은 3절의 공통 매핑을 따릅니다. 사용자 지정 `position_unit=rad`도 유지했지만 표시 자체로 물리 검증이 끝난 것은 아닙니다.
 
 초 기반 단계에서는 이송 Y 속도를 잡기 유지 종료~개방 시작 전의 전체 이송에서 계산하고, release 후 최대 각속력은 공통 개방 완료를 기준으로 합니다. 따라서 기존 carry_right만의 평균 및 닫힘 하강 release 특징과 같은 수치라고 가정하지 않습니다. 자세한 경계·수식·미검출 정책은 [특징 정의](../src/features/README.md#저주기-입력의-초-기반-단계와-에피소드-보정)에 있습니다.
 

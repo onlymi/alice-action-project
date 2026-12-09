@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw/data1"
 SIM = ROOT / "data/raw/data1_sim"
-SPLITS = ROOT / "outputs/data1_sim_splits"
+SPLITS = ROOT / "data/splits_data1_sim"
 MAPPING = ROOT / "config/sim_column_mapping.json"
 
 
@@ -61,7 +61,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         with path.open(newline="") as stream, dest.open("w", newline="") as output:
             reader = csv.DictReader(stream)
-            writer = csv.DictWriter(output, fieldnames=reader.fieldnames or [])
+            writer = csv.DictWriter(output, fieldnames=reader.fieldnames or [], lineterminator="\n")
             writer.writeheader()
             for row in reader:
                 relative = (ROOT / row["path"]).resolve().relative_to(RAW)

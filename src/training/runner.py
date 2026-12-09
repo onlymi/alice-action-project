@@ -853,6 +853,14 @@ def run_final_test(output_dir: Path) -> None:
 
     result = make_feature_table(test, X_test)
     result["prediction"] = prediction
+    if "dataset" in test.columns:
+        result["dataset"] = test["dataset"].to_numpy()
+        domain_metrics = []
+        for dataset, group in result.groupby("dataset"):
+            scores = evaluate(f"Test {dataset}", group[LABEL_COLUMN].to_numpy(),
+                              group["prediction"].to_numpy())
+            domain_metrics.append({"dataset": dataset, "episodes": len(group), **scores})
+        pd.DataFrame(domain_metrics).to_csv(output_dir / "test_metrics_by_dataset.csv", index=False)
 
     result.to_csv(
         output_dir / "test_predictions.csv",

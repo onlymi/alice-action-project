@@ -24,7 +24,7 @@
 - 그룹 이름은 실제 특징 구성과 개수를 바탕으로 정합니다. `current`, ‘기존 특징’처럼 내용을 알기 어려운 이름은 피합니다. 특징 수는 `both` 확장 후 실제 입력 열 수도 확인합니다.
 - 증강 사용 여부는 그룹별로 지정하고 나머지 증강 설정은 공통 설정에서 관리하는 현재 방식을 보존합니다.
 - `ALICE_EXPERIMENT_CONFIG`로 별도 파일을 선택하면 그 파일이 적용된다는 점을 확인합니다. 파일명만 보고 자동으로 기본 local과 병합된다고 가정하지 않습니다.
-- data2는 `experiment.data2.local.json`, `data/splits_data2/`, `outputs/data2/`에서 관리합니다. 새 공통 설정 항목은 data1/data2의 example 및 존재하는 local에 함께 추가하되 데이터셋별 매핑·보정·선택은 보존합니다. 실제 엄지 대응·단위·보정이 확인되지 않은 값을 기존 데이터에서 가져오지 않습니다.
+- data2는 `experiment.data2.local.json`, `data/splits_data2/`, `outputs/data2/baseline/`에서 관리합니다. 새 공통 설정 항목은 data1/data2의 example 및 존재하는 local에 함께 추가하되 데이터셋별 매핑·보정·선택은 보존합니다. 실제 엄지 대응·단위·보정이 확인되지 않은 값을 기존 데이터에서 가져오지 않습니다.
 - local 파일은 Git 제외 상태를 유지합니다. 공유용 example에 개인 실험 선택을 복사하거나 local을 강제로 Git에 추가하지 않습니다.
 
 ## 특징 계산과 문서화

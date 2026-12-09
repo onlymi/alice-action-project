@@ -12,7 +12,7 @@
 | 개인 설정 | `experiment.local.json` | `experiment.data2.local.json` |
 | 공유 템플릿 | `experiment.example.json` | `experiment.data2.example.json` |
 | 분할 목록 | `data/splits/` | `data/splits_data2/` |
-| 결과 루트 | `outputs/baseline/` | `outputs/data2/` |
+| 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` |
 | Development / Test | 40 / 8 | 35 / 8 |
 | 5-fold Train / Valid | 32 / 8 | 28 / 7 |
 
@@ -236,7 +236,7 @@ Fold 모델을 고르거나 합치지 않습니다. 이 명령은 현재 증강�
 
 ```bash
 .venv/bin/python src/train_baseline.py saved-test \
-  --model-file outputs/baseline/nested_cv/실행시각/final/model.joblib
+  --model-file outputs/data1/baseline/nested_cv/실행시각/final/model.joblib
 ```
 
 자신이 생성한 신뢰하는 joblib을 사용합니다. 저장된 특징 순서·FeatureConfig·scaler·모델로 예측하며, 기본 Test는 선택 데이터셋의 `split_dir/test.csv`입니다. 다른 목록은 `--test-manifest`로 지정합니다. 클래스별 Test 개수는 해당 데이터셋 설정을 따르고, 학습 manifest가 있으면 평가 목록과 중복도 확인합니다.

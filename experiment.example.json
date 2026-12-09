@@ -3,7 +3,7 @@
     "name": "data1",
     "raw_dir": "data/raw/data1",
     "split_dir": "data/splits",
-    "output_root": "outputs/baseline",
+    "output_root": "outputs/data1/baseline",
     "expected_counts": {
       "success": 27,
       "fail": 21

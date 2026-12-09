@@ -11,7 +11,7 @@ class DatasetConfig:
     name: str = 'data1'
     raw_dir: str = 'data/raw/data1'
     split_dir: str = 'data/splits'
-    output_root: str = 'outputs/baseline'
+    output_root: str = 'outputs/data1/baseline'
     expected_counts: dict[str, int] = field(default_factory=lambda: {'success': 27, 'fail': 21})
     test_counts: dict[str, int] = field(default_factory=lambda: {'success': 4, 'fail': 4})
     n_splits: int = 5
@@ -35,7 +35,7 @@ class DatasetConfig:
             raise ValueError('Test 제외 후 각 클래스에 Fold 수 이상의 Development가 필요합니다.')
         if self.name != 'data1':
             for path, protected in ((self.split_path, PROJECT_ROOT/'data/splits'),
-                                    (self.output_path, PROJECT_ROOT/'outputs/baseline')):
+                                    (self.output_path, PROJECT_ROOT/'outputs/data1/baseline')):
                 if path == protected.resolve() or path in protected.resolve().parents:
                     raise ValueError('data2 등 새 데이터셋의 분할·출력은 기존 data1 경로와 분리하세요.')
         for path in (self.split_path, self.output_path):

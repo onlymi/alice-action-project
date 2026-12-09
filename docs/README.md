@@ -37,4 +37,4 @@
 | 2026-11-29 | [특징 실험 현황](archive/feature_results_20261129.md) | 당시 511개 OOF 기록의 개선·제한적 효과·미평가 특징 |
 | 2026-12-02 | [특징 계산 검수](archive/feature_audit_20261202.md) | 부호 해석, 단계 평활화·각속력 수정, 추출 범위와 재실행 영향 |
 
-원본 실험 결과는 data1 `outputs/baseline/`, data2 `outputs/data2/`, PDF는 `outputs/reports/날짜_시간/`에 있습니다. outputs는 Git 제외이므로 다른 환경에 없을 수 있습니다. 보관 문서가 참조하는 원본이 없을 때는 해당 경로를 기록으로 남기고 파일이 없음을 표시합니다.
+원본 실험 결과는 data1 `outputs/data1/baseline/`, data2 `outputs/data2/baseline/`, PDF는 `outputs/reports/날짜_시간/`에 있습니다. outputs는 Git 제외이므로 다른 환경에 없을 수 있습니다. 보관 문서가 참조하는 원본이 없을 때는 해당 경로를 기록으로 남기고 파일이 없음을 표시합니다.

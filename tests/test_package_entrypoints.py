@@ -42,7 +42,7 @@ from visualization.scatter import ROOT
 from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS
 assert PROJECT_ROOT == Path(__import__('sys').argv[1])
 assert runner.SPLIT_DIR == PROJECT_ROOT / 'data/splits'
-assert runner.OUTPUT_ROOT == PROJECT_ROOT / 'outputs/baseline'
+assert runner.OUTPUT_ROOT == PROJECT_ROOT / 'outputs/data1/baseline'
 assert ROOT == PROJECT_ROOT
 assert runner.MODEL_CONFIG.name == ""
 assert runner.ACTIVE_FEATURE_NAMES == ()

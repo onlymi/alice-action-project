@@ -154,7 +154,7 @@ Nu-SVM 파라미터 예시는 `parameters={"nu": 0.3, "gamma": "scale"}`입니�
 ## 결과와 저장 모델
 
 ```text
-outputs/baseline/custom/2_features/
+outputs/data1/baseline/custom/2_features/
 ├── lda/cv_실행시각/
 ├── linear_svm/cv_실행시각/
 ├── nu_svm/cv_실행시각/

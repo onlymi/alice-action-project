@@ -21,7 +21,7 @@ class ScatterSelectionTest(unittest.TestCase):
 
     def test_latest_result_uses_selected_keys(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(scatter, 'ROOT', Path(folder)):
-            root = Path(folder) / 'outputs/baseline/batch_cv'
+            root = Path(folder) / 'outputs/data1/baseline/batch_cv'
             for run, group, model in [('20260101', 'custom_group', 'knn_3'),
                                        ('20260102', 'custom_group', 'knn_3'),
                                        ('20260103', 'C_wrist_arm', 'rbf_svm')]:

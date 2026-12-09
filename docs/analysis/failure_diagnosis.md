@@ -13,7 +13,7 @@
 
 기준 5개는 개방 전 팔 평균 각속력, 개방 전 손가락 전체 평균 각속력, 개방 중 팔 추종 오차 MAE, 개방 후 손목 평균 각속력, 개방 후 팔 평균 각속력입니다. 과거 실행의 설정과 예측을 기준값으로 사용합니다. 진단 당시 로컬 설정의 `source="both"`는 재현할 때 과거 실행 당시의 입력 설정과 구분해 기록합니다.
 
-[RBF SVM 기준 OOF](../../outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535/oof_predictions.csv) · [배치 C 3-NN OOF](../../outputs/baseline/batch_cv/20261129_181032_662637/C_baseline_plus_finger_opening_progress_rate_10/knn_3/oof_predictions.csv)
+[RBF SVM 기준 OOF](../../outputs/data1/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535/oof_predictions.csv) · [배치 C 3-NN OOF](../../outputs/data1/baseline/batch_cv/20261129_181032_662637/C_baseline_plus_finger_opening_progress_rate_10/knn_3/oof_predictions.csv)
 
 ## 작업 순서
 
@@ -41,9 +41,9 @@
 - [x] 현재 Development 40개 모두 개방 완료를 검출했습니다. 실패 28번 ↔ 성공 27번, 실패 45번 ↔ 성공 46번의 시작·완료 시각은 기존 영상 대조와 일치했습니다. 분리는 코드 완료 무렵 또는 이후에 보였고, 45번은 코드 구간 안에서 기울기가 뚜렷해졌습니다. 영상은 같은 시작 시각을 가정해 프레임 번호로 맞췄습니다.
 - [ ] 첫 기준 초과 샘플을 개방 시작으로 사용하면 개방 전 속력에 기준을 넘은 기록 간격의 일부가 들어갈 수 있습니다. 영상 대조 후 영향이 확인되면 선형 보간을 별도 설정으로 실험하고 기존 검출과 OOF를 비교합니다.
 
-[두 쌍의 개방 구간 대조 기록](../../outputs/analysis/opening_alignment_28_27_45_46/findings.md) · [Development 개방 검출 결과](../../outputs/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_events.csv) · [경계 주변 진행도](../../outputs/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_progress_samples.csv)
+[두 쌍의 개방 구간 대조 기록](../../outputs/data1/analysis/opening_alignment_28_27_45_46/findings.md) · [Development 개방 검출 결과](../../outputs/data1/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_events.csv) · [경계 주변 진행도](../../outputs/data1/analysis/opening_alignment_28_27_45_46/development_diagnostics/opening_progress_samples.csv)
 
-후속 진단에서는 `opening_finger_crossings.csv`에 공통 개방 이후 손가락별 시작 기준 최초 초과, 완료 기준 최초 도달, 유지 완료의 시작 시각을 저장합니다. `opening_wrist_angle_changes.csv`에는 손목 3축의 개방 중과 완료 직후 0.25초의 부호 있는 변화량을 기록합니다. 둘 다 기존 진단 CSV와 함께 저장되며 `both`에서는 state를 관찰합니다. [Development 40개 비교](../../outputs/analysis/opening_finger_wrist_diagnostics/findings.md)
+후속 진단에서는 `opening_finger_crossings.csv`에 공통 개방 이후 손가락별 시작 기준 최초 초과, 완료 기준 최초 도달, 유지 완료의 시작 시각을 저장합니다. `opening_wrist_angle_changes.csv`에는 손목 3축의 개방 중과 완료 직후 0.25초의 부호 있는 변화량을 기록합니다. 둘 다 기존 진단 CSV와 함께 저장되며 `both`에서는 state를 관찰합니다. [Development 40개 비교](../../outputs/data1/analysis/opening_finger_wrist_diagnostics/findings.md)
 
 ### 3. 손가락 진행속도가 놓치는 움직임 확인
 

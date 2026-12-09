@@ -82,7 +82,7 @@ class DatasetProfilesTest(unittest.TestCase):
                 (raw/name).mkdir(parents=True)
                 for i in range(8):
                     frame=pd.DataFrame({'timestamp':np.arange(10)/9.31,'episode_index':i})
-                    for j,column in enumerate(config['feature_config']['column_mapping'].values()):
+                    for j,column in enumerate(json.loads((ROOT / config['column_mapping_file']).read_text()).values()):
                         frame[column]=np.arange(10)*.01+label+i*.001+j*.00001
                     frame.to_csv(raw/name/f'episode_{i:06}.csv',index=False)
             path=root/'config.json';path.write_text(json.dumps(config))

@@ -42,16 +42,46 @@ CSV에는 에피소드당 한 행과 관절별 표준편차 26열이 들어갑�
 
 `data/raw/data1_sim/{fail,success}/`에는 data1 관절값·timestamp·ID를
 data2의 컬럼 이름과 순서로 재배치한 CSV가 있습니다. 왼손·오른손은 그대로이며
-엄지 pitch는 `thumb`, yaw는 `thumb_aux`로 표기합니다. data2에서 이 이름이
-물리적으로 같은 관절이라는 검증과는 별개입니다.
+좌우 state/action 모두 엄지 pitch는 `thumb`, yaw는 `thumb_aux`로 연결합니다.
+이 연결은 이름과 움직임을 근거로 한 [참고 대응](../docs/data2_guide.md)입니다.
+에피소드별 표준편차도 같은 매핑으로 계산하고 공통 관절명 `hand_thumb_p/y`를 사용합니다.
 
 ```bash
-.venv/bin/python scripts/export_data1_sim.py
+.venv/bin/python scripts/export_sim_format.py
 ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/train_baseline.py cv
 ```
 
-변환은 기존 data1 분할의 구성 그대로 복사한 목록을 `outputs/data1_sim_splits/`에
-저장합니다. 변환본의 실험 결과는 `outputs/data1_sim/`에 저장됩니다. 로컬 설정이
+변환은 기존 data1 분할의 구성 그대로 복사한 목록을 `data/splits_data1_sim/`에
+저장합니다. 변환본의 실험 결과는 `outputs/data1/data1_sim/baseline/`에 저장됩니다. 로컬 설정이
 없는 환경에서는 `experiment.data1_sim.example.json`을 복사해 모델·특징을 선택하세요.
 변환본과 data2는 `column_mapping_file`로 같은 `config/sim_column_mapping.json`을
 읽습니다. 작업 손·개방 보정·실험 후보는 각 데이터셋의 JSON에서 관리합니다.
+
+## data1·data2 통합 학습
+
+기존 Test를 각각 8개씩 합쳐 고정 Test 16개를 구성합니다. 모델은 두
+Development의 75개 에피소드로 학습합니다. CV는 각 데이터셋의 같은 번호
+Fold를 합쳐 Train 60개 / Valid 15개로 비교합니다. 기존 단독 평가와
+같은 에피소드를 비교할 수 있도록 각 에피소드의 분할 소속을 보존합니다.
+통합 분할 목록은 `data/combined_splits/`에 저장됩니다.
+
+```bash
+.venv/bin/python scripts/prepare_combined_split.py
+cp -n experiment.combined.example.json experiment.combined.local.json
+ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py cv
+ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py test
+```
+
+통합 설정의 첫 비교는 RBF SVM과 양팔의 팔·손목 state 통계 56개를 사용합니다.
+data1 변환본과 data2에서 공통으로 읽을 수 있는 관절을 쓰며, 작업 손이나
+개방 기준 하나를 두 데이터셋에 공통으로 적용할 필요가 없습니다.
+결과는 `outputs/combined_data/baseline/`에 저장됩니다. Test 결과는 전체 지표와
+`test_metrics_by_dataset.csv`의 데이터셋별 지표를 함께 확인합니다.
+이미 실험 선택에 사용한 Test가 있다면 통합 결과도 기존 기준 비교용으로 해석합니다.
+
+## 결과 폴더
+
+학습 결과는 `outputs/data1/baseline/`, `outputs/data2/baseline/`,
+`outputs/combined_data/baseline/`에 저장합니다. 각각의 `analysis/`는
+`baseline/`과 같은 단계에 있습니다. 여러 데이터셋을 다루는 보고서는
+`outputs/reports/`에서 확인합니다.

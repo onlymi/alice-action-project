@@ -35,7 +35,7 @@
 PYTHONPATH=src .venv/bin/python -m augmentation.preview
 ```
 
-`outputs/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
+`outputs/data1/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
 Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `feature_changes.csv`, 설정 JSON을 저장합니다.
 `save_timeseries=true`이면 미리보기의 증강 시계열도 `augmented_timeseries/`에 보존하고 `feature_changes.csv`의 `augmented_path`로 연결합니다.
 미리보기는 학습을 수행하지 않으며 Valid·Test를 읽지 않습니다.

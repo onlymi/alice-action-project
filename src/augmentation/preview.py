@@ -10,7 +10,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from features.config import FEATURE_CONFIG, FEATURE_NAMES
 from features.extractor import extract_episode_features
-from experiment.paths import PROJECT_ROOT
 from .config import read_augmentation
 from .transforms import augment_frame
 from .storage import timeseries_directory
@@ -20,7 +19,8 @@ def main():
     config = read_augmentation()
     from experiment.dataset import read_dataset_config
     dataset = read_dataset_config()
-    root = PROJECT_ROOT/'outputs/analysis' if dataset.name == 'data1' else dataset.output_path/'analysis'
+    baseline = dataset.output_path
+    root = (baseline.parent if baseline.name == 'baseline' else baseline) / 'analysis'
     output = root/'augmentation_preview'/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     output.mkdir(parents=True)
     train = pd.read_csv(dataset.split_path/'fold_1/train.csv')

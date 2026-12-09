@@ -2,8 +2,8 @@
   "dataset": {
     "name": "data1_sim",
     "raw_dir": "data/raw/data1_sim",
-    "split_dir": "outputs/data1_sim_splits",
-    "output_root": "outputs/data1_sim",
+    "split_dir": "data/splits_data1_sim",
+    "output_root": "outputs/data1/data1_sim/baseline",
     "expected_counts": {
       "success": 27,
       "fail": 21
