@@ -1,0 +1,31 @@
+"""Conservative classification of a Codex turn; markers are self-reports."""
+from enum import Enum
+import re
+
+class Status(str, Enum):
+    SUCCESS = 'SUCCESS'
+    PLANNER_ERROR = 'PLANNER ERROR'
+    CODE_ERROR = 'CODE ERROR'
+    CODEX_ERROR = 'CODEX ERROR'
+    BLOCKED = 'BLOCKED'
+    PARTIAL = 'PARTIAL'
+    UNVERIFIED = 'UNVERIFIED'
+    CANCELLED = 'CANCELLED'
+
+COLORS = dict(zip(Status, ('#4ade80','#facc15','#fb923c','#f87171','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
+MARKERS = {'CX_TASK_STATUS: '+s.value.replace(' ', '_'): s for s in (Status.SUCCESS, Status.CODE_ERROR, Status.BLOCKED, Status.PARTIAL, Status.UNVERIFIED)}
+
+def classify(*, code, completed, failed, cancelled, thread, final):
+    if cancelled: return Status.CANCELLED
+    if code != 0 or failed: return Status.CODEX_ERROR
+    if not completed or not thread: return Status.UNVERIFIED
+    lines = final.strip().splitlines()
+    return MARKERS.get(lines[-1].strip(), Status.UNVERIFIED) if lines else Status.UNVERIFIED
+
+def line_style(line):
+    match = re.match(r'^\[([^\]]+)\]', line)
+    if match:
+        for status, color in COLORS.items():
+            if match[1] == status.value: return 'fg:'+color
+    if line.startswith(('[Planner] 실패', '[Prefetch] 분석 실패')): return 'fg:'+COLORS[Status.PLANNER_ERROR]
+    return ''

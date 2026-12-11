@@ -9,12 +9,28 @@ import sys
 import time
 import uuid
 
-from prompt_toolkit import PromptSession
+from contextlib import redirect_stdout, redirect_stderr
+from prompt_toolkit.application import Application
+from prompt_toolkit.document import Document
+from prompt_toolkit.layout import Layout, HSplit, Window
+from prompt_toolkit.layout.controls import FormattedTextControl
+from prompt_toolkit.widgets import TextArea
+from prompt_toolkit.filters import Condition
 from prompt_toolkit.key_binding import KeyBindings
-from prompt_toolkit.patch_stdout import patch_stdout
 
 import codex_router as router
 from task_queue import Request, TaskQueue
+from task_status import Status, MARKERS, classify as classify_status, line_style
+from prompt_toolkit.lexers import Lexer
+from prompt_toolkit.formatted_text import StyleAndTextTuples
+from typing import Callable
+
+class StatusLexer(Lexer):
+    def lex_document(self, document: Document) -> Callable[[int], StyleAndTextTuples]:
+        lines = document.lines
+        def get_line(i: int) -> StyleAndTextTuples:
+            return [(line_style(lines[i]), lines[i])]
+        return get_line
 
 
 def no_recent_session(message):
@@ -30,6 +46,10 @@ def safe_display(value, limit=3000):
     return text[:limit] + ('\n… (출력 생략)' if len(text)>limit else '')
 
 
+class PlannerFailure(RuntimeError):
+    pass
+
+
 class Controller:
     def __init__(self, config, args):
         self.config, self.args = config, args
@@ -38,11 +58,13 @@ class Controller:
         self.session = args.session
         self.new = args.new
         self.active = False
+        self.current_request = None
         self.paused = False
         self.cancelled = False
         self.closing = False
         self.process = None
         self.status = '대기 중'
+        self.last_status = None
         self.prefetch_enabled = config.get('queue', {}).get('prefetch_planning', True)
         self.prefetch_job = None
         self.prefetch_request = None
@@ -56,7 +78,7 @@ class Controller:
             try:
                 return router.select_tasks(request.prompt, self.config, request.template, self.args, run_id)
             except SystemExit as exc:
-                raise RuntimeError(str(exc)) from exc
+                raise PlannerFailure(str(exc)) from exc
         async with self.planner_lock:
             return await asyncio.to_thread(call)
 
@@ -235,7 +257,7 @@ class Controller:
                     kind = item.get('type')
                     if kind == 'agent_message' and typ == 'item.completed':
                         final = str(item.get('text', ''))
-                        visible = '\n'.join(line for line in final.splitlines() if line.strip() not in (router.SUCCESS_MARKER, router.FAILURE_MARKER))
+                        visible = '\n'.join(line for line in final.splitlines() if line.strip() not in MARKERS)
                         if visible:
                             print(safe_display(visible, 16000), flush=True)
                     elif kind == 'command_execution':
@@ -246,6 +268,8 @@ class Controller:
                             if output:
                                 print(safe_display(output), flush=True)
                             exit_code = item.get('exit_code')
+                            if isinstance(exit_code, int) and exit_code != 0:
+                                print(f'[CODE ERROR] 명령 실패 (exit={exit_code}); 원인 및 복구 여부 확인 필요')
                             print(f'[Command] 종료 · exit={exit_code if exit_code is not None else "미제공"} · {item.get("status", "unknown")}', flush=True)
                     elif kind == 'file_change' and typ == 'item.completed':
                         for change in item.get('changes', []):
@@ -254,10 +278,9 @@ class Controller:
             code = await process.wait()
             await err_task
             self.no_session = bool(code != 0 and absence and not thread and not activity and not self.cancelled)
-            marker = final.strip().splitlines()[-1] if final.strip() else ''
-            ok = (code == 0 and completed and not failed and not self.cancelled
-                  and bool(thread) and marker == router.SUCCESS_MARKER)
-            return ok, thread, usage, code
+            self.last_status = classify_status(code=code, completed=completed, failed=failed,
+                                               cancelled=self.cancelled, thread=thread, final=final)
+            return self.last_status == Status.SUCCESS, thread, usage, code
         finally:
             if process.returncode is None:
                 await self.terminate(process)
@@ -269,8 +292,19 @@ class Controller:
 
     async def run_request(self, request):
         self.status = 'Planner 분류 중'
-        run_id, tasks = await self.take_plan(request)
+        self.last_status = None
+        try:
+            run_id, tasks = await self.take_plan(request)
+        except PlannerFailure:
+            self.last_status = Status.PLANNER_ERROR
+            print('[PLANNER ERROR] 분류 실패 · 실행 중단')
+            return False
+        if any('Planner 실패' in task.reason for task in tasks):
+            print('[PLANNER ERROR] Qwen 실패 · 보수적 fallback 사용')
         if self.cancelled:
+            return False
+        if not tasks:
+            self.last_status = Status.UNVERIFIED
             return False
         self.executing = True
         self.refresh_prefetch()
@@ -278,6 +312,7 @@ class Controller:
         for i, task in enumerate(tasks, 1):
             if self.cancelled:
                 return False
+            self.last_status = None
             profile = self.config['profiles'].get(task.profile, {})
             self.status = f'{i}/{len(tasks)} {task.profile or "default"}'
             print(f'[Task {i}/{len(tasks)}] {profile.get("model", "Codex 기본값")} / {profile.get("effort", "기본값")}')
@@ -285,7 +320,10 @@ class Controller:
                 f'현재 단계 {i}/{len(tasks)}만 수행하세요. 원 요청의 제한 및 AGENTS.md를 준수하세요. '
                 '요청하지 않은 후속 작업을 수행하지 마세요. 학습/CV/Test/증강/전체 특징 재계산은 명시적 허가가 필요합니다. '
                 f'실제 완료를 검증한 경우만 마지막 줄에 {router.SUCCESS_MARKER}, '
-                f'미완료 또는 확인 필요 시 {router.FAILURE_MARKER}를 작성하세요.\n\n'
+                '최종 응답에는 완료 항목, 미완료 항목, 검증 근거와 사유를 명시하세요. 마지막 줄은 다음 중 정확히 하나: '
+                'CX_TASK_STATUS: SUCCESS (검증된 완료), CX_TASK_STATUS: CODE_ERROR (미해결 코드/테스트 오류), '
+                'CX_TASK_STATUS: BLOCKED (정보/권한 부족), CX_TASK_STATUS: PARTIAL (일부 완료), '
+                'CX_TASK_STATUS: UNVERIFIED (근거 부족). 중간 오류를 해결했다면 SUCCESS 가능.\n\n'
                 f'[원 요청]\n{request.prompt}\n\n[현재 작업]\n{task.prompt}')
             command = router.exec_command(task, self.config, self.session, new=self.new)
             started = time.monotonic()
@@ -296,12 +334,19 @@ class Controller:
                 self.new = True
                 ok, thread, usage, code = await self.execute(
                     router.exec_command(task, self.config, None, new=True), instruction)
+            if self.cancelled:
+                self.last_status = Status.CANCELLED
+            elif self.last_status is None:
+                self.last_status = Status.SUCCESS if ok else Status.UNVERIFIED
+            if not ok and i > 1 and self.last_status == Status.BLOCKED:
+                self.last_status = Status.PARTIAL
+            print(f'[{self.last_status.value}] 단계 {i}/{len(tasks)} · {"완료 보고 수신 (독립 검증 아님)" if ok else "미완료 또는 실패"}')
             elapsed = time.monotonic() - started
             print(f'[Task] {"완료 보고 수신" if ok else "실패 또는 미완료"} · {elapsed:.2f}s · exit={code}', flush=True)
             print('[Usage] Input: {} | Cached: {} | Output: {}'.format(
                 *(usage.get(k, '미제공') for k in ('input_tokens', 'cached_input_tokens', 'output_tokens'))), flush=True)
             router.record_usage(task, self.config, run_id, i, len(tasks), 'queue', thread or self.session,
-                                usage, time.monotonic()-started, 'reported_success' if ok else 'blocked', code)
+                                usage, time.monotonic()-started, 'reported_success' if ok else self.last_status.value.lower().replace(' ', '_'), code)
             if not ok:
                 return False
         return True
@@ -317,15 +362,23 @@ class Controller:
                 if request is None:
                     break
                 self.active, self.cancelled = True, False
+                self.current_request = request
                 try:
                     ok = await self.run_request(request)
                 except Exception as exc:
-                    print(f'[Queue] 실행 실패: {type(exc).__name__}: {exc}')
+                    self.last_status = Status.CANCELLED if self.cancelled else Status.CODEX_ERROR
+                    print(f'[{self.last_status.value}] 실행 실패: {type(exc).__name__}: {exc}')
                     ok = False
                 finally:
                     self.active = False
+                    self.current_request = None
                     self.executing = False
                 if not ok:
+                    if self.cancelled:
+                        self.last_status = Status.CANCELLED
+                    if self.last_status is None:
+                        self.last_status = Status.UNVERIFIED
+                    print(f'[{self.last_status.value}] 요청 중단')
                     self.paused = True
                     self.refresh_prefetch()
                     self.status = '중단됨'
@@ -350,32 +403,152 @@ def initial_request(args):
     return None  # Bare queue mode waits for explicit input; /load reads current.md.
 
 
+class LogStream:
+    """Send output from the event loop and planner threads to the UI safely."""
+    encoding = 'utf-8'
+    errors = 'replace'
+
+    def __init__(self, loop, append):
+        self.loop, self.append = loop, append
+
+    def write(self, text):
+        if text:
+            self.loop.call_soon_threadsafe(self.append, text)
+        return len(text)
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+
+def append_log(buffer, text, follow=True, limit=200000):
+    combined = buffer.text + text
+    dropped = max(0, len(combined) - limit)
+    position = len(combined) - dropped if follow else max(0, buffer.cursor_position - dropped)
+    buffer.set_document(Document(combined[dropped:], position), bypass_readonly=True)
+
+
 async def main(config, args):
     controller = Controller(config, args)
     kb = KeyBindings()
+    log = TextArea(lexer=StatusLexer(), read_only=True, scrollbar=True, wrap_lines=True, focusable=True)
+    entry = TextArea(height=3, prompt='cx> ', multiline=True, wrap_lines=True)
+    follow = True
+
+    def preview(request):
+        return ' '.join(request.prompt.split())[:160] if request else '없음'
+
+    def queue_panel():
+        pending = list(controller.queue.pending)
+        lines = ['실행 중: ' + preview(controller.current_request)]
+        lines += [f'대기 {i}. {preview(req)}' for i, req in enumerate(pending[:3], 1)]
+        if len(pending) > 3:
+            lines.append(f'외 {len(pending)-3}개 · /queue 전체 보기')
+        if controller.queue.editing:
+            lines.append('대기 요청 수정 중')
+        return '\n'.join(lines)
+
+    def status():
+        last = f' | 마지막: {controller.last_status.value}' if controller.last_status else ''
+        return f'{controller.status}{last} | 대기 {len(controller.queue)} | F2 로그/입력 전환 · F3 최신 로그 · /help'
+
+    app = Application(layout=Layout(HSplit([
+        Window(FormattedTextControl('CX Interactive — 실행 로그'), height=1),
+        log,
+        Window(FormattedTextControl(queue_panel), height=6, wrap_lines=False),
+        Window(FormattedTextControl('─' * 100), height=1),
+        entry,
+        Window(FormattedTextControl(lambda: [(line_style(f'[{controller.last_status.value}]') if controller.last_status else '', status())]), height=1),
+    ]), focused_element=entry), key_bindings=kb, full_screen=True, refresh_interval=0.2)
+
+    def receive(text):
+        append_log(log.buffer, text, follow)
+        app.invalidate()
 
     def submit(event):
-        b = event.current_buffer
+        b = entry.buffer
         text = b.text.strip()
         if not text:
             return
         try:
-            controller.enqueue(text)
+            if controller.queue.editing is not None:
+                controller.enqueue(text)
+            else:
+                print('cx> ' + safe_display(text, 16000))
+                if text == '/exit':
+                    if controller.active or len(controller.queue):
+                        print('[Queue] 실행 중 또는 대기 요청이 남아 있습니다.')
+                    else:
+                        app.exit()
+                elif text in ('/help', '/h'):
+                    print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\nF2          로그/입력 전환 (로그에서 방향키/PgUp/PgDn)\nF3          최신 로그 및 입력창 복귀\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
+                elif text == '/queue':
+                    controller.show()
+                elif text.startswith('/remove '):
+                    controller.queue.remove(int(text.split()[1]))
+                    controller.refresh_prefetch()
+                    controller.wake.set()
+                elif text == '/clear':
+                    controller.queue.clear()
+                    controller.refresh_prefetch()
+                    print('[Queue] 대기 요청 삭제 (실행 중 작업은 유지)')
+                elif text == '/stop':
+                    controller.interrupt()
+                elif text == '/continue':
+                    if controller.active:
+                        print('[Queue] 현재 작업 종료를 먼저 기다리세요.')
+                    else:
+                        controller.paused = controller.cancelled = False
+                        controller.status = '대기 중'
+                        controller.wake.set()
+                elif text == '/load':
+                    try:
+                        prompt, _ = router.load_prompt(router.DEFAULT_PROMPT_PATH)
+                    except SystemExit as exc:
+                        raise ValueError(str(exc)) from exc
+                    controller.enqueue(prompt)
+                elif text.startswith('/'):
+                    print('[Queue] 알 수 없는 명령. /help')
+                else:
+                    controller.enqueue(text)
+
             b.reset()
-        except ValueError as exc:
+        except (ValueError, IndexError) as exc:
             print(f'[Queue] {exc}')
+        app.invalidate()
 
-    @kb.add('escape', 'enter')
-    def newline(event):
-        event.current_buffer.insert_text('\n')
+    input_focus = Condition(lambda: app.layout.has_focus(entry))
 
-    @kb.add('tab', eager=True)
-    def tab(event):
+    @kb.add('enter', filter=input_focus, eager=True)
+    @kb.add('tab', filter=input_focus, eager=True)
+    def register(event):
         submit(event)
 
-    @kb.add('s-left', eager=True)
+    @kb.add('escape', 'enter', filter=input_focus, eager=True)
+    def newline(event):
+        entry.buffer.insert_text('\n')
+
+    @kb.add('f2', eager=True)
+    def switch_focus(event):
+        nonlocal follow
+        if app.layout.has_focus(entry):
+            follow = False
+            app.layout.focus(log)
+        else:
+            app.layout.focus(entry)
+
+    @kb.add('f3', eager=True)
+    def latest(event):
+        nonlocal follow
+        follow = True
+        log.buffer.cursor_position = len(log.buffer.text)
+        app.layout.focus(entry)
+
+    @kb.add('s-left', filter=input_focus, eager=True)
     def edit(event):
-        b = event.current_buffer
+        b = entry.buffer
         if b.text:
             print('[Queue] 입력창을 비운 뒤 Shift+←를 누르세요.')
             return
@@ -393,84 +566,36 @@ async def main(config, args):
         if controller.queue.editing is not None:
             controller.queue.cancel_edit()
             controller.refresh_prefetch()
-            event.current_buffer.reset()
+            entry.buffer.reset()
             controller.wake.set()
             print('[Queue] 수정 취소: 원문 복원')
-        elif event.current_buffer.text:
-            event.current_buffer.reset()
+        elif entry.buffer.text:
+            entry.buffer.reset()
         else:
             controller.interrupt()
             print('[Queue] 중단 요청. /continue로 재개')
 
-    session = PromptSession(key_bindings=kb, complete_while_typing=False,
-                            bottom_toolbar=lambda: f'{controller.status} | 대기 {len(controller.queue)} | Tab 등록 · Shift+← 수정 · /help')
+    @kb.add('c-d', eager=True)
+    def eof(event):
+        if not controller.active and not len(controller.queue) and not entry.buffer.text:
+            app.exit()
+
     initial = initial_request(args)
     if initial:
         controller.queue.add(initial)
         controller.wake.set()
-    worker = asyncio.create_task(controller.worker())
-    print('CX Queue — Enter/Tab 등록, Shift+← 마지막 대기 요청 수정, /help')
-    print('대기열 모드는 입력을 기다립니다. current.md 실행: /load')
-    try:
-        with patch_stdout():
-            while True:
-                try:
-                    text = (await session.prompt_async('cx> ')).strip()
-                except EOFError:
-                    if controller.active or len(controller.queue):
-                        print('실행 중이거나 대기 요청이 있습니다. /clear 후 /exit 또는 작업 완료 후 종료하세요.')
-                        continue
-                    break
-                if not text:
-                    continue
-                if controller.queue.editing is not None:
-                    controller.enqueue(text)
-                    continue
-                try:
-                    if text == '/exit':
-                        if controller.active or len(controller.queue):
-                            print('[Queue] 실행 중 또는 대기 요청이 남아 있습니다.')
-                        else:
-                            break
-                    elif text in ('/help', '/h'):
-                        print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
-                    elif text == '/queue':
-                        controller.show()
-                    elif text.startswith('/remove '):
-                        controller.queue.remove(int(text.split()[1]))
-                        controller.refresh_prefetch()
-                        controller.wake.set()
-                    elif text == '/clear':
-                        controller.queue.clear()
-                        controller.refresh_prefetch()
-                        print('[Queue] 대기 요청 삭제 (실행 중 작업은 유지)')
-                    elif text == '/stop':
-                        controller.interrupt()
-                    elif text == '/continue':
-                        if controller.active:
-                            print('[Queue] 현재 작업 종료를 먼저 기다리세요.')
-                        else:
-                            controller.paused = controller.cancelled = False
-                            controller.status = '대기 중'
-                            controller.wake.set()
-                    elif text == '/load':
-                        try:
-                            prompt, _ = router.load_prompt(router.DEFAULT_PROMPT_PATH)
-                        except SystemExit as exc:
-                            raise ValueError(str(exc)) from exc
-                        controller.enqueue(prompt)
-                    elif text.startswith('/'):
-                        print('[Queue] 알 수 없는 명령. /help')
-                    else:
-                        controller.enqueue(text)
-                except ValueError as exc:
-                    print(f'[Queue] {exc}')
-    finally:
-        controller.closing = True
-        controller.interrupt()
-        await worker
-        if controller.prefetch_job is not None:
-            await controller.prefetch_job
+    stream = LogStream(asyncio.get_running_loop(), receive)
+    with redirect_stdout(stream), redirect_stderr(stream):
+        worker = asyncio.create_task(controller.worker())
+        print('대기열 모드: /load로 current.md 등록. F2로 로그 탐색, F3으로 최신 로그 복귀.')
+        try:
+            await app.run_async()
+        finally:
+            controller.closing = True
+            controller.interrupt()
+            await worker
+            if controller.prefetch_job is not None:
+                await controller.prefetch_job
     return 0
 
 

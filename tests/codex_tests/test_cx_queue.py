@@ -114,6 +114,52 @@ for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.comp
                 await asyncio.wait_for(task, 5)
         self.assertEqual(seen, ['first', 'second changed'])
 
+    async def test_input_survives_background_output(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+        started, flood, flooded, release = (asyncio.Event() for _ in range(4))
+        seen = []
+        async def fake_run(controller, request):
+            seen.append(request.prompt)
+            if len(seen) == 1:
+                started.set()
+                await flood.wait()
+                await asyncio.to_thread(lambda: print('background log\n' * 100))
+                flooded.set()
+                await release.wait()
+            return True
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            with patch.object(ui.Controller, 'run_request', fake_run):
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                await asyncio.sleep(.1)
+                pipe.send_text('first\r')
+                await asyncio.wait_for(started.wait(), 3)
+                pipe.send_text('second')
+                await asyncio.sleep(.1)
+                flood.set()
+                await asyncio.wait_for(flooded.wait(), 3)
+                pipe.send_text(' request\r')
+                await asyncio.sleep(.1)
+                release.set()
+                for _ in range(100):
+                    if len(seen) == 2: break
+                    await asyncio.sleep(.02)
+                pipe.send_text('/exit\r')
+                await asyncio.wait_for(task, 5)
+        self.assertEqual(seen, ['first', 'second request'])
+
+    async def test_log_follow_and_retention(self):
+        from prompt_toolkit.buffer import Buffer
+        b = Buffer(read_only=True)
+        ui.append_log(b, 'abcdef', limit=6)
+        self.assertEqual(b.cursor_position, 6)
+        b.cursor_position = 3
+        ui.append_log(b, 'gh', follow=False, limit=6)
+        self.assertEqual((b.text, b.cursor_position), ('cdefgh', 1))
+        ui.append_log(b, 'i', follow=True, limit=6)
+        self.assertEqual((b.text, b.cursor_position), ('defghi', 6))
+
     async def test_cancel_child(self):
         c = ui.Controller(router.load_config(), args())
         t = asyncio.create_task(c.execute([sys.executable,'-c','import time; time.sleep(30)'], 'test'))
