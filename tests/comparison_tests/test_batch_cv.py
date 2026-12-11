@@ -117,6 +117,21 @@ class BatchCVTest(unittest.TestCase):
         self.assertIn('"nu": 0.5', report)
         self.assertIn('resolved_parameters', report)
 
+    def test_working_hand_statistics_report_matches_input_count(self):
+        snapshot = {
+            'feature_config': {
+                'hand': 'auto', 'source': 'state',
+                'statistics_joint_suffixes': ('sh_p', 'sh_r', 'sh_y', 'el_p', 'wr_y', 'wr_p', 'wr_r'),
+            },
+            'feature_groups': {'statistics': ('statistics',)},
+            'models': {},
+        }
+        report = '\n'.join(configuration_sections(snapshot))
+        self.assertIn('통계 특징 28개', report)
+        self.assertIn('에피소드별 작업 손의 설정 관절', report)
+        snapshot['feature_config']['source'] = 'both'
+        self.assertIn('통계 특징 56개', '\n'.join(configuration_sections(snapshot)))
+
     def test_settings_restore_after_error_and_explicit_statistics(self):
         before = (baseline.MODEL_CONFIG, baseline.ACTIVE_FEATURE_NAMES, baseline.FEATURE_MODE)
         with self.assertRaises(RuntimeError):
