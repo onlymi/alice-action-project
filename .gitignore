@@ -17,6 +17,7 @@ dist/
 # 원본 CSV·영상: data/raw/data1/{fail,success,video}, data/raw/data2/{fail,success,video}
 # 전체 원본을 제외하고 data/splits_*/의 분할 목록은 추적합니다.
 /data/raw/
+/data/augmentation/
 
 # 학습 결과
 /outputs/

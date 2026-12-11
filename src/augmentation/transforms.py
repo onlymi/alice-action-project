@@ -31,13 +31,19 @@ def augment_frame(frame, feature_config, config, rng):
     if config.include_fingers:
         suffixes += feature_config.finger_joint_suffixes
     noise_function = jitter_noise if config.method == "jittering" else smooth_noise
-    noise = noise_function(frame[feature_config.timestamp_column].to_numpy() *
-                         feature_config.timestamp_scale_to_seconds, len(suffixes), config, rng)
+    timestamp = feature_config.timestamp_column
+    if timestamp not in frame:
+        raise ValueError(f'증강에 필요한 시간 컬럼이 없습니다: {timestamp}')
+    times = frame[timestamp].to_numpy(dtype=float) * feature_config.timestamp_scale_to_seconds
+    noise = noise_function(times, len(suffixes), config, rng)
     for j, suffix in enumerate(suffixes):
         for source in ('action', 'state'):
             canonical = f'{source}.{feature_config.side}_{suffix}'
             column = feature_config.column_mapping.get(canonical, canonical)
             if column not in result:
                 raise ValueError(f'증강에 필요한 컬럼이 없습니다: {column}')
-            result[column] = frame[column].to_numpy() + noise[:, j]
+            values = frame[column].to_numpy(dtype=float)
+            if not np.isfinite(values).all():
+                raise ValueError(f'증강 관절값에 NaN 또는 무한대가 있습니다: {column}')
+            result[column] = values + noise[:, j]
     return result
