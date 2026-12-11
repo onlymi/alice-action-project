@@ -359,8 +359,33 @@ async def main(config, args):
                             print('[Queue] 실행 중 또는 대기 요청이 남아 있습니다.')
                         else:
                             break
-                    elif text == '/help':
-                        print('/queue · /remove N · /clear · /continue · /stop · /load · /exit')
+                    elif text in ('/help', '/h'):
+                        print(
+                            '\n========== CX Interactive Help ==========\n'
+                            '\n[명령어]\n'
+                            '/help       도움말 표시\n'
+                            '/queue      대기 중인 요청 목록 확인\n'
+                            '/remove N   N번째 대기 요청 삭제\n'
+                            '/clear      대기 중인 모든 요청 삭제\n'
+                            '/stop       현재 작업 취소 및 대기열 일시정지\n'
+                            '/continue   일시정지된 대기열 실행 재개\n'
+                            '/load       prompts/current.md 요청 등록\n'
+                            '/exit       대화형 모드 종료\n'
+                            '\n[키보드 단축키]\n'
+                            'Enter       요청 등록\n'
+                            'Tab         요청 등록\n'
+                            'Alt+Enter   입력창 줄바꿈\n'
+                            'Shift+←     마지막 대기 요청 수정\n'
+                            'Ctrl+C      입력 삭제 또는 현재 작업 취소\n'
+                            '\n[작업 실행 규칙]\n'
+                            '- 작업 중 추가 요청은 대기열에 등록됩니다.\n'
+                            '- 대기열은 등록된 순서대로 실행됩니다.\n'
+                            '- 각 요청의 모델은 실행 직전에 선택됩니다.\n'
+                            '- 작업 실패 또는 취소 시 대기열이 일시정지됩니다.\n'
+                            '- 작업 취소는 기존 파일 변경을 되돌리지 않습니다.\n'
+                            '- 실행 중이거나 대기 중인 요청이 있으면 종료할 수 없습니다.\n'
+                            '\n=========================================\n'
+                        )
                     elif text == '/queue':
                         controller.show()
                     elif text.startswith('/remove '):
