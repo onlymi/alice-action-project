@@ -264,7 +264,7 @@ class ExtendedFeaturesTest(unittest.TestCase):
                     extract_episode_features(self.path, config, feature_names=(f'{other}__{base}',))
 
     def test_opening_diagnostics_saves_success_and_missing_start(self):
-        from features.opening_diagnostics import save_opening_diagnostics
+        from features.opening.diagnostics import save_opening_diagnostics
 
         incomplete_path = self.path.with_name('unopened.csv')
         for suffix in self.config.finger_joint_suffixes:

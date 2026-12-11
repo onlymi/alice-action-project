@@ -6,22 +6,24 @@ from typing import Literal
 
 import numpy as np
 
-from .config import FeatureConfig
 from experiment.paths import resolve_episode_path
+
+from .config import FeatureConfig
 from .episode import load_episode, resolve_episode_hand
-from .events import OpeningEvent, detect_opening, resolve_opening_config
-from .extended import absolute_acceleration, extended_features
-from .inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
-from .release import is_release_feature, release_features
-from .spatial import is_spatial_feature, spatial_features
-from .thumb import THUMB_FEATURES, thumb_features
-from .palm import PALM_FEATURES, palm_features
-from .phase_features import PHASE_FEATURES, phase_features
-from .kinematics import (
-    aggregate_joint_velocity,
-    mean_absolute_velocity,
-    mean_position,
+from .inputs import (
+    SOURCES,
+    active_motion_feature_names,
+    single_source_motion_feature_names,
+    split_motion_feature_name,
 )
+from .motion.extended import extended_features
+from .motion.joints import opening_joint_features, pre_opening_acceleration_features
+from .motion.palm import PALM_FEATURES, palm_features
+from .motion.phase_features import PHASE_FEATURES, phase_features
+from .motion.release import is_release_feature, release_features
+from .motion.spatial import is_spatial_feature, spatial_features
+from .motion.thumb import THUMB_FEATURES, thumb_features
+from .opening.events import OpeningEvent, detect_opening, resolve_opening_config
 
 
 def extract_episode_features(
@@ -146,71 +148,10 @@ def _extract_single_source(
         if start_time is None or complete_time is None:
             raise ValueError("개방 시작·완료 시점이 누락되었습니다.")
 
-        opening_duration = complete_time - start_time
-
-        features = {}
-        if "opening_duration_s" in names:
-            features["opening_duration_s"] = float(opening_duration)
-        if "post_opening_joint_speed" in names:
-            joint_speeds = mean_absolute_velocity(
-                velocity_episode.timestamps,
-                velocity_episode.get_positions(velocity_config.velocity_columns),
-                complete_time,
-                complete_time + config.post_opening_window_seconds,
-            )
-            features["post_opening_joint_speed"] = aggregate_joint_velocity(joint_speeds)
-        separate_speeds = {
-            "post_opening_wrist_speed": ("wrist", "post"),
-            "post_opening_arm_speed": ("arm", "post"),
-            "pre_opening_wrist_speed": ("wrist", "pre"),
-            "pre_opening_arm_speed": ("arm", "pre"),
-        }
-        for name, (group, timing) in separate_speeds.items():
-            if name not in names:
-                continue
-            group_config = replace(velocity_config, post_velocity_group=group)
-            group_episode = load_episode(path, group_config)
-            window_start, window_end = (
-                (start_time - config.pre_opening_window_seconds, start_time)
-                if timing == "pre" else
-                (complete_time, complete_time + config.post_opening_window_seconds)
-            )
-            joint_speeds = mean_absolute_velocity(
-                group_episode.timestamps,
-                group_episode.get_positions(group_config.velocity_columns),
-                window_start,
-                window_end,
-            )
-            features[name] = aggregate_joint_velocity(joint_speeds)
-        finger_position_prefix = "pre_opening_mean_finger_position__"
-        finger_position_names = tuple(name for name in names if name.startswith(finger_position_prefix))
-        if finger_position_names:
-            suffixes = opening_config.finger_joint_suffixes
-            for name in finger_position_names:
-                if name.removeprefix(finger_position_prefix) not in suffixes:
-                    raise ValueError(f"{name}: 설정된 finger_joint_suffixes에 없는 손가락 관절입니다.")
-            averages = mean_position(
-                opening_episode.timestamps, finger_positions,
-                start_time - config.pre_opening_window_seconds, start_time,
-            )
-            for name in finger_position_names:
-                features[name] = float(averages[suffixes.index(name.removeprefix(finger_position_prefix))])
-        finger_speed_name = "pre_opening_mean_finger_speed"
-        finger_speed_prefix = finger_speed_name + "__"
-        finger_speed_names = tuple(name for name in names if name.startswith(finger_speed_prefix))
-        if finger_speed_names or finger_speed_name in names:
-            suffixes = opening_config.finger_joint_suffixes
-            for name in finger_speed_names:
-                if name.removeprefix(finger_speed_prefix) not in suffixes:
-                    raise ValueError(f"{name}: 설정된 finger_joint_suffixes에 없는 손가락 관절입니다.")
-            finger_speeds = mean_absolute_velocity(
-                opening_episode.timestamps, finger_positions,
-                start_time - config.pre_opening_window_seconds, start_time,
-            )
-            for name in finger_speed_names:
-                features[name] = float(finger_speeds[suffixes.index(name.removeprefix(finger_speed_prefix))])
-            if finger_speed_name in names:
-                features[finger_speed_name] = aggregate_joint_velocity(finger_speeds)
+        features = opening_joint_features(
+            path, config, opening_config, velocity_config, opening_episode,
+            velocity_episode, finger_positions, start_time, complete_time, names,
+        )
         release_names = tuple(name for name in names if is_release_feature(name))
         if release_names:
             features.update(release_features(
@@ -228,37 +169,10 @@ def _extract_single_source(
             features.update(thumb_features(
                 opening_episode, opening_config, start_time, complete_time, thumb_names,
             ))
-        acceleration_names = {
-            name for name in names
-            if name.startswith(("pre_opening_mean_abs_acceleration", "pre_opening_max_abs_acceleration"))
-        }
-        for part in ("arm", "wrist", "finger"):
-            suffixes = opening_config.finger_joint_suffixes
-            targets: dict[str, slice | int] = {f"__{part}": slice(None)}
-            if part == "finger":
-                targets.update({f"__{suffix}": index for index, suffix in enumerate(suffixes)})
-            selected = [(name, targets[suffix], kind)
-                        for suffix in targets for kind in ("mean", "max")
-                        if (name := f"pre_opening_{kind}_abs_acceleration{suffix}") in acceleration_names]
-            if not selected:
-                continue
-            if part == "finger":
-                episode, positions = opening_episode, finger_positions
-            else:
-                group_config = replace(velocity_config, post_velocity_group=part)
-                episode = load_episode(path, group_config)
-                positions = episode.get_positions(group_config.velocity_columns)
-            window_start = start_time - config.pre_opening_window_seconds
-            if window_start < episode.timestamps[0] - 1e-9:
-                raise ValueError("개방 전 가속도의 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
-            acceleration, dt = absolute_acceleration(episode.timestamps, positions, window_start, start_time)
-            for name, index, kind in selected:
-                values = acceleration[:, index]
-                features[name] = float(np.average(values, axis=0, weights=dt).mean()
-                                       if kind == "mean" else values.max())
-        unknown_acceleration = acceleration_names - features.keys()
-        if unknown_acceleration:
-            raise ValueError(f"지원하지 않는 개방 전 가속도 특징: {sorted(unknown_acceleration)}")
+        features.update(pre_opening_acceleration_features(
+            path, config, opening_config, velocity_config, opening_episode,
+            finger_positions, start_time, names,
+        ))
         palm_names = tuple(name for name in names if name in PALM_FEATURES)
         if palm_names:
             features.update(palm_features(
@@ -268,10 +182,7 @@ def _extract_single_source(
         phase_names = tuple(name for name in names if name in PHASE_FEATURES)
         if phase_names:
             features.update(phase_features(path, velocity_config, phase_names))
-        extra_names = tuple(name for name in names if name not in {
-            "opening_duration_s", "post_opening_joint_speed", *separate_speeds,
-            finger_speed_name, *finger_speed_names,
-        } and name not in acceleration_names and name not in finger_position_names and name not in release_names and name not in spatial_names and name not in thumb_names and name not in phase_names and name not in palm_names)
+        extra_names = tuple(name for name in names if name not in features)
         if extra_names:
             features.update(extended_features(
                 path, config, opening_config, velocity_config,

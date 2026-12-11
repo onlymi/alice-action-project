@@ -579,7 +579,7 @@ def run_cv(output_dir: Path) -> None:
     oof_results: list[pd.DataFrame] = []
 
     if USE_CUSTOM_FEATURES:
-        from features.opening_diagnostics import save_opening_diagnostics
+        from features.opening.diagnostics import save_opening_diagnostics
         save_opening_diagnostics({"development": development}, FEATURE_CONFIG, output_dir)
 
     for fold, train, valid in folds:
@@ -741,7 +741,7 @@ def run_final_test(output_dir: Path) -> None:
         )
 
     if USE_CUSTOM_FEATURES:
-        from features.opening_diagnostics import save_opening_diagnostics
+        from features.opening.diagnostics import save_opening_diagnostics
         save_opening_diagnostics({"development": development, "test": test}, FEATURE_CONFIG, output_dir)
 
     X_dev, y_dev = load_dataset(development)

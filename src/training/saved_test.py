@@ -12,7 +12,7 @@ import pandas as pd
 from features.config import FeatureConfig
 from features.statistics import statistical_features
 from features.extractor import extract_episode_features
-from features.opening_diagnostics import save_opening_diagnostics
+from features.opening.diagnostics import save_opening_diagnostics
 
 
 def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):

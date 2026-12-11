@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from .episode import load_episode
-from .events import calculate_opening_progress
-from .extended import window_segments
+from ..episode import load_episode
+from ..opening.events import calculate_opening_progress
+from ..kinematics import window_segments
 
 POST_WRIST_CHANGE_PREFIX = 'post_opening_wrist_angle_change__'
 LEGACY_POST_WRIST_CHANGE_PREFIX = 'post_opening_wrist_angle_change_025s__'

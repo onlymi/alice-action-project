@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from features.config import FeatureConfig
 from features.episode import Episode
-from features.thumb import thumb_features,THUMB_FEATURES
+from features.motion.thumb import thumb_features,THUMB_FEATURES
 
 OPENING_THUMB_FEATURES = THUMB_FEATURES - {'post_opening_thumb_max_reversal'}
 

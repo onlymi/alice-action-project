@@ -9,7 +9,7 @@ from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.extractor import extract_episode_features
-from features.palm import path_efficiency, progress_dispersion_mean
+from features.motion.palm import path_efficiency, progress_dispersion_mean
 import test_extended_features as fixtures
 
 
@@ -55,16 +55,16 @@ class PalmCandidatesTest(unittest.TestCase):
         names = ('opening_palm_path_efficiency', 'post_opening_palm_tilt_range_rad')
         config = replace(self.config, position_unit='rad', palm_tilt_axis='z',
                          palm_path_min_travel_m=.001, post_opening_window_seconds=.45)
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             values = extract_episode_features(self.path, config, feature_names=names)
         np.testing.assert_allclose(list(values.values()), [1, .09], atol=1e-12)
         # Include interior tilt maximum even when start and end tilt agree.
         angles = .2 + 2*np.maximum(0, .2 - np.abs(t-1.4))
         transforms[:, :3, :3] = Rotation.from_euler('y', angles[:, None]).as_matrix()
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             values = extract_episode_features(self.path, config, feature_names=names)
         self.assertAlmostEqual(values[names[1]], .4)
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             with self.assertRaisesRegex(ValueError, '관찰 구간'):
                 extract_episode_features(self.path, replace(config, post_opening_window_seconds=10), feature_names=names)
 

@@ -12,7 +12,7 @@ from robot.joints import (JOINT_SUFFIXES, load_joint_info, csv_joint_name,
                           validate_joint_positions, robot_metadata)
 from features.config import FeatureConfig
 from features.episode import load_episode
-from features.events import calculate_opening_progress
+from features.opening.events import calculate_opening_progress
 
 
 class RobotJointsTest(unittest.TestCase):

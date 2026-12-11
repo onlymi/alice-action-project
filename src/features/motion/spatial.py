@@ -3,8 +3,8 @@ from dataclasses import replace
 import numpy as np
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_positions
-from .episode import load_episode
-from .extended import window_segments
+from ..episode import load_episode
+from ..kinematics import window_segments
 
 LOW_WRIST_MOTION_DURATION = 'pre_opening_low_wrist_motion_duration_s'
 LOW_WRIST_MOTION_DELAY = 'pre_opening_low_wrist_motion_to_opening_delay_s'

@@ -11,10 +11,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
-from features.events import detect_opening, resolve_opening_config
-from features.phases import smooth_seconds, estimate_time_phases
+from features.opening.events import detect_opening, resolve_opening_config
+from features.motion.phases import smooth_seconds, estimate_time_phases
 from features.extractor import extract_episode_features
-from features.opening_diagnostics import save_opening_diagnostics
+from features.opening.diagnostics import save_opening_diagnostics
 
 
 class TimeBasedPhaseTest(unittest.TestCase):

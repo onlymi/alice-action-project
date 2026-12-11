@@ -6,10 +6,9 @@ from scipy.spatial.transform import Rotation, Slerp
 
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_transforms
-from .episode import load_episode
-from .events import calculate_opening_progress
-from .extended import window_segments
-from .kinematics import sample_window
+from ..episode import load_episode
+from ..opening.events import calculate_opening_progress
+from ..kinematics import sample_window, window_segments
 
 PALM_FEATURES = {
     'opening_palm_path_efficiency', 'opening_finger_progress_dispersion_mean',

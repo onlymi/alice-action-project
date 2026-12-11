@@ -5,32 +5,30 @@
 에피소드별 관절 시계열 CSV에서 성공·실패 분류에 사용할 숫자 특징을 계산합니다.
 모델 학습 자체는 `training/runner.py`가 담당하며, 분류기 생성·선택은 [models 패키지](../models/README.md)에서 관리합니다.
 
-## 파일별 역할
+## 코드 구조
 
-| 파일 | 역할 | 주요 항목 |
-|---|---|---|
-| `config.py` | 사용할 특징과 계산 조건을 정의합니다. | `FEATURE_NAMES`: 학습에 사용할 특징 이름과 순서. `FeatureConfig`: 사용 손·입력 종류·관절·시간 단위·개방 기준·관찰 길이·정지 기준·단계 주석 설정 및 검사 |
-| `episode.py` | CSV를 읽어 검증한 뒤 시간·관절 배열로 제공합니다. | `load_episode()`: 필수 컬럼, 숫자·유한값, 단일 에피소드, 시간 증가 검사 및 초 단위 변환. `Episode.get_positions()`: 요청한 순서로 관절 배열 선택 |
-| `events.py` | 손가락이 열리기 시작하고 완료되는 시점을 찾습니다. | `calculate_opening_progress()`: 닫힘·열림 기준에 따른 진행도. `detect_opening()`: 닫힘 관측 후 설정된 첫/마지막 완료 개방 탐지. `OpeningEvent`: 시작·완료 시각과 탐지 상태 |
-| `kinematics.py` | 관절 위치와 시간으로 속도를 계산하는 공통 수치 함수를 제공합니다. | 배열 검증, 구간별 관절 속도, 시간 가중 평균 절댓값 속도, 관절 간 평균 |
-| `extractor.py` | 특징 추출의 진입점으로 데이터 읽기·개방 탐지·계산을 연결합니다. | `extract_episode_features()`: 선택한 특징을 `{특징 이름: 숫자}`로 반환. 기존 개방 시간·완료 후 평균 속도 계산 및 추가 특징 호출 |
-| `extended.py` | 개방 전후의 추가 특징을 계산합니다. | 설정한 부위의 직전 속력, 완료 후 최대 속력·이동량·가속도, 손가락 완료 시차, 진행도 되돌림, 정지 유지 시간, 추종 오차, 속도 변동성, 주석 기반 단계별 시간 |
-| `phases.py` | 손바닥 FK 높이·이동과 손 닫힘 신호로 접근·잡기·들기·이동·놓기·후퇴를 추정합니다. | `estimate_phases()` |
-| `phase_features.py` | 자동 단계별 추종 오차·손가락·손바닥 특징을 계산합니다. | `phase_features()` |
-| `__init__.py` | Python 패키지 구성 파일입니다. | 현재 비어 있으며 별도 초기화나 재노출하는 함수가 없습니다. |
-| `README.md` | 패키지 구조와 사용 흐름을 설명합니다. | 이 문서 |
+| 경로 | 역할 |
+|---|---|
+| `config.py`, `schema.py` | 로컬 JSON 로딩과 `FeatureConfig` 계산 조건·검증 |
+| `episode.py` | CSV 공통 컬럼 매핑, 작업 손 판정, 시간·관절 배열 검증 |
+| `extractor.py`, `inputs.py` | 동작 특징 추출의 진입점과 state/action 입력 열 구성 |
+| `opening/` | 개방 진행도·시작·완료 검출과 진단 CSV |
+| `motion/joints.py` | 개방 시점을 기준으로 관절 속력·가속도와 손가락 평균 위치 계산 |
+| `motion/release.py`, `motion/thumb.py` | 개방 중 관절 움직임, 개별 손가락 진행도·엄지 특징 |
+| `motion/spatial.py`, `motion/palm.py` | FK를 이용한 팔꿈치·손목·손바닥 움직임 |
+| `motion/phases.py`, `motion/phase_features.py` | 자동 단계 추정과 단계별 추종 오차·움직임 |
+| `motion/extended.py` | 추가 개방 전후 특징, 추종 오차와 CSV 주석 기반 단계 시간 |
+| `kinematics.py` | 시간·관절 배열 검증과 구간 속도·가속도·보간 공통 계산 |
+| `statistics.py` | 선택한 관절의 평균·표준편차·최소·최대 |
+| `descriptions.py` | 결과에 표시하는 특징 설명 |
 
 ## 처리 흐름
 
-1. `training/runner.py`가 `config.py`의 `FEATURE_NAMES`를 읽습니다.
-2. 동작 특징을 선택했다면 `extractor.py`를 호출합니다.
-3. `episode.py`가 CSV를 읽고 `events.py`가 개방 구간을 찾습니다.
-4. `kinematics.py`와 `extended.py`가 선택한 특징을 계산합니다.
-5. 반환된 숫자를 `FEATURE_NAMES` 순서로 배열화하여 모델에 전달합니다.
+1. 학습 진입점이 로컬 설정의 `feature_names`를 읽고 동작 특징과 통계 모드를 구분합니다.
+2. 동작 특징은 `extract_episode_features()`에서 에피소드와 개방 경계를 확인한 뒤 선택된 계산 함수에 전달합니다. `both`는 state의 개방 경계를 공유하며 입력 열은 source별로 유지합니다.
+3. 계산한 숫자를 요청된 특징 순서로 정렬해 모델에 전달합니다.
 
-기본 특징은 없으며 `FEATURE_NAMES`가 비어 있으면 실행 전에 안내 후 종료합니다. 통계 특징은 단일 입력에서 104개, both에서 208개이며 로컬 `feature_names`에서 `["statistics"]`로 명시합니다.
-`extract_episode_features()`를 직접 호출하면서 `feature_names`를 생략하면 기존 두 동작 특징을 반환합니다.
-추가 계산 파일인 `extended.py`는 별도 특징 선택 목록을 갖지 않습니다.
+실험의 특징 목록은 로컬 JSON에서 선택합니다. 통계 모드는 `["statistics"]`로 지정합니다. Python에서 `extract_episode_features()`를 직접 호출하면서 `feature_names`를 생략하면 기존 두 동작 특징을 반환합니다.
 
 ## 설정할 때 확인할 사항
 
@@ -64,7 +62,7 @@
 
 ## 자동 단계별 특징
 
-사용자가 제공한 단계 추정식을 features/phases.py에 연결했습니다. 손바닥은 URDF의 l_hand/r_hand 고정 관절 끝 링크로 몸통 기준입니다. 손 닫힘은 검지·중지·소지·약지·엄지 회전·엄지 굽힘 관절의 절댓값 평균입니다.
+사용자가 제공한 단계 추정식을 features/motion/phases.py에 연결했습니다. 손바닥은 URDF의 l_hand/r_hand 고정 관절 끝 링크로 몸통 기준입니다. 손 닫힘은 검지·중지·소지·약지·엄지 회전·엄지 굽힘 관절의 절댓값 평균입니다.
 
 | 특징 | 계산 |
 |---|---|
@@ -84,7 +82,7 @@
 
 ## 손바닥 자세·이동과 손가락 중간 개방 시차
 
-`features/palm.py`에서 계산합니다. `t_s`는 공통 개방 시작, `t_c`는 공통 개방 완료입니다. 손바닥은 URDF의 좌/우 hand 관절 child link 원점이며 기존 손바닥 각속력과 동일한 FK 프레임입니다. 몸통 기준 위치 단위는 m, 관절 입력은 rad가 필요합니다.
+`features/motion/palm.py`에서 계산합니다. `t_s`는 공통 개방 시작, `t_c`는 공통 개방 완료입니다. 손바닥은 URDF의 좌/우 hand 관절 child link 원점이며 기존 손바닥 각속력과 동일한 FK 프레임입니다. 몸통 기준 위치 단위는 m, 관절 입력은 rad가 필요합니다.
 
 | 특징 이름 | 계산과 해석 |
 |---|---|

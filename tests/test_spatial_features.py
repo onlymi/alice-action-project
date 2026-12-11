@@ -10,7 +10,7 @@ from robot.kinematics import forward_positions
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features
 from features.descriptions import describe_feature
-from features.spatial import LOW_WRIST_MOTION_DELAY, LOW_WRIST_MOTION_DURATION, low_wrist_motion_features
+from features.motion.spatial import LOW_WRIST_MOTION_DELAY, LOW_WRIST_MOTION_DURATION, low_wrist_motion_features
 from dataclasses import asdict
 
 

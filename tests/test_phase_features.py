@@ -9,8 +9,8 @@ from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
-from features.phase_features import HAND_SUFFIXES, phase_features, post_release_angular_speed
-from features.phases import _smooth, estimate_phases
+from features.motion.phase_features import HAND_SUFFIXES, phase_features, post_release_angular_speed
+from features.motion.phases import _smooth, estimate_phases
 
 
 class PhaseFeatureAuditTest(unittest.TestCase):
@@ -40,9 +40,9 @@ class PhaseFeatureAuditTest(unittest.TestCase):
         episode = SimpleNamespace(timestamps=times, get_positions=get_positions)
         transforms = np.tile(np.eye(4), (6, 1, 1))
         name = 'grasp_lift_thumb_finger_gap_mean'
-        with patch('features.phase_features.load_episode', return_value=episode), \
-             patch('features.phase_features.forward_transforms', return_value=transforms), \
-             patch('features.phase_features.estimate_phases', return_value=np.array(
+        with patch('features.motion.phase_features.load_episode', return_value=episode), \
+             patch('features.motion.phase_features.forward_transforms', return_value=transforms), \
+             patch('features.motion.phase_features.estimate_phases', return_value=np.array(
                  ['approach', 'grasp', 'lift', 'lift', 'carry_right', 'place'])):
             result = phase_features(Path('unused.csv'), config, (name,))
         self.assertAlmostEqual(result[name], -.7)

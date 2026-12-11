@@ -10,7 +10,7 @@ from scipy.spatial.transform import Rotation
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features
-from features.palm import midpoint_spread, motion_onset
+from features.motion.palm import midpoint_spread, motion_onset
 import test_extended_features as fixtures
 
 
@@ -27,10 +27,10 @@ class PalmFeaturesTest(unittest.TestCase):
                  'opening_palm_vertical_velocity_mean',
                  'post_opening_palm_horizontal_displacement_m', 'opening_finger_midpoint_spread_s')
         config = replace(self.config, position_unit='rad', palm_tilt_axis='z')
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             result = extract_episode_features(self.path, config, feature_names=names)
         np.testing.assert_allclose(list(result.values()), [.2, .04, 2, .05, 0], atol=1e-12)
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             with self.assertRaisesRegex(ValueError, 'palm_tilt_axis'):
                 extract_episode_features(self.path, replace(config, palm_tilt_axis=None), feature_names=names[:1])
 
@@ -43,7 +43,7 @@ class PalmFeaturesTest(unittest.TestCase):
         config = replace(self.config, position_unit='rad', source='both')
         names = ('opening_palm_vertical_velocity_mean',
                  'post_opening_palm_horizontal_displacement_m')
-        with patch('features.palm.forward_transforms', return_value=transforms):
+        with patch('features.motion.palm.forward_transforms', return_value=transforms):
             result = extract_episode_features(self.path, config, feature_names=names)
         np.testing.assert_allclose(list(result.values()), [-1, -1, 0, 0], atol=1e-12)
         self.assertEqual(tuple(result), ('state__'+names[0], 'action__'+names[0],
@@ -76,8 +76,8 @@ class PalmFeaturesTest(unittest.TestCase):
         transforms = np.tile(np.eye(4), (len(self.df), 1, 1))
         for delay, expected in ((None, [0, 0, 0, 0]), (0., [1, 1, 0, 0]),
                                 (-.2, [1, 1, -.2, -.2])):
-            with patch('features.palm.forward_transforms', return_value=transforms), \
-                 patch('features.palm.motion_onset', return_value=delay):
+            with patch('features.motion.palm.forward_transforms', return_value=transforms), \
+                 patch('features.motion.palm.motion_onset', return_value=delay):
                 values = extract_episode_features(self.path, config, feature_names=names)
             np.testing.assert_allclose(list(values.values()), expected)
         for source in ('state', 'both'):
@@ -88,10 +88,10 @@ class PalmFeaturesTest(unittest.TestCase):
             config.validate_feature_selection(('state__'+names[0], 'action__'+names[1]))
         # Missing settings and truncated records remain genuine errors.
         with self.assertRaisesRegex(ValueError, '지정'):
-            with patch('features.palm.forward_transforms', return_value=transforms):
+            with patch('features.motion.palm.forward_transforms', return_value=transforms):
                 extract_episode_features(self.path, replace(config, source='state', palm_motion_hold_seconds=None), feature_names=names)
         with self.assertRaisesRegex(ValueError, '관찰 구간'):
-            with patch('features.palm.forward_transforms', return_value=transforms):
+            with patch('features.motion.palm.forward_transforms', return_value=transforms):
                 extract_episode_features(self.path, replace(config, source='state', post_opening_window_seconds=100), feature_names=names)
 
     def test_new_settings_require_positive_finite_values(self):

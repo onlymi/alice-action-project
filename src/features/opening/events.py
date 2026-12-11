@@ -6,8 +6,8 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from .config import FeatureConfig
-from .kinematics import validate_time_positions
+from ..config import FeatureConfig
+from ..kinematics import validate_time_positions
 
 
 @dataclass(frozen=True)
@@ -213,3 +213,15 @@ def detect_opening(
         complete_time=None,
         status="incomplete",
     )
+
+
+def first_held_completion(times, progress, threshold, hold):
+    candidate = None
+    for time,value in zip(times,progress):
+        if value < threshold:
+            candidate = None
+        elif candidate is None:
+            candidate = float(time)
+        if candidate is not None and time-candidate+1e-9 >= hold:
+            return candidate
+    raise ValueError('손가락의 개방 완료 유지 조건을 확인할 수 없습니다.')

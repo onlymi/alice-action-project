@@ -6,10 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import FeatureConfig
-from .episode import load_episode, resolve_episode_hand
-from .events import calculate_opening_progress, detect_opening, resolve_opening_config
-from .thumb import first_held_completion
+from ..config import FeatureConfig
+from ..episode import load_episode, resolve_episode_hand
+from .events import calculate_opening_progress, detect_opening, first_held_completion, resolve_opening_config
 
 
 def finger_crossings(times, progress, event, config):

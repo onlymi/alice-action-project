@@ -180,7 +180,7 @@ CSV에 `stage` 같은 단계 주석 컬럼을 추가하고 다음과 같이 설�
 # features/config.py의 FEATURE_CONFIG에 추가
 stage_column="stage",
 stage_names=("approach", "grasp", "lift", "release"),
-# config.py의 FEATURE_NAMES에는 원하는 항목 추가
+# 사용할 특징은 로컬 JSON의 feature_names에서 선택
 # "stage_duration_s__approach",  # 접근 단계의 총 소요 시간(초)
 # "stage_duration_s__grasp",     # 잡기 단계의 총 소요 시간(초)
 # "stage_duration_s__lift",      # 들기 단계의 총 소요 시간(초)

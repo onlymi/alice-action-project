@@ -1,21 +1,9 @@
 """엄지 굽힘(hand_thumb_p)의 초기 개방·되돌림·상대 완료 시각."""
 import numpy as np
-from .events import calculate_opening_progress
+from ..opening.events import calculate_opening_progress, first_held_completion
 
 THUMB_FEATURES = {'thumb_initial_opening_duration_s', 'thumb_opening_max_reversal',
                   'thumb_completion_delay_s', 'post_opening_thumb_max_reversal'}
-
-
-def first_held_completion(times, progress, threshold, hold):
-    candidate = None
-    for time,value in zip(times,progress):
-        if value < threshold:
-            candidate = None
-        elif candidate is None:
-            candidate = float(time)
-        if candidate is not None and time-candidate+1e-9 >= hold:
-            return candidate
-    raise ValueError('손가락의 개방 완료 유지 조건을 확인할 수 없습니다.')
 
 
 def thumb_features(opening_episode, opening_config, start, complete, names):

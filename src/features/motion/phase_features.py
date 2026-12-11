@@ -5,9 +5,9 @@ import pandas as pd
 from scipy.spatial.transform import Rotation
 from robot.joints import ARM_SUFFIXES, WRIST_SUFFIXES, load_joint_info
 from robot.kinematics import forward_transforms
-from .episode import load_episode, read_joint_frame
+from ..episode import load_episode, read_joint_frame
 from .phases import estimate_phases, estimate_time_phases
-from .events import detect_opening, calculate_opening_progress, resolve_opening_config
+from ..opening.events import detect_opening, calculate_opening_progress, resolve_opening_config
 
 PHASE_FEATURES = {
     "approach_tracking_error_std", "grasp_lift_thumb_finger_gap_mean",
