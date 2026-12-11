@@ -16,6 +16,19 @@ import codex_router as router
 from task_queue import Request, TaskQueue
 
 
+def no_recent_session(message):
+    # Only explicit absence diagnostics; never retry generic failures.
+    return bool(re.fullmatch(r'(?:error:\s*)?no (?:previous |recent |resumable )?sessions? (?:found|available)(?: to resume)?(?:\.\s*start a new session first)?[.!]?', message.strip(), re.I))
+
+
+def safe_display(value, limit=3000):
+    text = str(value or '')
+    text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', text)
+    text = ''.join(c for c in text if c in '\n\t' or c.isprintable())
+    text = re.sub(r'(?i)(bearer\s+|(?:api[_-]?key|password|token|secret)\s*[=:]\s*)[^\s,;]+', r'\1[REDACTED]', text)
+    return text[:limit] + ('\n… (출력 생략)' if len(text)>limit else '')
+
+
 class Controller:
     def __init__(self, config, args):
         self.config, self.args = config, args
@@ -75,6 +88,9 @@ class Controller:
     async def execute(self, command, prompt):
         usage, thread, final = {}, None, ''
         completed = failed = False
+        self.no_session = False
+        absence = False
+        activity = False
         expected = self.session
         process = await asyncio.create_subprocess_exec(
             *command, cwd=router.PROJECT_ROOT, stdin=asyncio.subprocess.PIPE,
@@ -85,8 +101,11 @@ class Controller:
         stdin, stdout, stderr_stream = process.stdin, process.stdout, process.stderr
 
         async def stderr():
+            nonlocal absence
             while line := await stderr_stream.readline():
-                print('[Codex] ' + line.decode('utf-8', 'replace').rstrip())
+                message = line.decode('utf-8', 'replace').rstrip()
+                absence |= no_recent_session(message)
+                print('[Codex] ' + safe_display(message), flush=True)
 
         async def watchdog():
             while process.returncode is None:
@@ -124,25 +143,43 @@ class Controller:
                     print(f'[Session] {thread}')
                 elif typ in ('turn.failed', 'error'):
                     failed = True
-                    print('[Codex] 실행 오류 이벤트 수신')
+                    message = event.get('message') or event.get('error', {})
+                    if isinstance(message, dict):
+                        message = message.get('message', '')
+                    absence |= no_recent_session(str(message))
+                    print('[Codex] 실행 오류: ' + safe_display(message), flush=True)
                 elif typ == 'turn.completed':
+                    activity = True
                     completed = True
                     if isinstance(event.get('usage'), dict):
                         usage = event['usage']
                 elif typ in ('item.started', 'item.completed'):
+                    activity = True
                     item = event.get('item', {})
                     if not isinstance(item, dict):
                         continue
                     kind = item.get('type')
                     if kind == 'agent_message' and typ == 'item.completed':
                         final = str(item.get('text', ''))
-                        print(final)
+                        visible = '\n'.join(line for line in final.splitlines() if line.strip() not in (router.SUCCESS_MARKER, router.FAILURE_MARKER))
+                        if visible:
+                            print(safe_display(visible, 16000), flush=True)
                     elif kind == 'command_execution':
-                        print('[Codex] 명령 ' + ('시작' if typ == 'item.started' else '종료'))
+                        if typ == 'item.started':
+                            print('[Command] ' + safe_display(item.get('command', '(명령 미제공)')), flush=True)
+                        else:
+                            output = item.get('aggregated_output')
+                            if output:
+                                print(safe_display(output), flush=True)
+                            exit_code = item.get('exit_code')
+                            print(f'[Command] 종료 · exit={exit_code if exit_code is not None else "미제공"} · {item.get("status", "unknown")}', flush=True)
                     elif kind == 'file_change' and typ == 'item.completed':
-                        print('[Codex] 파일 변경 이벤트')
+                        for change in item.get('changes', []):
+                            if isinstance(change, dict):
+                                print('[File] ' + safe_display(f'{change.get("kind", "change")} {change.get("path", "")}'), flush=True)
             code = await process.wait()
             await err_task
+            self.no_session = bool(code != 0 and absence and not thread and not activity and not self.cancelled)
             marker = final.strip().splitlines()[-1] if final.strip() else ''
             ok = (code == 0 and completed and not failed and not self.cancelled
                   and bool(thread) and marker == router.SUCCESS_MARKER)
@@ -184,6 +221,16 @@ class Controller:
             command = router.exec_command(task, self.config, self.session, new=self.new)
             started = time.monotonic()
             ok, thread, usage, code = await self.execute(command, instruction)
+            if (not ok and not self.session and not self.new and not self.args.session
+                    and not self.cancelled and getattr(self, 'no_session', False)):
+                print('[Session] 기존 세션 없음 → 새 세션 생성', flush=True)
+                self.new = True
+                ok, thread, usage, code = await self.execute(
+                    router.exec_command(task, self.config, None, new=True), instruction)
+            elapsed = time.monotonic() - started
+            print(f'[Task] {"완료 보고 수신" if ok else "실패 또는 미완료"} · {elapsed:.2f}s · exit={code}', flush=True)
+            print('[Usage] Input: {} | Cached: {} | Output: {}'.format(
+                *(usage.get(k, '미제공') for k in ('input_tokens', 'cached_input_tokens', 'output_tokens'))), flush=True)
             router.record_usage(task, self.config, run_id, i, len(tasks), 'queue', thread or self.session,
                                 usage, time.monotonic()-started, 'reported_success' if ok else 'blocked', code)
             if not ok:

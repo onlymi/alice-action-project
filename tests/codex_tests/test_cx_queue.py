@@ -125,4 +125,26 @@ for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.comp
         ok, *_ = await asyncio.wait_for(t, 8)
         self.assertFalse(ok); self.assertIsNone(c.process)
 
+class AutoSessionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_fallback(self):
+        c = ui.Controller(router.load_config(), args(new=False))
+        calls = []
+        async def execute(command, prompt):
+            calls.append(command)
+            if len(calls) == 1:
+                c.no_session = True
+                return False, None, {}, 1
+            c.session, c.new = 'new-id', False
+            return True, 'new-id', {}, 0
+        c.execute = execute
+        with patch.object(router, 'select_tasks', return_value=[router.Task('a','balanced','test')]), patch.object(router,'record_usage'):
+            self.assertTrue(await c.run_request(Request('a')))
+        self.assertIn('--last', calls[0]); self.assertNotIn('resume', calls[1])
+
+    async def test_diagnostics(self):
+        c = ui.Controller(router.load_config(), args(new=False))
+        for message, expected in [('No previous sessions found.', True), ('Authentication failed', False)]:
+            await c.execute([sys.executable, '-c', f'import sys; print({message!r}, file=sys.stderr); sys.exit(1)'], 'test')
+            self.assertEqual(c.no_session, expected)
+
 if __name__ == '__main__': unittest.main()

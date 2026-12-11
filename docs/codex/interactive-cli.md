@@ -10,7 +10,7 @@
 chmod +x cx
 .venv/bin/python -m pip install prompt_toolkit==3.0.53 wcwidth==0.9.6
 .venv/bin/python -m pip check
-.venv/bin/python -m unittest discover -s tests -p 'test_cx_queue.py' -v
+.venv/bin/python -m unittest discover -s tests/codex_tests -p 'test_cx_queue.py' -v
 ```
 
 pyproject.toml, requirements.txt는 사용자 제공본을 기준으로 기존 핀을 보존합니다. 이미 두 패키지를 추가했다면 다시 교체할 필요가 없습니다.
@@ -20,8 +20,8 @@ pyproject.toml, requirements.txt는 사용자 제공본을 기준으로 기존 �
 ```bash
 # 터미널 1
 ./start_ollama
-# 터미널 2: 입력 대기 모드 (첫 세션이면 --new)
-./cx --interactive --new
+# 터미널 2: 입력 대기 모드 (기존 세션 재개, 명시적 세션 없음 오류 시 신규 생성)
+./cx --interactive
 # 또는 current.md를 즉시 실행하고 추가 요청 입력 가능
 ./cx --interactive -f prompts/current.md
 # 또는 기존 세션으로 직접 요청
@@ -50,3 +50,6 @@ pyproject.toml, requirements.txt는 사용자 제공본을 기준으로 기존 �
 ## 검증 범위 및 한계
 
 Python 문법, 모의 JSON 프로세스, FIFO, Shift+Left ANSI 키 입력, 수정 취소, 동일 세션 및 모델 전환, 실패 중단과 프로세스 취소를 검사했습니다. 실제 Mac 터미널 키 전달, Codex CLI 및 Ollama 모델 호출, 실시간 승인 UI는 검증하지 않았습니다. 비대화형 모드이므로 대화형 승인 요청은 지원하지 않으며 기존 보안 설정을 완화하지 않습니다. Mac 터미널이 Shift+Left를 애플리케이션으로 전달해야 합니다. 실제 모델 및 CLI 버전 호환성은 로컬에서 확인하세요.
+
+## 세션 및 출력
+기본 대화형 모드는 최근 세션을 먼저 재개합니다. 세션 없음 진단이 명확하고 작업 시작 이벤트가 없을 때만 한 번 새 세션으로 실행합니다. `--new`는 강제 신규, `--session ID`는 지정 세션이며 실패 시 자동 전환하지 않습니다. 일반 `./cx` 동작은 유지합니다. 명령, 제한된 출력, 종료 코드, 파일 변경, 모델 완료 보고 및 토큰을 표시합니다. 출력은 일부 민감정보 패턴을 가리지만 완전한 비밀 탐지는 보장하지 않습니다. 실제 CLI 오류 문구는 버전에 따라 다를 수 있습니다.
