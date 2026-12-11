@@ -58,7 +58,7 @@ def main() -> None:
         if any(value is not None for value in
                (args.model, args.models, args.feature_groups, args.oof_reference)):
             parser.error("nested-cv 후보는 nested_cv 설정에서 지정하세요.")
-        from nested_cv.runner import run_nested_cv
+        from .nested_cv.runner import run_nested_cv
         try:
             raise SystemExit(run_nested_cv(runner))
         except (ValueError, OSError) as exc:

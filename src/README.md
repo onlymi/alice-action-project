@@ -6,7 +6,8 @@
 |---|---|
 | `experiment/` | 로컬 JSON 로딩·검사, 프로젝트 기준 경로 |
 | `training/cli.py` | cv/test/batch-cv 명령 해석 및 단독 실행 로그 |
-| `training/runner.py` | 특징 추출, 데이터 검사, CV·최종 Test 학습과 결과 저장 |
+| `training/runner.py` | 특징 추출, 데이터 검사, 기본 CV·최종 Test 학습과 결과 저장 |
+| `training/nested_cv/` | 바깥 Fold 평가, 안쪽 CV 후보 선택, 최종 구성 학습과 중첩 CV 결과 저장 |
 | `comparison/config.py` | 로컬 파일에서 선택한 비교 목록 로딩 |
 | `comparison/runner.py` | 특징 그룹 × 모델 조합 실행과 결과 집계 |
 | `comparison/report.py` | 비교 보고서의 특징 설명·모델 파라미터 표시 |

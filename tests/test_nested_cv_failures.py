@@ -11,15 +11,15 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from augmentation.config import AugmentationConfig
-from nested_cv.final import select_and_fit_final
+from training.nested_cv.final import select_and_fit_final
 
 
 class NestedCVFailuresTest(unittest.TestCase):
     def test_failure_before_first_fold_records_empty_scores(self):
         groups = {'statistics': {'features': ['statistics'], 'augmentation_enabled': True}}
         with tempfile.TemporaryDirectory() as directory, \
-                patch('nested_cv.final.experiment_settings', return_value=nullcontext()), \
-                patch('nested_cv.final.save_candidate_matrices') as report:
+                patch('training.nested_cv.final.experiment_settings', return_value=nullcontext()), \
+                patch('training.nested_cv.final.save_candidate_matrices') as report:
             with self.assertRaisesRegex(ValueError, '성공한 최종 후보가 없습니다'):
                 select_and_fit_final(
                     SimpleNamespace(USE_CUSTOM_FEATURES=False), pd.DataFrame(), [], {},

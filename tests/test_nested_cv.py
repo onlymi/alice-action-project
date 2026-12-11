@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from training import runner
-from nested_cv.runner import run_nested_cv
+from training.nested_cv.runner import run_nested_cv
 
 
 class NestedCVTest(unittest.TestCase):
@@ -20,7 +20,7 @@ class NestedCVTest(unittest.TestCase):
                                'tree': {'name': 'decision_tree', 'parameters': {'max_depth': 2}}}}
         original_features = runner.ACTIVE_FEATURE_NAMES
         with tempfile.TemporaryDirectory() as directory, \
-                patch('nested_cv.runner.nested_settings', return_value=settings), \
+                patch('training.nested_cv.runner.nested_settings', return_value=settings), \
                 patch.object(runner, 'OUTPUT_ROOT', Path(directory)):
             self.assertEqual(run_nested_cv(runner), 0)
             out = next((Path(directory) / 'nested_cv').iterdir())
