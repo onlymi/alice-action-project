@@ -72,6 +72,12 @@ def load_config():
         for key in ('enabled', 'merge_same_profile'):
             if key in settings and type(settings[key]) is not bool:
                 raise ValueError(f'{key}는 boolean이어야 합니다.')
+        queue = config.get('queue', {})
+        if not isinstance(queue, dict) or type(queue.get('enabled', True)) is not bool:
+            raise ValueError('queue.enabled must be boolean')
+        limit = queue.get('max_pending_tasks', 20)
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError('queue.max_pending_tasks must be 1..100')
         task_planner.validate_settings(config.get('planner', {}))
         return config
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -399,10 +405,20 @@ def main():
     parser.add_argument('--single', action='store_true', help='자동 작업 분리 비활성화')
     parser.add_argument('--track', action='store_true', help='단일 작업도 비대화형 JSON 실행으로 토큰 기록')
     parser.add_argument('--no-planner', action='store_true', help='로컬 Planner 생략, 기존 키워드 방식')
+    parser.add_argument('--interactive', action='store_true', help='Tab 작업 대기열 모드')
     parser.add_argument('--confirm', action='store_true', help='실행 전 확인')
     args = parser.parse_args()
     if args.prompt and (args.file or args.template):
         parser.error('직접 입력, --file, --template 중 하나만 사용하세요.')
+    if args.interactive:
+        if args.dry_run or args.confirm:
+            parser.error('--interactive에서는 --dry-run/--confirm을 사용할 수 없습니다.')
+        if not config.get('queue', {}).get('enabled', True):
+            parser.error('queue 기능이 비활성화되어 있습니다.')
+        if not shutil.which('codex'):
+            parser.error('Codex CLI가 PATH에 없습니다.')
+        import interactive_cli
+        raise SystemExit(interactive_cli.run(config, args))
     template = None
     if args.template:
         if not re.fullmatch(r'[a-zA-Z0-9_-]+', args.template):

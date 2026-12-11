@@ -3,5 +3,12 @@
 set -e
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON="$PROJECT_ROOT/.venv/bin/python"
 
-exec python3 "$PROJECT_ROOT/scripts/codex_router.py" "$@"
+if [ ! -x "$PYTHON" ]; then
+    echo "Error: Project virtual environment not found."
+    echo "Create and configure .venv first."
+    exit 1
+fi
+
+exec "$PYTHON" "$PROJECT_ROOT/scripts/codex_router.py" "$@"
