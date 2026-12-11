@@ -8,6 +8,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from experiment.paths import episode_identity_path
 from features.config import FeatureConfig
 from features.statistics import statistical_features
 from features.extractor import extract_episode_features
@@ -33,8 +34,8 @@ def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
     baseline.validate_class_counts(manifest, expected=baseline.DATASET_CONFIG.test_label_counts, name='Test')
     training_manifest = model_path.parent / 'development_manifest.csv'
     if training_manifest.exists():
-        training = baseline.read_manifest(training_manifest)
-        if set(training.path) & set(manifest.path):
+        training = baseline.read_manifest(training_manifest, enforce_dataset_root=False)
+        if set(map(episode_identity_path, training.path)) & set(map(episode_identity_path, manifest.path)):
             raise ValueError('저장된 모델의 Development와 Test 에피소드가 겹칩니다.')
     statistical = saved.get('feature_mode') == 'statistics' or all(
         n.startswith(('mean__', 'std__', 'min__', 'max__')) for n in names)

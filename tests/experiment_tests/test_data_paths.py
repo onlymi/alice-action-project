@@ -21,3 +21,12 @@ class DataPathsTest(unittest.TestCase):
         historical = episode_comparison_id('data/raw/fail/episode_000001.csv')
         self.assertEqual(historical, episode_comparison_id('data/raw/data1/fail/episode_000001.csv'))
         self.assertNotEqual(historical, episode_comparison_id('data/raw/data2/fail/episode_000001.csv'))
+
+    def test_combined_copy_matches_its_source_dataset_only(self):
+        new_data1 = 'data/raw/combine/fail/data1_episode_000011.csv'
+        new_data2 = 'data/raw/combine/fail/data2_episode_000011.csv'
+        self.assertEqual(episode_comparison_id(new_data1),
+                         episode_comparison_id('data/raw/data1_sim/fail/episode_000011.csv'))
+        self.assertEqual(episode_comparison_id(new_data2),
+                         episode_comparison_id('data/raw/data2/fail/episode_000011.csv'))
+        self.assertNotEqual(episode_comparison_id(new_data1), episode_comparison_id(new_data2))

@@ -168,7 +168,7 @@ def validate_feature_settings() -> None:
 # 4. 분할 CSV 읽기와 검사
 # ============================================================
 
-def read_manifest(path: Path) -> pd.DataFrame:
+def read_manifest(path: Path, *, enforce_dataset_root: bool = True) -> pd.DataFrame:
     """분할 CSV를 읽고 경로와 라벨을 검사합니다."""
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -209,7 +209,9 @@ def read_manifest(path: Path) -> pd.DataFrame:
         return str(resolve_episode_path(episode_path))
 
     df[PATH_COLUMN] = df[PATH_COLUMN].map(resolve_path)
-    if DATASET_CONFIG.name != 'data1' and any(not Path(p).is_relative_to(DATASET_CONFIG.raw_path) for p in df[PATH_COLUMN]):
+    if enforce_dataset_root and DATASET_CONFIG.name != 'data1' and any(
+        not Path(p).is_relative_to(DATASET_CONFIG.raw_path) for p in df[PATH_COLUMN]
+    ):
         raise ValueError('선택한 데이터셋 원본 경로 밖의 에피소드가 manifest에 있습니다.')
 
     if df[PATH_COLUMN].duplicated().any():

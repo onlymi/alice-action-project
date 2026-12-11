@@ -24,10 +24,27 @@ def resolve_episode_path(value: str | Path) -> Path:
     return path
 
 
+def episode_identity_path(value: str | Path) -> Path:
+    """통합 복사본과 data1 변환본을 같은 원본 에피소드 경로로 식별합니다."""
+    path = resolve_episode_path(value)
+    raw = PROJECT_ROOT / 'data/raw'
+    if path.is_relative_to(raw):
+        parts = path.relative_to(raw).parts
+        if len(parts) == 3 and parts[1] in ('fail', 'success'):
+            dataset, label, filename = parts
+            if dataset == 'data1_sim':
+                return raw / 'data1' / label / filename
+            if dataset == 'combine':
+                source, _, original = filename.partition('_')
+                if source in ('data1', 'data2') and original.startswith('episode_'):
+                    return raw / source / label / original
+    return path
+
+
 def episode_comparison_id(value: str | Path) -> str:
     """OOF 비교에서 서로 다른 데이터셋의 같은 번호를 합치지 않습니다."""
-    path = resolve_episode_path(value)
-    raw = PROJECT_ROOT/'data/raw'
+    path = episode_identity_path(value)
+    raw = PROJECT_ROOT / 'data/raw'
     if path.is_relative_to(raw):
         parts = path.relative_to(raw).parts
         if parts and parts[0] in ('data1', 'data2'):

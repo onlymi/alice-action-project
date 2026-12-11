@@ -1,7 +1,7 @@
 {
   "dataset": {
     "name": "combined",
-    "raw_dir": "data/raw",
+    "raw_dir": "data/raw/combine",
     "split_dir": "data/splits_combined",
     "output_root": "outputs/combined_data/baseline",
     "expected_counts": {

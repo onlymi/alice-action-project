@@ -44,9 +44,12 @@ class SavedTest(unittest.TestCase):
                          'feature_config': asdict(FeatureConfig())}, model_path)
             training_path = folder / 'development_manifest.csv'
             training_path.touch()
-            test = pd.DataFrame({'path': [f'episode_{i}.csv' for i in range(8)], 'label': [0]*4+[1]*4})
+            test_paths = ['data/raw/combine/fail/data1_episode_000011.csv',
+                          *(f'episode_{i}.csv' for i in range(1, 8))]
+            test = pd.DataFrame({'path': test_paths, 'label': [0]*4+[1]*4})
+            training = pd.DataFrame({'path': ['data/raw/data1_sim/fail/episode_000011.csv'], 'label': [0]})
             with (
-                patch.object(runner, 'read_manifest', side_effect=[test, test.iloc[:1]]),
+                patch.object(runner, 'read_manifest', side_effect=[test, training]),
                 patch('training.test.saved_model.extract_episode_features') as extract,
                 self.assertRaisesRegex(ValueError, 'Development와 Test 에피소드가 겹칩니다'),
             ):

@@ -9,12 +9,13 @@ data/
 │   │   ├── fail/       # episode_000001.csv 등
 │   │   ├── success/
 │   │   └── video/      # 기존 영상 파일 배치 유지
-│   └── data2/
+│   ├── data2/
 │       ├── fail/
 │       ├── success/    # episode_000003.csv 등
 │       └── video/
 │           ├── fail/
 │           └── success/
+│   └── combine/        # 소스 이름을 붙인 통합 CSV 복사본
 ├── splits_data1/       # data1 분할 목록
 ├── splits_data1_sim/   # sim 컬럼 형식으로 변환한 data1 분할 목록
 ├── splits_data2/       # data2 분할 목록
@@ -65,7 +66,11 @@ ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/tra
 Development의 75개 에피소드로 학습합니다. CV는 각 데이터셋의 같은 번호
 Fold를 합쳐 Train 60개 / Valid 15개로 비교합니다. 기존 단독 평가와
 같은 에피소드를 비교할 수 있도록 각 에피소드의 분할 소속을 보존합니다.
-통합 분할 목록은 `data/splits_combined/`에 저장됩니다.
+통합 분할 목록은 `data/splits_combined/`에 저장되며 입력은
+`data/raw/combine/{fail,success}/`의 `data1_episode_000001.csv`,
+`data2_episode_000011.csv` 형식 파일입니다. 통합 분할 스크립트는
+`splits_data1/`과 `splits_data2/`의 분할 소속을 읽어 복사본 경로로 연결합니다.
+data1 복사본의 컬럼 형식은 data1_sim 변환본과 같아야 합니다.
 
 ```bash
 .venv/bin/python scripts/prepare_combined_split.py
