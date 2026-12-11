@@ -37,3 +37,9 @@ dist/
 # Track reusable prompt templates
 !/prompts/templates/
 !/prompts/templates/**
+
+# Local AI models
+/.ollama/
+
+# Codex usage history
+/outputs/codex/

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+import task_planner
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / '.codex' / 'routing.json'
@@ -71,6 +72,7 @@ def load_config():
         for key in ('enabled', 'merge_same_profile'):
             if key in settings and type(settings[key]) is not bool:
                 raise ValueError(f'{key}는 boolean이어야 합니다.')
+        task_planner.validate_settings(config.get('planner', {}))
         return config
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SystemExit(f'라우팅 설정 오류: {error}') from error
@@ -230,6 +232,50 @@ def plan_tasks(prompt, config, template=None, forced=None, single=False):
     return tasks if len(tasks) > 1 else original
 
 
+def select_tasks(prompt, config, template, args, run_id):
+    settings = config.get('planner', {})
+    if (args.no_planner or args.profile or template or args.single
+            or not settings.get('enabled', False)):
+        return plan_tasks(prompt, config, template, args.profile, args.single)
+    # A local model sees only the current request and routing policy, not session history.
+    try:
+        planned = task_planner.plan(prompt, config, PROJECT_ROOT, run_id, args.dry_run)
+    except task_planner.PlannerError as error:
+        print(f'[Planner] 실패 ({error}); 로컬 모델 결과 사용 안 함', flush=True)
+        if not settings.get('fallback_to_keyword', True):
+            raise SystemExit('Planner 실패: 실행 중단') from error
+        # Conservative fallback: do not split an uncertain request or downgrade it to Luna.
+        name, reason = classify_task(prompt, config)
+        if name in (None, 'economy') and 'standard' in config['profiles']:
+            name = 'standard'
+        return [Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)]
+    tasks = [Task(t['prompt'], t['profile'], 'Local planner') for t in planned]
+    routing = config.get('task_routing', {})
+    if routing.get('merge_same_profile', True):
+        merged = []
+        for task in tasks:
+            if merged and merged[-1].profile == task.profile:
+                merged[-1].prompt += '\n그리고 ' + task.prompt
+            else:
+                merged.append(task)
+        tasks = merged
+    if (not routing.get('enabled', False) or len(tasks) > routing.get('max_calls', 5)):
+        # Preserve the original request and pick the highest proposed profile.
+        ranks = {rule['profile']: i for i, rule in enumerate(config['rules'])}
+        name = min((t.profile for t in tasks), key=lambda n: ranks.get(n, 999))
+        return [Task(prompt, name, 'Planner: 단일 호출 제한')]
+    if len(tasks) == 1:
+        # Never replace a single task with a model-generated paraphrase.
+        return [Task(prompt, tasks[0].profile, 'Local planner')]
+    # Do not automatically execute split requests containing explicit negatives/conditions.
+    # False positives deliberately keep the request intact.
+    if AMBIGUOUS.search(prompt):
+        ranks = {rule['profile']: i for i, rule in enumerate(config['rules'])}
+        name = min((t.profile for t in tasks), key=lambda n: ranks.get(n, 999))
+        return [Task(prompt, name, 'Planner: 제한/조건 보존')]
+    return tasks
+
+
 def model_overrides(task, config):
     if task.profile is None:
         return []
@@ -352,6 +398,7 @@ def main():
     parser.add_argument('--yes', action='store_true', help='호환용: 실행 확인은 기본적으로 생략')
     parser.add_argument('--single', action='store_true', help='자동 작업 분리 비활성화')
     parser.add_argument('--track', action='store_true', help='단일 작업도 비대화형 JSON 실행으로 토큰 기록')
+    parser.add_argument('--no-planner', action='store_true', help='로컬 Planner 생략, 기존 키워드 방식')
     parser.add_argument('--confirm', action='store_true', help='실행 전 확인')
     args = parser.parse_args()
     if args.prompt and (args.file or args.template):
@@ -372,7 +419,8 @@ def main():
         prompt, source = load_prompt(DEFAULT_PROMPT_PATH)
     if not prompt:
         parser.error('작업 요청이 비어 있습니다.')
-    tasks = plan_tasks(prompt, config, template, args.profile, args.single)
+    run_id = uuid.uuid4().hex
+    tasks = select_tasks(prompt, config, template, args, run_id)
     print(f'Source  : {source}')
     print(f'Mode    : {"새 세션" if args.new else "지정 세션 재개" if args.session else "최근 세션 재개"}')
     print(f'Calls   : {len(tasks)}')
@@ -382,6 +430,8 @@ def main():
         print(f'    Model   : {profile.get("model", "Codex 기본 설정")}')
         print(f'    Effort  : {profile.get("effort", "Codex 기본 설정")}')
         print(f'    Reason  : {task.reason}')
+        if args.dry_run:
+            print(f'    Task    : {task.prompt}')
     command = []
     if len(tasks) == 1:
         command = exec_command(tasks[0], config, args.session, new=args.new) if args.track else interactive_command(tasks[0], config, args)
@@ -396,7 +446,6 @@ def main():
     if args.confirm and not args.yes and input('실행하시겠습니까? [Y/n]: ').strip().lower() not in ('', 'y', 'yes'):
         print('실행을 취소했습니다.')
         return
-    run_id = uuid.uuid4().hex
     if len(tasks) == 1:
         started = time.monotonic()
         if args.track:

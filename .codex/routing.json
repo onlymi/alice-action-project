@@ -267,27 +267,7 @@
         "특징을 계산",
         "단위 테스트",
         "테스트 작성",
-        "안전하게 커밋",
-        "코드 오류",
-        "코드에 오류",
-        "오류 안 나게",
-        "오류 해결",
-        "오류 고쳐",
-        "오류를 수정",
-        "버그 해결",
-        "버그를 수정",
-        "코드를 수정",
-        "코드 고쳐",
-        "코드 고치",
-        "빨간 오류",
-        "문법 오류",
-        "타입 오류",
-        "컴파일 오류",
-        "런타임 오류",
-        "syntax error",
-        "type error",
-        "runtime error",
-        "fix bug"
+        "안전하게 커밋"
       ]
     },
     {
@@ -389,5 +369,18 @@
     "enabled": true,
     "merge_same_profile": true,
     "max_calls": 5
+  },
+  "planner": {
+    "enabled": true,
+    "provider": "ollama",
+    "model": "qwen3:4b",
+    "think": false,
+    "temperature": 0,
+    "num_ctx": 4096,
+    "keep_alive": "30m",
+    "timeout_seconds": 60,
+    "policy_path": "docs/codex/routing-policy.md",
+    "fallback_to_keyword": true,
+    "track_usage": true
   }
 }
