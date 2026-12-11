@@ -27,6 +27,32 @@
 - 동일 관절의 action/state에 동일 잡음을 더하므로 샘플별 action−state 차이는 유지됩니다. 손가락을 유지하면 개방 시점과 추종 오차 특징도 수치 오차를 제외하면 유지됩니다. 손가락을 변형하면 개방 시점을 다시 검출하므로 특징 관찰 구간과 추종 오차 평균값도 달라질 수 있습니다. 개방 검출 실패 시 원본으로 대체하거나 건너뛰지 않고 오류로 종료합니다.
 - 이 설정은 센서 잡음의 실측 추정값이 아닙니다. 라벨 보존과 성능 향상이 입증된 설정도 아닙니다.
 
+## 학습과 분리해 증강 CSV 저장
+
+선택한 실험 설정의 `development.csv`를 기준으로 원본 에피소드별 증강본을 생성합니다.
+고정 Test 목록은 중복 확인에 사용하며 Test 시계열에는 잡음을 적용하지 않습니다.
+프로젝트 루트에서 원하는 방식을 지정합니다.
+
+```bash
+./augment default smooth
+./augment data2 jittering
+```
+
+`default`는 `experiment.local.json`을 읽습니다. `combined`, `data1`, `data2`는
+각각 `experiment.<프로필>.local.json`을 읽습니다. 명령마다 프로필을 지정하며 터미널에
+설정 선택이 남지 않습니다.
+
+진폭·복제 수·손가락 포함 여부·seed·smooth 기준점 간격은 실험 JSON의
+`augmentation`을 사용합니다. 명령이 잡음 방식을 선택하고 CSV를 항상 저장하므로
+이 명령을 쓰기 위해 `enabled`나 `save_timeseries`를 바꿀 필요는 없습니다.
+`feature_config`의 관절 매핑과 작업 손 설정을 사용하며, 자동 모드는 원본에서 작업 손을 정합니다.
+
+저장 위치는 `data/augmentation/<데이터셋>/<방식>/<실행시각>/`입니다.
+`fail/`, `success/` 아래 CSV와 `augmentation_manifest.csv`, `augmentation_config.json`을
+저장합니다. 목록에서 원본 ID·경로, 증강본 상대경로, 라벨, 복제 번호와 작업 손을 확인할 수 있습니다.
+이 명령은 특징 계산과 모델 학습·평가를 수행하지 않습니다. 저장본을 나중에 학습에 연결할 때는
+각 Fold에서 원본과 증강본을 함께 묶고 해당 Fold의 Train 원본에서 나온 증강본만 학습에 넣습니다.
+
 ## 첫 확인: Fold 1 Train 미리보기
 
 프로젝트 루트에서:
@@ -65,6 +91,7 @@ batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
 
 - `config.py`: 설정 검증
 - `transforms.py`: 부드러운 잡음·Jittering과 action/state 공통 변형
+- `generate.py`: 학습과 분리한 증강 CSV 생성 및 출처 기록
 - `training.py`: Train 전용 특징 재계산과 출처 기록
 - `preview.py`: 원본·증강 비교 그림과 특징 변화표
 - `alice_augmentation_plan_and_results.md`: 이전 설계와 실험 기록 양식

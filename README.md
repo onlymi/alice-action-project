@@ -1,10 +1,44 @@
 # alice-action-project
 
-소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
+## 실험 실행
 
-실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/experiment_guide.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
+프로젝트 루트에서 `./run <프로필> <실행 방식>`을 사용합니다. 기존
+`src/train_baseline.py` 명령과 옵션도 사용할 수 있습니다.
 
-기본 예제는 data1·data2 통합 설정입니다. 각 에피소드에서 state 네 손가락의 평균 표준편차가 더 큰 쪽을 작업 손으로 고릅니다. [통합 데이터와 실행 방법](data/README.md#data1data2-통합-학습)을 참고하세요.
+| 프로필 | 로컬 설정 | 입력 CSV |
+|---|---|---|
+| `default` | `experiment.local.json` | 기본 통합 설정 |
+| `data1` | `experiment.data1.local.json` | `data/raw/data1_sim/` |
+| `data2` | `experiment.data2.local.json` | `data/raw/data2/` |
+| `combined` | `experiment.combined.local.json` | `data/raw/combine/` |
+
+data1 실험은 data2와 같은 열 이름을 쓰는 변환 CSV와 `data/splits_data1_sim/`을 사용합니다.
+data1 로컬 파일이 없다면 `experiment.data1.example.json`을 `experiment.data1.local.json`에
+복사하고 모델과 특징을 고릅니다. [로컬 설정과 분할 안내](docs/experiment_guide.md)를 참고하세요.
+
+```bash
+./run data1 cv
+./run data2 cv
+./run combined batch-cv
+./run combined nested-cv
+./run combined test
+./run combined saved-test --model-file 경로/model.joblib
+```
+
+`cv`는 Development 교차검증입니다. `test`는 Development 전체로 학습한 새 모델을 고정 Test에서
+평가하고, `saved-test`는 저장 모델을 Test에서 평가합니다.
+
+## 증강 CSV 저장
+
+```bash
+./augment combined smooth
+./augment data2 jittering
+```
+
+`./augment`는 선택한 프로필의 Development 원본을 증강해
+`data/augmentation/<데이터셋>/<방식>/<실행시각>/`에 CSV와 출처 목록을 저장합니다.
+잡음 크기와 복제 수는 로컬 JSON의 `augmentation`에서 설정합니다.
+[증강 설정과 저장 형식](src/augmentation/README.md)을 참고하세요.
 
 ### 추가 동작 특징 선택
 

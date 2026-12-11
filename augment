@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering}"
+}
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+esac
+
+if [ "$#" -ne 2 ]; then
+    usage >&2
+    exit 2
+fi
+
+case "$2" in
+    smooth|jittering) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+. "$root/scripts/run_profile.sh"
+run_profile augmentation.generate "$@"

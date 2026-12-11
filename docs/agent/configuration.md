@@ -18,8 +18,7 @@
 ## 경로
 | 데이터셋 | 개인 설정 | 분할 |
 |---|---|---|
-| data1 | experiment.data1.local.json | data/splits_data1/ |
-| data1_sim | experiment.data1_sim.local.json | data/splits_data1_sim/ |
+| data1 | experiment.data1.local.json | data/splits_data1_sim/ |
 | data2 | experiment.data2.local.json | data/splits_data2/ |
 | combined | experiment.combined.local.json | data/splits_combined/ |
 

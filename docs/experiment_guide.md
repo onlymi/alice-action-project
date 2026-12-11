@@ -8,10 +8,10 @@
 
 | 항목 | data1 | data2 | 통합 |
 |---|---|---|---|
-| 원본 | `data/raw/data1/` | `data/raw/data2/` | `data/raw/combine/` |
+| 실험 입력 | `data/raw/data1_sim/` | `data/raw/data2/` | `data/raw/combine/` |
 | 개인 설정 | `experiment.data1.local.json` | `experiment.data2.local.json` | `experiment.local.json` |
-| 공유 템플릿 | 기존 data1 설정 | `experiment.data2.example.json` | `experiment.example.json` |
-| 분할 목록 | `data/splits_data1/` | `data/splits_data2/` | `data/splits_combined/` |
+| 공유 템플릿 | `experiment.data1.example.json` | `experiment.data2.example.json` | `experiment.example.json` |
+| 분할 목록 | `data/splits_data1_sim/` | `data/splits_data2/` | `data/splits_combined/` |
 | 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` | `outputs/combined_data/baseline/` |
 | Development / Test | 40 / 8 | 35 / 8 | 75 / 16 |
 | 5-fold Train / Valid | 32 / 8 | 28 / 7 | 60 / 15 |
@@ -20,6 +20,7 @@
 
 ```bash
 cp -n experiment.example.json experiment.local.json
+cp -n experiment.data1.example.json experiment.data1.local.json
 cp -n experiment.data2.example.json experiment.data2.local.json
 ```
 
@@ -36,6 +37,23 @@ export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 ```
 
 파일은 자동 병합되지 않습니다. 환경변수에 지정한 파일 하나를 읽으며, 파일이 없으면 오류입니다. 설정을 편집하거나 환경변수를 바꾼 뒤 새 Python 프로세스를 실행하세요. `unset ALICE_EXPERIMENT_CONFIG`는 기본 통합 local 선택으로 돌아갑니다. [data2 준비 사항](data2_guide.md)을 확인한 뒤 새 데이터에 맞는 특징을 선택하세요.
+
+data1 실험도 data2와 같은 CSV 열 이름을 사용하며, 변환본과 그 분할 목록을 읽습니다.
+
+프로젝트 루트에서 `./run <프로필> <실행 방식>`으로도 실행할 수 있습니다.
+`default`는 `experiment.local.json`을 읽고, `combined`, `data1`, `data2`는
+각각 `experiment.<프로필>.local.json`을 읽습니다.
+
+```bash
+./run data2 cv
+./run combined batch-cv
+./run combined nested-cv
+./run combined test
+./run combined saved-test --model-file /path/to/model.joblib
+```
+
+`cv`는 Development 교차검증, `test`는 새 모델로 고정 Test 평가,
+`saved-test`는 이미 저장한 모델로 Test 평가를 실행합니다. 기존 옵션은 뒤에 그대로 붙입니다.
 
 ## 2. 입력과 계산 기준 설정
 

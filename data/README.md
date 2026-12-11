@@ -9,6 +9,7 @@ data/
 │   │   ├── fail/       # episode_000001.csv 등
 │   │   ├── success/
 │   │   └── video/      # 기존 영상 파일 배치 유지
+│   ├── data1_sim/      # data1 실험에 사용하는 공통 열 형식 CSV
 │   ├── data2/
 │       ├── fail/
 │       ├── success/    # episode_000003.csv 등
@@ -51,12 +52,13 @@ data2의 컬럼 이름과 순서로 재배치한 CSV가 있습니다. 왼손·�
 
 ```bash
 .venv/bin/python scripts/export_sim_format.py
-ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/train_baseline.py cv
+./run data1 cv
 ```
 
 변환은 기존 data1 분할의 구성 그대로 복사한 목록을 `data/splits_data1_sim/`에
-저장합니다. 변환본의 실험 결과는 `outputs/data1/data1_sim/baseline/`에 저장됩니다. 로컬 설정이
-없는 환경에서는 `experiment.data1_sim.example.json`을 복사해 모델·특징을 선택하세요.
+저장합니다. `data1` 프로필은 이 변환본을 사용하며, 실험 결과는
+`outputs/data1/baseline/`에 저장합니다. 로컬 설정이 없는 환경에서는
+`experiment.data1.example.json`을 `experiment.data1.local.json`에 복사해 모델과 특징을 선택하세요.
 변환본과 data2는 `column_mapping_file`로 같은 `config/sim_column_mapping.json`을
 읽습니다. 작업 손·개방 보정·실험 후보는 각 데이터셋의 JSON에서 관리합니다.
 
