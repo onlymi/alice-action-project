@@ -255,4 +255,25 @@ class PrefetchTests(unittest.IsolatedAsyncioTestCase):
         _, tasks = await c.take_plan(c.queue.pop())
         self.assertEqual(tasks, ['new'])
 
+class LogNavigationTests(unittest.TestCase):
+    def test_scroll_preserves_input_and_unread(self):
+        from prompt_toolkit.buffer import Buffer
+        from prompt_toolkit.mouse_events import MouseEventType
+        log, entry = Buffer(), Buffer()
+        entry.text = 'draft'
+        entry.cursor_position = 2
+        nav = ui.LogNavigation(log)
+        nav.append('one\ntwo\nthree\nfour\nfive\n')
+        nav.mouse(SimpleNamespace(event_type=MouseEventType.SCROLL_UP), None)
+        position = log.cursor_position
+        nav.append('six\n')
+        self.assertFalse(nav.follow)
+        self.assertEqual(nav.unread, 1)
+        self.assertEqual(log.cursor_position, position)
+        self.assertEqual((entry.text, entry.cursor_position), ('draft', 2))
+        nav.move(100)
+        self.assertTrue(nav.follow)
+        self.assertEqual(nav.unread, 0)
+        self.assertEqual(log.cursor_position, len(log.text))
+
 if __name__ == '__main__': unittest.main()

@@ -23,6 +23,7 @@ from task_queue import Request, TaskQueue
 from task_status import Status, MARKERS, classify as classify_status, line_style
 from prompt_toolkit.lexers import Lexer
 from prompt_toolkit.formatted_text import StyleAndTextTuples
+from prompt_toolkit.mouse_events import MouseEventType
 from typing import Callable
 
 class StatusLexer(Lexer):
@@ -430,12 +431,50 @@ def append_log(buffer, text, follow=True, limit=200000):
     buffer.set_document(Document(combined[dropped:], position), bypass_readonly=True)
 
 
+class LogNavigation:
+    """Navigate the log buffer without changing the input buffer or focus."""
+    def __init__(self, buffer):
+        self.buffer = buffer
+        self.follow = True
+        self.unread = 0
+
+    def append(self, text):
+        if not self.follow:
+            self.unread += text.count('\n')
+        append_log(self.buffer, text, self.follow)
+
+    def latest(self):
+        self.follow = True
+        self.unread = 0
+        self.buffer.cursor_position = len(self.buffer.text)
+
+    def move(self, rows):
+        doc = self.buffer.document
+        target = doc.cursor_position_row + rows
+        if rows > 0 and target >= doc.line_count - 1:
+            self.latest()
+        else:
+            self.follow = False
+            self.buffer.cursor_position = doc.translate_row_col_to_index(max(0, target), 0)
+
+    def mouse(self, event, fallback):
+        if event.event_type == MouseEventType.SCROLL_UP:
+            self.move(-3)
+        elif event.event_type == MouseEventType.SCROLL_DOWN:
+            self.move(3)
+        else:
+            return fallback(event)
+        return None
+
+
 async def main(config, args):
     controller = Controller(config, args)
     kb = KeyBindings()
     log = TextArea(lexer=StatusLexer(), read_only=True, scrollbar=True, wrap_lines=True, focusable=True)
     entry = TextArea(height=3, prompt='cx> ', multiline=True, wrap_lines=True)
-    follow = True
+    nav = LogNavigation(log.buffer)
+    original_mouse = log.control.mouse_handler
+    log.control.mouse_handler = lambda mouse_event: nav.mouse(mouse_event, original_mouse)
 
     def preview(request):
         return ' '.join(request.prompt.split())[:160] if request else '없음'
@@ -452,7 +491,8 @@ async def main(config, args):
 
     def status():
         last = f' | 마지막: {controller.last_status.value}' if controller.last_status else ''
-        return f'{controller.status}{last} | 대기 {len(controller.queue)} | F2 로그/입력 전환 · F3 최신 로그 · /help'
+        scroll = '' if nav.follow else f' | 이전 로그 · 새 로그 {nav.unread}줄'
+        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F3 최신 · /help'
 
     app = Application(layout=Layout(HSplit([
         Window(FormattedTextControl('CX Interactive — 실행 로그'), height=1),
@@ -461,10 +501,10 @@ async def main(config, args):
         Window(FormattedTextControl('─' * 100), height=1),
         entry,
         Window(FormattedTextControl(lambda: [(line_style(f'[{controller.last_status.value}]') if controller.last_status else '', status())]), height=1),
-    ]), focused_element=entry), key_bindings=kb, full_screen=True, refresh_interval=0.2)
+    ]), focused_element=entry), key_bindings=kb, full_screen=True, mouse_support=True, refresh_interval=0.2)
 
     def receive(text):
-        append_log(log.buffer, text, follow)
+        nav.append(text)
         app.invalidate()
 
     def submit(event):
@@ -483,7 +523,7 @@ async def main(config, args):
                     else:
                         app.exit()
                 elif text in ('/help', '/h'):
-                    print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\nF2          로그/입력 전환 (로그에서 방향키/PgUp/PgDn)\nF3          최신 로그 및 입력창 복귀\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
+                    print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\n마우스 휠   로그 탐색 (입력 포커스 유지)\nPgUp/PgDn   전역 로그 탐색\nF2          로그/입력 전환\nF3          최신 로그 및 입력창 복귀\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
                 elif text == '/queue':
                     controller.show()
                 elif text.startswith('/remove '):
@@ -532,19 +572,26 @@ async def main(config, args):
 
     @kb.add('f2', eager=True)
     def switch_focus(event):
-        nonlocal follow
         if app.layout.has_focus(entry):
-            follow = False
+            nav.follow = False
             app.layout.focus(log)
         else:
             app.layout.focus(entry)
 
     @kb.add('f3', eager=True)
     def latest(event):
-        nonlocal follow
-        follow = True
-        log.buffer.cursor_position = len(log.buffer.text)
+        nav.latest()
         app.layout.focus(entry)
+
+    @kb.add('pageup', eager=True)
+    def page_up(event):
+        info = log.window.render_info
+        nav.move(-max(1, (info.window_height if info else 10) - 1))
+
+    @kb.add('pagedown', eager=True)
+    def page_down(event):
+        info = log.window.render_info
+        nav.move(max(1, (info.window_height if info else 10) - 1))
 
     @kb.add('s-left', filter=input_focus, eager=True)
     def edit(event):
