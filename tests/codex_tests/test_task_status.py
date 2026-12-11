@@ -33,3 +33,22 @@ class StatusTests(unittest.TestCase):
         script = 'import sys; sys.stdin.read(); print(' + repr('\n'.join(json.dumps(event) for event in events)) + ')'
         ok, _, _, _ = codex_router.run_exec([sys.executable, '-c', script], 'test')
         self.assertTrue(ok)
+
+    def test_exec_usage_requires_new_session(self):
+        events = [
+            {'type': 'thread.started', 'thread_id': 'test'},
+            {'type': 'turn.completed', 'usage': {'input_tokens': 42, 'output_tokens': 3}},
+            {'type': 'thread/tokenUsage/updated', 'usage': {'input_tokens': 1000000}},
+        ]
+        script = 'import sys; sys.stdin.read(); print(' + repr('\n'.join(json.dumps(event) for event in events)) + ')'
+        command = [sys.executable, '-c', script]
+        for expected_session, new_session, expected_usage in (
+            (None, True, {'input_tokens': 42, 'output_tokens': 3}),
+            (None, False, {}),  # resume --last
+            ('test', False, {}),
+        ):
+            with self.subTest(expected_session=expected_session, new_session=new_session):
+                ok, _, usage, _ = codex_router.run_exec(
+                    command, 'test', expected_session, require_marker=False, new_session=new_session)
+                self.assertTrue(ok)
+                self.assertEqual(usage, expected_usage)

@@ -19,6 +19,19 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
+    def test_log_selection_survives_append_and_copies(self):
+        from prompt_toolkit.buffer import Buffer
+        from prompt_toolkit.document import Document
+        buffer = Buffer(document=Document('first\nsecond\n', 1))
+        buffer.start_selection()
+        buffer.cursor_position = 9
+        with patch.object(ui.sys, 'platform', 'darwin'), patch.object(ui.subprocess, 'run') as copy:
+            ui.append_log(buffer, 'more\n')
+            ui.copy_selection(buffer)
+        self.assertEqual(copy.call_args.kwargs['input'], 'irst\nsec')
+        self.assertEqual(buffer.cursor_position, 9)
+        self.assertIsNotNone(buffer.selection_state)
+
     def test_input_resize_drag_and_bounds(self):
         from prompt_toolkit.data_structures import Point
         from prompt_toolkit.mouse_events import MouseButton, MouseEvent, MouseEventType
@@ -78,6 +91,43 @@ class QueueTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_mouse_drag_in_entry_copies_selected_text(self):
+        from prompt_toolkit.application import Application, create_app_session
+        from prompt_toolkit.data_structures import Size
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+
+        class TerminalOutput(DummyOutput):
+            def get_size(self):
+                return Size(rows=24, columns=80)
+
+        apps = []
+        def make_app(*args, **kwargs):
+            app = Application(*args, **kwargs)
+            apps.append(app)
+            return app
+
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=TerminalOutput()):
+            with patch.object(ui, 'Application', side_effect=make_app), \
+                 patch.object(ui.sys, 'platform', 'darwin'), \
+                 patch.object(ui.subprocess, 'run') as copy:
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                try:
+                    await asyncio.sleep(.2)
+                    pipe.send_text('abcdef')
+                    await asyncio.sleep(.2)
+                    app = apps[0]
+                    window = app.layout.current_window
+                    position = app.renderer.last_rendered_screen.visible_windows_to_write_positions[window]
+                    row = position.ypos + 1
+                    pipe.send_text(f'\x1b[<0;5;{row}M\x1b[<32;9;{row}M\x1b[<0;9;{row}m')
+                    await asyncio.sleep(.2)
+                    self.assertEqual(copy.call_args.kwargs['input'], 'abcd')
+                    self.assertEqual(window.content.buffer.text, 'abcdef')
+                finally:
+                    apps[0].exit()
+                    await asyncio.wait_for(task, 5)
+
     async def test_resize_commands_preserve_manual_mode(self):
         from prompt_toolkit.application import create_app_session
         from prompt_toolkit.input import create_pipe_input
@@ -271,14 +321,27 @@ for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.comp
     async def test_json_and_session(self):
         c = ui.Controller(router.load_config(), args())
         script = '''import json,sys
-sys.stdin.read()
-for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.completed','item':{'type':'agent_message','text':'done\\nCX_TASK_STATUS: SUCCESS'}},{'type':'turn.completed','usage':{'input_tokens':8,'output_tokens':1}},{'type':'turn.completed','usage':{'input_tokens':10,'output_tokens':2}}]: print(json.dumps(e),flush=True)
+tokens = int(sys.stdin.read())
+usage = {'input_tokens': tokens, 'cached_input_tokens': 2, 'output_tokens': 1}
+events = [
+    {'type': 'thread.started', 'thread_id': 'test-thread'},
+    {'type': 'thread/tokenUsage/updated', 'usage': {'input_tokens': 1000000}},
+    {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'done\\nCX_TASK_STATUS: SUCCESS'}},
+    {'type': 'turn.completed', 'usage': usage},
+    {'type': 'turn.completed', 'usage': usage},
+]
+for event in events: print(json.dumps(event), flush=True)
 '''
-        ok, thread, usage, code = await c.execute([sys.executable, '-c', script], 'test')
+        ok, thread, usage, code = await c.execute([sys.executable, '-c', script], '10')
         self.assertTrue(ok); self.assertEqual(c.session, 'test-thread'); self.assertFalse(c.new)
         self.assertEqual(usage['input_tokens'],10)
+        c.set_model('standard')
+        # The resumed total includes usage from outside CX since the previous run.
+        ok, _, usage, _ = await c.execute([sys.executable, '-c', script], '47830283')
+        self.assertTrue(ok)
+        self.assertEqual(usage, {})
         c.session = 'wrong'
-        ok, *_ = await c.execute([sys.executable, '-c', script], 'test')
+        ok, *_ = await c.execute([sys.executable, '-c', script], '10')
         self.assertFalse(ok)
 
     async def test_failure_pauses_queue(self):

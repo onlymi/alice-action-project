@@ -248,6 +248,8 @@ du -sh .ollama/models
 
 두 기록은 `run_id`를 통해 연결할 수 있습니다.
 
+Codex JSON의 `turn.completed.usage`는 세션 누적값입니다. CX는 새 세션의 첫 실행에서만 이 값을 기록합니다. 세션을 재개하면 모델이 바뀌어도 이전 작업과 CX 외부 실행의 토큰을 분리할 수 없으므로 토큰 열을 비우고 `usage_source`를 `unavailable`로 기록합니다. 기존 CSV의 `turn.completed` 기록에는 세션 누적값이 포함되어 있을 수 있습니다.
+
 ```bash
 # 기록 확인
 tail -n 10 outputs/codex/usage_history.csv

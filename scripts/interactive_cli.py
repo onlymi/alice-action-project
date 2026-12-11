@@ -5,6 +5,7 @@ import json
 import os
 import re
 import signal
+import subprocess
 import sys
 import time
 import tomllib
@@ -265,6 +266,7 @@ class Controller:
 
     async def execute(self, command, prompt):
         usage, thread, final = {}, None, ''
+        new_session = self.new
         completed = failed = False
         self.no_session = False
         absence = False
@@ -329,8 +331,7 @@ class Controller:
                 elif typ == 'turn.completed':
                     activity = True
                     completed = True
-                    if isinstance(event.get('usage'), dict):
-                        usage = event['usage']
+                    usage = router.completed_turn_usage(event.get('usage'), new_session=new_session)
                 elif typ in ('item.started', 'item.completed'):
                     activity = True
                     item = event.get('item', {})
@@ -362,6 +363,8 @@ class Controller:
             self.no_session = bool(code != 0 and absence and not thread and not activity and not self.cancelled)
             self.last_status = classify_status(code=code, completed=completed, failed=failed,
                                                cancelled=self.cancelled, thread=thread, final=final)
+            if not thread or code != 0 or failed or self.cancelled:
+                usage = {}
             return self.last_status in SUCCESS_STATUSES, thread, usage, code
         finally:
             if process.returncode is None:
@@ -565,8 +568,33 @@ class LogStream:
 def append_log(buffer, text, follow=True, limit=200000):
     combined = buffer.text + text
     dropped = max(0, len(combined) - limit)
-    position = len(combined) - dropped if follow else max(0, buffer.cursor_position - dropped)
+    selection = buffer.selection_state
+    position = len(combined) - dropped if follow and selection is None else max(0, buffer.cursor_position - dropped)
     buffer.set_document(Document(combined[dropped:], position), bypass_readonly=True)
+    if selection is not None:
+        selection.original_cursor_position = max(0, selection.original_cursor_position - dropped)
+        buffer.selection_state = selection
+
+
+def copy_selection(buffer):
+    if sys.platform != 'darwin' or buffer.selection_state is None:
+        return
+    _, selected = buffer.document.cut_selection()
+    if selected.text:
+        try:
+            subprocess.run(['pbcopy'], input=selected.text, text=True, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+
+def selection_mouse(area, app, event, fallback):
+    if event.event_type == MouseEventType.MOUSE_DOWN and event.button == MouseButton.LEFT:
+        app.layout.focus(area)
+    result = fallback(event)
+    if event.event_type == MouseEventType.MOUSE_UP and event.button == MouseButton.LEFT:
+        copy_selection(area.buffer)
+    return result
 
 
 class LogNavigation:
@@ -649,7 +677,8 @@ async def main(config, args):
     resize = InputResize()
     nav = LogNavigation(log.buffer)
     original_mouse = log.control.mouse_handler
-    log.control.mouse_handler = lambda mouse_event: nav.mouse(mouse_event, original_mouse)
+    log.control.mouse_handler = lambda mouse_event: nav.mouse(
+        mouse_event, lambda event: selection_mouse(log, app, event, original_mouse))
 
     def preview(request):
         return (request.source or ' '.join(request.prompt.split())[:160]) if request else '없음'
@@ -703,8 +732,10 @@ async def main(config, args):
             offset = -3 if mouse_event.event_type == MouseEventType.SCROLL_UP else 3
             result.buffer.cursor_position = document.translate_row_col_to_index(max(0, document.cursor_position_row + offset), 0)
             return None
-        return result_mouse(mouse_event)
+        return selection_mouse(result, app, mouse_event, result_mouse)
     result.control.mouse_handler = scroll_result
+    entry_mouse = entry.control.mouse_handler
+    entry.control.mouse_handler = lambda mouse_event: selection_mouse(entry, app, mouse_event, entry_mouse)
 
     def capture_drag(application):
         screen = application.renderer.last_rendered_screen

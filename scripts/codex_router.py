@@ -316,7 +316,20 @@ SUCCESS_WITH_WARNINGS_MARKER = 'CX_TASK_STATUS: SUCCESS_WITH_WARNINGS'
 FAILURE_MARKER = 'CX_TASK_STATUS: BLOCKED'
 
 
-def run_exec(command, prompt, expected_session=None, require_marker=True):
+def completed_turn_usage(payload: object, *, new_session: bool) -> dict[str, int]:
+    # Exec reports thread totals. A resumed thread may include work outside CX.
+    if not new_session or not isinstance(payload, dict):
+        return {}
+    usage: dict[str, int] = {}
+    for key in ('input_tokens', 'cached_input_tokens', 'output_tokens'):
+        value = payload.get(key)
+        if type(value) is int and value >= 0:
+            usage[key] = value
+    # Codex emits default zero counts when it has no usage snapshot.
+    return usage if any(usage.values()) else {}
+
+
+def run_exec(command, prompt, expected_session=None, require_marker=True, *, new_session=False):
     usage = {}
     thread_id = None
     completed = False
@@ -347,8 +360,7 @@ def run_exec(command, prompt, expected_session=None, require_marker=True):
                 failed = True
             elif typ == 'turn.completed':
                 completed = True
-                if isinstance(event.get('usage'), dict):
-                    usage = event['usage']
+                usage = completed_turn_usage(event.get('usage'), new_session=new_session)
             elif typ == 'item.completed':
                 item = event.get('item', {})
                 if item.get('type') == 'agent_message':
@@ -359,7 +371,7 @@ def run_exec(command, prompt, expected_session=None, require_marker=True):
     ok = code == 0 and completed and not failed and bool(thread_id) and (status in (SUCCESS_MARKER, SUCCESS_WITH_WARNINGS_MARKER) if require_marker else True)
     if final:
         print(final, flush=True)
-    return ok, thread_id, usage, code
+    return ok, thread_id, usage if thread_id and code == 0 and not failed else {}, code
 
 
 def run_sequence(tasks, config, args, original_prompt, run_id):
@@ -380,9 +392,10 @@ def run_sequence(tasks, config, args, original_prompt, run_id):
             f'[원 요청 — 문맥 및 제한 확인용]\n{original_prompt}\n\n'
             f'[이번 단계에서 실행할 작업]\n{task.prompt}'
         )
-        command = exec_command(task, config, session, new=args.new and i == 1)
+        new_session = args.new and i == 1
+        command = exec_command(task, config, session, new=new_session)
         started = time.monotonic()
-        ok, thread_id, usage, code = run_exec(command, instruction, session)
+        ok, thread_id, usage, code = run_exec(command, instruction, session, new_session=new_session)
         record_usage(task, config, run_id, i, len(tasks), "multi", thread_id or session, usage, time.monotonic()-started, "reported_success" if ok else "blocked", code)
         if not ok:
             print('작업 완료를 확인하지 못했습니다. 후속 작업을 중단합니다. 자동 재시도하지 않습니다.', flush=True)
@@ -471,7 +484,8 @@ def main():
     if len(tasks) == 1:
         started = time.monotonic()
         if args.track:
-            ok, session, usage, code = run_exec(command, prompt, args.session, require_marker=False)
+            ok, session, usage, code = run_exec(
+                command, prompt, args.session, require_marker=False, new_session=args.new)
             record_usage(tasks[0], config, run_id, 1, 1, 'tracked_single', session or args.session, usage, time.monotonic()-started, 'turn_completed' if ok else 'failed', code)
             raise SystemExit(0 if ok else 1)
         code = subprocess.run(command, cwd=PROJECT_ROOT).returncode
