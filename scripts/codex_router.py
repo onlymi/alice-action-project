@@ -101,9 +101,9 @@ def main():
     source_group.add_argument('-f', '--file', type=Path, help='프롬프트 파일')
     source_group.add_argument('-t', '--template', help='템플릿 이름')
     session_group = parser.add_mutually_exclusive_group()
-    session_group.add_argument('--resume', action='store_true', help='현재 프로젝트의 최근 세션 재개')
+    session_group.add_argument('--resume', action='store_true', help='현재 프로젝트의 최근 세션 재개 (기본값)')
     session_group.add_argument('--session', help='지정한 세션 ID 재개')
-    session_group.add_argument('--new', action='store_true', help='새 세션 (기본값)')
+    session_group.add_argument('--new', action='store_true', help='새 세션 시작')
     parser.add_argument('--profile', choices=list(config['profiles']))
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--yes', action='store_true')
@@ -141,14 +141,18 @@ def main():
         overrides = ['-m', model,
                      '-c', f'model_reasoning_effort={json.dumps(effort)}']
     command = ['codex']
-    if args.resume or args.session:
-        command += ['resume', *overrides]
-        command += ['--last', '--', prompt] if args.resume else ['--', args.session, prompt]
-    else:
+    if args.session:
+        command += ['resume', *overrides, '--', args.session, prompt]
+        mode = '지정 세션 재개'
+    elif args.new:
         command += [*overrides, '--', prompt]
+        mode = '새 세션'
+    else:
+        command += ['resume', *overrides, '--last', '--', prompt]
+        mode = '최근 세션 재개'
     display_name = name if name is not None else '기본 설정'
     print(f'Profile : {display_name}\nModel   : {model}\nEffort  : {effort}\nTier    : Codex 기본 설정\nReason  : {reason}\nSource  : {source}')
-    print(f'Mode    : {"최근 세션 재개" if args.resume else "지정 세션 재개" if args.session else "새 세션"}')
+    print(f'Mode    : {mode}')
     # Do not echo prompt text or full argv, which may contain personal information.
     print('Command : ' + shlex.join(command[:-1]) + ' <prompt>')
     if args.dry_run:
