@@ -1,69 +1,96 @@
 """Project-local Codex router. Run via ./cx from the project root."""
-
 import argparse
+import csv
+import time
+import uuid
+from datetime import datetime, timezone
 import json
 import re
 import shlex
 import shutil
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = PROJECT_ROOT / ".codex" / "routing.json"
-DEFAULT_PROMPT_PATH = PROJECT_ROOT / "prompts" / "current.md"
-TEMPLATE_DIR = PROJECT_ROOT / "prompts" / "templates"
+CONFIG_PATH = PROJECT_ROOT / '.codex' / 'routing.json'
+DEFAULT_PROMPT_PATH = PROJECT_ROOT / 'prompts' / 'current.md'
+TEMPLATE_DIR = PROJECT_ROOT / 'prompts' / 'templates'
+USAGE_PATH = PROJECT_ROOT / 'outputs' / 'codex' / 'usage_history.csv'
+USAGE_FIELDS = ['timestamp_utc', 'run_id', 'task_index', 'task_count', 'mode', 'profile', 'requested_model', 'requested_effort', 'session_id', 'input_tokens', 'cached_input_tokens', 'uncached_input_tokens', 'output_tokens', 'cache_hit_pct', 'duration_seconds', 'status', 'exit_code', 'usage_source']
+
+def record_usage(task, config, run_id, index, count, mode, session, usage, elapsed, status, code):
+    profile = config['profiles'].get(task.profile, {})
+    inp = usage.get('input_tokens')
+    cached = usage.get('cached_input_tokens')
+    out = usage.get('output_tokens')
+    valid = lambda v: type(v) is int and v >= 0
+    inp, cached, out = (v if valid(v) else None for v in (inp, cached, out))
+    uncached = cache_hit = None
+    if inp is not None and cached is not None and cached <= inp:
+        uncached = inp - cached
+        cache_hit = round(100 * cached / inp, 2) if inp else None
+    row = dict(zip(USAGE_FIELDS, [datetime.now(timezone.utc).isoformat(), run_id, index, count, mode, task.profile, profile.get('model'), profile.get('effort'), session, inp, cached, uncached, out, cache_hit, round(elapsed, 3), status, code, 'turn.completed' if usage else 'unavailable']))
+    try:
+        import fcntl
+        USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with USAGE_PATH.open('a+', encoding='utf-8', newline='') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0, 2)
+            writer = csv.DictWriter(f, fieldnames=USAGE_FIELDS)
+            if f.tell() == 0:
+                writer.writeheader()
+            writer.writerow(row)
+            f.flush()
+        print(f'[Usage] {USAGE_PATH.relative_to(PROJECT_ROOT)}', flush=True)
+    except (OSError, ImportError) as error:
+        print(f'[Usage] 기록 실패: {type(error).__name__}', flush=True)
+
 
 
 def load_config():
     try:
-        config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-        profiles = config["profiles"]
-        if config["default"] is not None and config["default"] not in profiles:
-            raise ValueError("기본 프로필이 정의되지 않았습니다.")
+        config = json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+        profiles = config['profiles']
+        if config['default'] is not None and config['default'] not in profiles:
+            raise ValueError('기본 프로필이 정의되지 않았습니다.')
         for name, profile in profiles.items():
-            if (
-                not isinstance(profile["model"], str)
-                or not profile["model"].strip()
-                or profile["effort"]
-                not in {"none", "minimal", "low", "medium", "high", "xhigh"}
-            ):
-                raise ValueError(f"{name}: 모델과 유효한 추론 강도가 필요합니다.")
-        for rule in config["rules"]:
-            if rule["profile"] not in profiles or not isinstance(
-                rule["keywords"], list
-            ):
-                raise ValueError(f"잘못된 규칙: {rule}")
-        for name in config.get("template_profiles", {}).values():
+            if not isinstance(profile['model'], str) or not profile['model'].strip() or profile['effort'] not in {'none', 'minimal', 'low', 'medium', 'high', 'xhigh'}:
+                raise ValueError(f'{name}: 모델과 유효한 추론 강도가 필요합니다.')
+        for rule in config['rules']:
+            if rule['profile'] not in profiles or not isinstance(rule['keywords'], list):
+                raise ValueError(f'잘못된 규칙: {rule}')
+        for name in config.get('template_profiles', {}).values():
             if name not in profiles:
-                raise ValueError(f"정의되지 않은 템플릿 프로필: {name}")
+                raise ValueError(f'정의되지 않은 템플릿 프로필: {name}')
+        settings = config.get('task_routing', {})
+        if not isinstance(settings, dict):
+            raise ValueError('task_routing은 객체여야 합니다.')
+        if type(settings.get('max_calls', 5)) is not int or not 1 <= settings.get('max_calls', 5) <= 20:
+            raise ValueError('max_calls는 1~20 정수여야 합니다.')
+        for key in ('enabled', 'merge_same_profile'):
+            if key in settings and type(settings[key]) is not bool:
+                raise ValueError(f'{key}는 boolean이어야 합니다.')
         return config
     except (OSError, ValueError, KeyError, TypeError) as error:
-        raise SystemExit(f"라우팅 설정 오류: {error}") from error
+        raise SystemExit(f'라우팅 설정 오류: {error}') from error
 
 
 def load_prompt(path):
     path = PROJECT_ROOT / path
     try:
-        return path.read_text(encoding="utf-8").strip(), path.resolve()
+        return path.read_text(encoding='utf-8').strip(), path.resolve()
     except OSError as error:
-        raise SystemExit(f"프롬프트 파일 읽기 실패: {path}: {error}") from error
+        raise SystemExit(f'프롬프트 파일 읽기 실패: {path}: {error}') from error
 
 
 def extract_routing_text(prompt):
-    excluded = {
-        "제한사항",
-        "주의사항",
-        "참고사항",
-        "제한",
-        "constraints",
-        "restrictions",
-        "notes",
-    }
+    excluded = {'제한사항', '주의사항', '참고사항', '제한', 'constraints', 'restrictions', 'notes'}
     lines = []
     excluded_level = None
     fence = None
     for line in prompt.splitlines():
-        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        marker = re.match(r'^\s*(`{3,}|~{3,})', line)
         if marker:
             token = marker.group(1)
             if fence is None:
@@ -73,124 +100,314 @@ def extract_routing_text(prompt):
             continue
         if fence is not None:
             continue
-        heading = re.match(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$", line)
+        heading = re.match(r'^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$', line)
         if heading:
             level = len(heading.group(1))
-            title = re.sub(r"\s+", "", heading.group(2)).casefold()
+            title = re.sub(r'\s+', '', heading.group(2)).casefold()
             if excluded_level is not None and level <= excluded_level:
                 excluded_level = None
             if excluded_level is None and title in excluded:
                 excluded_level = level
         if excluded_level is None:
             lines.append(line)
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 def matches_keyword(prompt, keyword):
-    keyword = " ".join(keyword.casefold().split())
+    keyword = ' '.join(keyword.casefold().split())
     if not keyword:
         return False
     if keyword.isascii():
-        return (
-            re.search(r"(?<![a-z0-9_])" + re.escape(keyword) + r"(?![a-z0-9_])", prompt)
-            is not None
-        )
+        return re.search(r'(?<![a-z0-9_])' + re.escape(keyword) + r'(?![a-z0-9_])', prompt) is not None
     return keyword in prompt
 
 
 def classify_task(prompt, config, template=None):
-    text = " ".join(extract_routing_text(prompt).casefold().split())
-    floor = config.get("template_profiles", {}).get(template)
+    text = ' '.join(extract_routing_text(prompt).casefold().split())
+    floor = config.get('template_profiles', {}).get(template)
     # Rules are ordered from higher to lower capability. Templates set a minimum.
-    for rule in config["rules"]:
-        name = rule["profile"]
+    for rule in config['rules']:
+        name = rule['profile']
         if name == floor:
-            return name, f"템플릿 기본 프로필: {template}"
-        for keyword in rule["keywords"]:
+            return name, f'템플릿 기본 프로필: {template}'
+        for keyword in rule['keywords']:
             if matches_keyword(text, keyword):
                 return name, keyword
-    return (
-        (floor, f"템플릿 기본 프로필: {template}")
-        if floor
-        else (config["default"], "기본값 적용")
-    )
+    return (floor, f'템플릿 기본 프로필: {template}') if floor else (config['default'], '기본값 적용')
+
+
+
+@dataclass
+class Task:
+    prompt: str
+    profile: str | None
+    reason: str
+
+
+# Only split clearly sequential affirmative action clauses. Do not split nouns,
+# conditions, negations, Markdown sections, or quoted/code examples.
+BOUNDARY = re.compile(
+    r'(?P<verb>해주고|해주시고|남겨주고|남겨주시고|해줘|해주세요|'
+    r'작성하고|생성하고|설계하고|구현하고|검증하고|분석하고|수정하고|'
+    r'변경하고|추가하고|정리하고|커밋하고|검사하고|확인하고|작성해주고|'
+    r'실행하고|완료하고)(?=\s|[.,!?]|$)'
+    r'\s*[.,!?]?\s*(?:(?:그리고|그다음|그 다음|이후에?|그 후에?)\s+)?'
+)
+AMBIGUOUS = re.compile(
+    r'하지\s*말|하지\s*않|하지\s*마|않도록|금지|제외|아니라|말고|'
+    r'하지\s*못|않고|않으면|않아|하지\s*않|하지\s*않는|하지\s*않도록|'
+    r'하면|한다면|경우|조건|때만|필요하면|완료되면|실패하면|성공하면|예를 들|예시|가정|하지 말고|하지마|여부|'
+    r'\b(?:if|unless|except|only if|do not|don\x27t|without|never|not)\b|'
+    r'하지마|하지말|하지\s*않게|\bnot\b', re.I
+)
+FINAL_REQUEST = re.compile(r'(?:해|남겨|만들어|바꿔|알려)\s*(?:줘|줘요|주세요|주십시오)[.!?\s]*$')
+
+
+def explicit_profile(text, config):
+    normalized = ' '.join(extract_routing_text(text).casefold().split())
+    for rule in config['rules']:
+        for keyword in rule['keywords']:
+            if matches_keyword(normalized, keyword):
+                return rule['profile'], keyword
+    return None, None
+
+
+def complete_clause(text, verb):
+    # Turn an explicit conjunctive request into an independent request.
+    replacements = {'해주고': '해줘', '해주시고': '해주세요',
+                    '남겨주고': '남겨줘', '남겨주시고': '남겨주세요'}
+    if verb in replacements:
+        return text[:-len(verb)] + replacements[verb]
+    if verb.endswith('하고'):
+        return text[:-2] + '해줘'
+    if verb.endswith('해주고'):
+        return text[:-3] + '해줘'
+    return text
+
+
+def plan_tasks(prompt, config, template=None, forced=None, single=False):
+    name, reason = (forced, '사용자 직접 지정') if forced else classify_task(prompt, config, template)
+    original = [Task(prompt, name, reason)]
+    settings = config.get('task_routing', {})
+    if single or forced or template or not settings.get('enabled', False):
+        return original
+    # A conservative fallback preserves every restriction and literal example.
+    if AMBIGUOUS.search(prompt) or re.search(r'(?m)^\s*(?:#{1,6}\s|```|~~~|[-*+]\s|\d+[.)]\s)', prompt) or re.search(r'["“”‘’`]', prompt):
+        return original
+    if not FINAL_REQUEST.search(prompt):
+        return original
+    parts = []
+    offset = 0
+    for match in BOUNDARY.finditer(prompt):
+        if not prompt[match.end():].strip():
+            break
+        clause = prompt[offset:match.end('verb')].strip()
+        # Both the left clause and (later) every right clause must have a rule.
+        if not explicit_profile(clause, config)[0]:
+            continue
+        parts.append(complete_clause(clause, match.group('verb')))
+        offset = match.end()
+    if not parts:
+        return original
+    parts.append(prompt[offset:].strip())
+    tasks = []
+    for part in parts:
+        profile, keyword = explicit_profile(part, config)
+        if profile is None or keyword is None:
+            return original
+        tasks.append(Task(part, profile, keyword))
+    if settings.get('merge_same_profile', True):
+        merged = []
+        for task in tasks:
+            if merged and merged[-1].profile == task.profile:
+                merged[-1].prompt += '\n그리고 ' + task.prompt
+                merged[-1].reason += ' + ' + task.reason
+            else:
+                merged.append(task)
+        tasks = merged
+    if len(tasks) > settings.get('max_calls', 5):
+        return original
+    return tasks if len(tasks) > 1 else original
+
+
+def model_overrides(task, config):
+    if task.profile is None:
+        return []
+    profile = config['profiles'][task.profile]
+    return ['-m', profile['model'], '-c',
+            f'model_reasoning_effort={json.dumps(profile["effort"])}']
+
+
+def interactive_command(task, config, args):
+    overrides = model_overrides(task, config)
+    if args.session:
+        return ['codex', 'resume', *overrides, '--', args.session, task.prompt]
+    if args.new:
+        return ['codex', *overrides, '--', task.prompt]
+    return ['codex', 'resume', *overrides, '--last', '--', task.prompt]
+
+
+def exec_command(task, config, session, new=False):
+    # Keep configured sandbox and approvals; never bypass or elevate them.
+    command = ['codex', 'exec', '--json', *model_overrides(task, config)]
+    if not new:
+        command += ['resume', '--', session, '-'] if session else ['resume', '--last', '--', '-']
+    else:
+        command += ['--', '-']
+    return command
+
+
+SUCCESS_MARKER = 'CX_TASK_STATUS: SUCCESS'
+FAILURE_MARKER = 'CX_TASK_STATUS: BLOCKED'
+
+
+def run_exec(command, prompt, expected_session=None, require_marker=True):
+    usage = {}
+    thread_id = None
+    completed = False
+    failed = False
+    final = ''
+    # Pass via stdin to keep user prompt out of printed argv.
+    with subprocess.Popen(command, cwd=PROJECT_ROOT, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, encoding='utf-8') as process:
+        assert process.stdin is not None and process.stdout is not None
+        try:
+            process.stdin.write(prompt)
+            process.stdin.close()
+        except BrokenPipeError:
+            pass
+        for line in process.stdout:
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            typ = event.get('type')
+            if typ == 'thread.started':
+                thread_id = event.get('thread_id')
+                if expected_session and thread_id != expected_session:
+                    failed = True
+                    process.terminate()
+                    break
+            elif typ in ('turn.failed', 'error'):
+                failed = True
+            elif typ == 'turn.completed':
+                completed = True
+                if isinstance(event.get('usage'), dict):
+                    usage = event['usage']
+            elif typ == 'item.completed':
+                item = event.get('item', {})
+                if item.get('type') == 'agent_message':
+                    final = item.get('text', '')
+        code = process.wait()
+    # A completed turn alone does not mean the requested task succeeded.
+    status = final.strip().splitlines()[-1] if final.strip() else ''
+    ok = code == 0 and completed and not failed and bool(thread_id) and (status == SUCCESS_MARKER if require_marker else True)
+    if final:
+        print(final, flush=True)
+    return ok, thread_id, usage, code
+
+
+def run_sequence(tasks, config, args, original_prompt, run_id):
+    session = args.session
+    for i, task in enumerate(tasks, 1):
+        print(f'\n[Task {i}/{len(tasks)}] {task.profile}', flush=True)
+        instruction = (
+            f'전체 사용자 요청은 아래 참고 문맥입니다. 현재 단계는 {i}/{len(tasks)}입니다. '
+            '현재 단계의 작업만 수행하고 다른 단계는 실행하지 마세요. '
+            '원 요청의 공통 제한과 AGENTS.md를 모두 준수하세요. '
+            '학습/CV/Test/증강/전체 특징 재계산은 원 요청에서 명시적으로 허용된 경우에만 수행하세요. '
+            '실제 작업이 완료되고 확인된 경우만 최종 응답의 마지막 줄에 '
+            f'{SUCCESS_MARKER} 를 작성하세요. 완료하지 못했거나 확인이 필요하면 '
+            f'{FAILURE_MARKER} 를 작성하세요.\n\n'
+            f'[원 요청 — 문맥 및 제한 확인용]\n{original_prompt}\n\n'
+            f'[이번 단계에서 실행할 작업]\n{task.prompt}'
+        )
+        command = exec_command(task, config, session, new=args.new and i == 1)
+        started = time.monotonic()
+        ok, thread_id, usage, code = run_exec(command, instruction, session)
+        record_usage(task, config, run_id, i, len(tasks), "multi", thread_id or session, usage, time.monotonic()-started, "reported_success" if ok else "blocked", code)
+        if not ok:
+            print('작업 완료를 확인하지 못했습니다. 후속 작업을 중단합니다. 자동 재시도하지 않습니다.', flush=True)
+            if thread_id:
+                print(f'Session: {thread_id}', flush=True)
+            return 1
+        session = thread_id
+    print(f'전체 단계 완료 보고 수신. Session: {session}', flush=True)
+    return 0
 
 
 def main():
     config = load_config()
-    parser = argparse.ArgumentParser(description="Codex Automatic Model Router")
-    parser.add_argument("prompt", nargs="*", help="직접 입력할 요청")
+    parser = argparse.ArgumentParser(description='Codex Automatic Model Router')
+    parser.add_argument('prompt', nargs='*', help='직접 입력할 요청')
     source_group = parser.add_mutually_exclusive_group()
-    source_group.add_argument("-f", "--file", type=Path, help="프롬프트 파일")
-    source_group.add_argument("-t", "--template", help="템플릿 이름")
+    source_group.add_argument('-f', '--file', type=Path, help='프롬프트 파일')
+    source_group.add_argument('-t', '--template', help='템플릿 이름')
     session_group = parser.add_mutually_exclusive_group()
-    session_group.add_argument(
-        "--resume", action="store_true", help="현재 프로젝트의 최근 세션 재개 (기본값)"
-    )
-    session_group.add_argument("--session", help="지정한 세션 ID 재개")
-    session_group.add_argument("--new", action="store_true", help="새 세션 시작")
-    parser.add_argument("--profile", choices=list(config["profiles"]))
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--yes", action="store_true")
+    session_group.add_argument('--resume', action='store_true', help='현재 프로젝트의 최근 세션 재개 (기본값)')
+    session_group.add_argument('--session', help='지정한 세션 ID 재개')
+    session_group.add_argument('--new', action='store_true', help='새 세션 시작')
+    parser.add_argument('--profile', choices=list(config['profiles']))
+    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--yes', action='store_true', help='호환용: 실행 확인은 기본적으로 생략')
+    parser.add_argument('--single', action='store_true', help='자동 작업 분리 비활성화')
+    parser.add_argument('--track', action='store_true', help='단일 작업도 비대화형 JSON 실행으로 토큰 기록')
+    parser.add_argument('--confirm', action='store_true', help='실행 전 확인')
     args = parser.parse_args()
     if args.prompt and (args.file or args.template):
-        parser.error("직접 입력, --file, --template 중 하나만 사용하세요.")
+        parser.error('직접 입력, --file, --template 중 하나만 사용하세요.')
     template = None
     if args.template:
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.template):
-            parser.error("올바르지 않은 템플릿 이름입니다.")
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+', args.template):
+            parser.error('올바르지 않은 템플릿 이름입니다.')
         template = args.template
-        prompt, source = load_prompt(TEMPLATE_DIR / f"{template}.md")
+        prompt, source = load_prompt(TEMPLATE_DIR / f'{template}.md')
     elif args.file:
         prompt, source = load_prompt(args.file)
-        if source.parent == TEMPLATE_DIR.resolve() and source.suffix == ".md":
+        if source.parent == TEMPLATE_DIR.resolve() and source.suffix == '.md':
             template = source.stem
     elif args.prompt:
-        prompt, source = " ".join(args.prompt).strip(), "직접 입력"
+        prompt, source = ' '.join(args.prompt).strip(), '직접 입력'
     else:
         prompt, source = load_prompt(DEFAULT_PROMPT_PATH)
     if not prompt:
-        parser.error("작업 요청이 비어 있습니다.")
-    if args.profile:
-        name, reason = args.profile, "사용자 직접 지정"
+        parser.error('작업 요청이 비어 있습니다.')
+    tasks = plan_tasks(prompt, config, template, args.profile, args.single)
+    print(f'Source  : {source}')
+    print(f'Mode    : {"새 세션" if args.new else "지정 세션 재개" if args.session else "최근 세션 재개"}')
+    print(f'Calls   : {len(tasks)}')
+    for i, task in enumerate(tasks, 1):
+        profile = config['profiles'].get(task.profile, {})
+        print(f'[{i}] Profile : {task.profile or "Codex 기본 설정"}')
+        print(f'    Model   : {profile.get("model", "Codex 기본 설정")}')
+        print(f'    Effort  : {profile.get("effort", "Codex 기본 설정")}')
+        print(f'    Reason  : {task.reason}')
+    command = []
+    if len(tasks) == 1:
+        command = exec_command(tasks[0], config, args.session, new=args.new) if args.track else interactive_command(tasks[0], config, args)
+        print('Command : ' + shlex.join(command[:-1]) + ' <prompt>')
     else:
-        name, reason = classify_task(prompt, config, template)
-    overrides = []
-    if name is None:
-        model = effort = "Codex 기본 설정"
-        reason = "일치하는 규칙 없음: 기본 설정 사용"
-    else:
-        profile = config["profiles"][name]
-        model = profile["model"]
-        effort = profile["effort"]
-        overrides = ["-m", model, "-c", f"model_reasoning_effort={json.dumps(effort)}"]
-    command = ["codex"]
-    if args.session:
-        command += ["resume", *overrides, "--", args.session, prompt]
-        mode = "지정 세션 재개"
-    elif args.new:
-        command += [*overrides, "--", prompt]
-        mode = "새 세션"
-    else:
-        command += ["resume", *overrides, "--last", "--", prompt]
-        mode = "최근 세션 재개"
-    display_name = name if name is not None else "기본 설정"
-    print(
-        f"Profile : {display_name}\nModel   : {model}\nEffort  : {effort}\nTier    : Codex 기본 설정\nReason  : {reason}\nSource  : {source}"
-    )
-    print(f"Mode    : {mode}")
-    # Do not echo prompt text or full argv, which may contain personal information.
-    print("Command : " + shlex.join(command[:-1]) + " <prompt>")
+        print('Execution: codex exec --json, 순차 실행 / 동일 thread ID')
     if args.dry_run:
-        print("[DRY RUN] Codex를 실행하지 않습니다.")
+        print('[DRY RUN] Codex를 실행하지 않습니다.')
         return
-    if shutil.which("codex") is None:
-        raise SystemExit("Codex CLI가 설치되어 있지 않거나 PATH에 없습니다.")
-    # if not args.yes and input('실행하시겠습니까? [Y/n]: ').strip().lower() not in ('', 'y', 'yes'):
-    #     print('실행을 취소했습니다.')
-    #     return
-    raise SystemExit(subprocess.run(command, cwd=PROJECT_ROOT).returncode)
+    if shutil.which('codex') is None:
+        raise SystemExit('Codex CLI가 설치되어 있지 않거나 PATH에 없습니다.')
+    if args.confirm and not args.yes and input('실행하시겠습니까? [Y/n]: ').strip().lower() not in ('', 'y', 'yes'):
+        print('실행을 취소했습니다.')
+        return
+    run_id = uuid.uuid4().hex
+    if len(tasks) == 1:
+        started = time.monotonic()
+        if args.track:
+            ok, session, usage, code = run_exec(command, prompt, args.session, require_marker=False)
+            record_usage(tasks[0], config, run_id, 1, 1, 'tracked_single', session or args.session, usage, time.monotonic()-started, 'turn_completed' if ok else 'failed', code)
+            raise SystemExit(0 if ok else 1)
+        code = subprocess.run(command, cwd=PROJECT_ROOT).returncode
+        record_usage(tasks[0], config, run_id, 1, 1, 'interactive', args.session, {}, time.monotonic()-started, 'process_exit' if code == 0 else 'failed', code)
+        raise SystemExit(code)
+    raise SystemExit(run_sequence(tasks, config, args, prompt, run_id))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
