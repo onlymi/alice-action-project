@@ -30,3 +30,10 @@ dist/
 # 개인 실험 설정: data1/data2 local 모두 제외, *.example.json 템플릿은 추적
 /experiment.local.json
 /experiment.*.local.json
+
+# Ignore personal Codex prompts
+/prompts/*
+
+# Track reusable prompt templates
+!/prompts/templates/
+!/prompts/templates/**
