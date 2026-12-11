@@ -67,6 +67,18 @@ class DatasetProfilesTest(unittest.TestCase):
         for kwargs in invalid:
             with self.assertRaises(ValueError):FeatureConfig(**kwargs)
 
+    def test_joint_statistics_rejects_malformed_mapping_at_input(self):
+        from scripts.joint_std import read_column_mapping
+
+        with tempfile.TemporaryDirectory() as folder:
+            mapping = Path(folder) / "mapping.json"
+            for invalid in ([], {"state.l_wr_y": 5}, {"": "state.wrist"}):
+                with self.subTest(mapping=invalid), self.assertRaisesRegex(ValueError, "관절 매핑"):
+                    mapping.write_text(json.dumps(invalid))
+                    read_column_mapping(mapping)
+            mapping.write_text(json.dumps({"state.l_wr_y": "state.wrist"}))
+            self.assertEqual(read_column_mapping(mapping), {"state.l_wr_y": "state.wrist"})
+
     def test_data2_empty_choices_fail_before_training(self):
         env={**os.environ,'ALICE_EXPERIMENT_CONFIG':str(ROOT/'experiment.data2.example.json')}
         result=subprocess.run([sys.executable,'src/train_baseline.py','cv'],cwd=ROOT,env=env,capture_output=True,text=True)

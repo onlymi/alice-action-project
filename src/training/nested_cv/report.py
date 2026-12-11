@@ -1,4 +1,5 @@
 """모든 후보의 선택용 CV 지표를 행렬로 저장합니다."""
+import numpy as np
 import pandas as pd
 
 METRICS = ('accuracy', 'balanced_accuracy', 'macro_f1', 'failure_recall')
@@ -13,7 +14,7 @@ def save_candidate_matrices(rows, groups, models, folder, title):
         for row in rows:
             if row['status'] == 'success':
                 samples = row['fold_scores']
-                values = pd.Series([score[metric] for score in samples], dtype=float)
+                values = np.asarray([score[metric] for score in samples], dtype=float)
                 matrix.loc[row['group'], row['model_variant']] = (
                     f'{values.mean():.4f} ± {values.std(ddof=1):.4f}<br>'
                     f'범위 {values.min():.4f}~{values.max():.4f}'

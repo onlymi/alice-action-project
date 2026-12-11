@@ -53,7 +53,7 @@ def main():
                         ax.plot(times,augmented[col],label='augmented',ls='--',lw=1)
                         ax.set_ylabel(col+' (rad)');ax.set_xlabel('Time (s)');ax.legend();ax.grid(alpha=.2)
                     fig.suptitle(('Failure' if row["label"]==0 else 'Success')+' / '+Path(row["path"]).name+' / Fold 1 Train')
-                    fig.savefig(output/f'label_{row["label"]}_preview.png',dpi=150);plt.close(fig)
+                    fig.savefig(str(output/f'label_{row["label"]}_preview.png'),dpi=150);plt.close(fig)
     pd.DataFrame(audit).to_csv(output/'feature_changes.csv',index=False)
     (output/'augmentation_config.json').write_text(json.dumps(asdict(config),indent=2))
     print('Preview (Fold 1 Train only; no training, no Test):',output)

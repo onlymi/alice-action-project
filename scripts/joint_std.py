@@ -12,6 +12,18 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def read_column_mapping(path: Path) -> dict[str, str]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: 관절 매핑은 JSON 객체여야 합니다.")
+    mapping: dict[str, str] = {}
+    for canonical, original in raw.items():
+        if not isinstance(canonical, str) or not canonical.strip() or not isinstance(original, str) or not original.strip():
+            raise ValueError(f"{path}: 관절 매핑에는 비어 있지 않은 문자열 키와 값이 필요합니다.")
+        mapping[canonical] = original
+    return mapping
+
+
 def episode_rows(files, columns, mapping, ddof):
     """에피소드 한 개를 26개 관절 표준편차가 있는 한 행으로 변환합니다."""
     calculate_std = pstdev if ddof == 0 else stdev
@@ -34,6 +46,8 @@ def dataset_files(dataset, split_dir):
     roles = {}
     for split in ("development", "test"):
         for name in pd.read_csv(ROOT / "data" / split_dir / f"{split}.csv")["path"]:
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"{dataset}/{split}: 비어 있지 않은 에피소드 경로가 필요합니다.")
             path = (ROOT / name).resolve()
             if path in roles:
                 raise ValueError(f"{path}: 분할 목록에 중복된 파일입니다.")
@@ -53,7 +67,7 @@ def main():
     args = parser.parse_args()
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
     output = ROOT / (args.output_dir or Path("outputs/reports") / timestamp)
-    mapping = json.loads((ROOT / "config/sim_column_mapping.json").read_text())
+    mapping = read_column_mapping(ROOT / "config/sim_column_mapping.json")
     sources = ("state", "action") if args.source == "both" else (args.source,)
     datasets = {
         dataset: dataset_files(dataset, split_dir)

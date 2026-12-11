@@ -21,6 +21,14 @@ class PairwiseScatterTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 choose_features(['a', 'b', 'c'], selected)
 
+    def test_feature_columns_rejects_non_string_inputs_before_plotting(self):
+        for columns in (pd.Index(["path", 1]), pd.Index(["path", " "])):
+            with self.subTest(columns=columns), self.assertRaisesRegex(ValueError, "컬럼 이름"):
+                feature_columns(columns)
+        snapshot = {"feature_groups": {"group": ["a", 1]}}
+        with self.assertRaisesRegex(ValueError, "특징 목록"):
+            feature_columns(["path", "a", "b"], snapshot, "group")
+
     def test_all_pairs_paginated_without_per_pair_images(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)

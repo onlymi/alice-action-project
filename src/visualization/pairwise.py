@@ -1,4 +1,5 @@
 """모든 특징 쌍을 페이지 단위로 묶어 저장합니다."""
+from collections.abc import Iterable
 from itertools import combinations, islice
 import math
 from pathlib import Path
@@ -12,13 +13,22 @@ METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_
                     'selected_group', 'selected_model'}
 
 
-def feature_columns(columns, snapshot=None, group=None):
+def feature_columns(columns: Iterable[object], snapshot=None, group=None) -> list[str]:
+    available: list[str] = []
+    for name in columns:
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f'산점도 CSV의 컬럼 이름은 비어 있지 않은 문자열이어야 합니다: {name!r}')
+        available.append(name)
     recorded = snapshot.get('feature_groups', {}).get(group) if snapshot else None
-    if recorded is not None and tuple(recorded) != ('statistics',):
-        names = list(recorded)
-    else:
-        names = [name for name in columns if name not in METADATA_COLUMNS]
-    if len(names) != len(set(names)) or any(name not in columns for name in names):
+    if recorded is not None and (
+        not isinstance(recorded, (list, tuple)) or any(not isinstance(name, str) for name in recorded)
+    ):
+        raise ValueError(f'{group}: 저장된 특징 목록에는 문자열 이름이 필요합니다.')
+    names = (
+        list(recorded) if recorded is not None and tuple(recorded) != ('statistics',)
+        else [name for name in available if name not in METADATA_COLUMNS]
+    )
+    if len(names) != len(set(names)) or any(name not in available for name in names):
         raise ValueError('저장된 그룹 특징과 CSV 컬럼이 일치하지 않습니다.')
     return names
 
@@ -103,7 +113,7 @@ def save_pairwise_reports(df, features, output, title, config, annotate='none', 
     # One PDF for labels and one for errors; no per-pair image files.
     for highlight, stem in [(False, 'pairwise_labels'), (True, 'pairwise_oof_errors')]:
         pairs = iter(combinations(features, 2))
-        with PdfPages(output / f'{stem}.pdf') as pdf:
+        with PdfPages(str(output / f'{stem}.pdf')) as pdf:
             pdf.infodict()['Title'] = title
             for page in range(1, page_count + 1):
                 batch = list(islice(pairs, pairs_per_page))
@@ -125,7 +135,7 @@ def save_pairwise_reports(df, features, output, title, config, annotate='none', 
                 fig.supxlabel('Original feature values; no projection, jitter, refitting, or decision boundaries.', fontsize=8)
                 pdf.savefig(fig, dpi=150)
                 if page == 1:
-                    fig.savefig(output / f'{stem}_preview.png', dpi=150)
+                    fig.savefig(str(output / f'{stem}_preview.png'), dpi=150)
                 plt.close(fig)
                 if page == 1 or page % 10 == 0 or page == page_count:
                     print(f'{stem}: {page}/{page_count}페이지', flush=True)
