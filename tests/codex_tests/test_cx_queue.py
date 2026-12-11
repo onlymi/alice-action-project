@@ -19,6 +19,38 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
+    def test_input_resize_drag_and_bounds(self):
+        from prompt_toolkit.data_structures import Point
+        from prompt_toolkit.mouse_events import MouseButton, MouseEvent, MouseEventType
+        resize = ui.InputResize()
+        def mouse(kind, y, button=MouseButton.LEFT):
+            return MouseEvent(Point(x=5, y=y), kind, button, frozenset())
+        self.assertFalse(resize.mouse(mouse(MouseEventType.SCROLL_UP, 10), 10, 2))
+        self.assertTrue(resize.mouse(mouse(MouseEventType.MOUSE_DOWN, 10), 10, 2))
+        self.assertTrue(resize.mouse(mouse(MouseEventType.MOUSE_MOVE, 3), 10, 2))
+        self.assertEqual(resize.height(1, 30, True, False), 9)
+        self.assertTrue(resize.mouse(mouse(MouseEventType.MOUSE_UP, 3), 3, 9))
+        self.assertEqual(resize.height(1, 8, True, False), 4)
+        self.assertEqual(resize.height(1, 30, True, False), 9)
+        self.assertIsNone(resize.drag_origin)
+        resize.reset()
+        self.assertEqual(resize.height(3, 30, True, False), 3)
+        with self.assertRaises(ValueError):
+            resize.set_height(0)
+
+    def test_file_requests_and_input_height(self):
+        request = ui.file_request('commit', template=True)
+        self.assertEqual((request.template, request.source), ('commit', 'commit.md'))
+        self.assertTrue(request.prompt)
+        with self.assertRaises(ValueError):
+            ui.file_request('../outside.md')
+        with self.assertRaises(ValueError):
+            ui.file_request('missing.md')
+        self.assertEqual(ui.input_height('', 80, 24), 1)
+        self.assertEqual(ui.input_height('a\nb\nc', 80, 24), 3)
+        self.assertEqual(ui.input_height('x' * 30, 14, 24), 3)
+        self.assertEqual(ui.input_height('a\n' * 20, 80, 5), 2)
+
     def test_fifo_and_edit(self):
         q = TaskQueue(2)
         q.add(Request('first')); q.add(Request('last'))
@@ -46,11 +78,201 @@ class QueueTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_resize_commands_preserve_manual_mode(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            with patch.object(ui.InputResize, 'set_height', autospec=True, wraps=ui.InputResize.set_height) as setter, patch.object(ui.InputResize, 'reset', autospec=True) as reset:
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                await asyncio.sleep(.1)
+                pipe.send_text('/resize 8\r')
+                await asyncio.sleep(.1)
+                pipe.send_text('/resize reset\r')
+                await asyncio.sleep(.1)
+                pipe.send_text('/exit\r')
+                await asyncio.wait_for(task, 5)
+        self.assertEqual(setter.call_args.args[1], 8)
+        self.assertEqual(reset.call_count, 1)
+
+    async def test_model_switch_invalidates_prefetch_without_calling_planner(self):
+        c = ui.Controller(router.load_config(), args(profile='economy'))
+        c.executing = True
+        classify = AsyncMock(return_value=[router.Task('next', 'economy', 'test')])
+        c.classify = classify
+        c.enqueue('next')
+        job = c.prefetch_job
+        assert job is not None
+        await job
+        self.assertIn('economy', c.model_report())
+        c.set_model('standard')
+        self.assertFalse(c.prefetch_valid)
+        self.assertIn('standard 고정', c.model_report())
+        self.assertEqual(classify.await_count, 1)
+        c.set_model('auto')
+        self.assertIsNone(c.routing_args.profile)
+
+    async def test_retry_resumes_failed_step_before_pending_request(self):
+        c = ui.Controller(router.load_config(), args(session='existing', new=False))
+        c.prefetch_enabled = False
+        c.queue.add(Request('original'))
+        c.queue.add(Request('queued'))
+        calls = []
+        finished = asyncio.Event()
+
+        async def execute(command, prompt):
+            calls.append((command, prompt))
+            if len(calls) == 4:
+                finished.set()
+            return len(calls) != 2, 'existing', {}, 0
+
+        c.execute = execute
+        plans = [
+            [router.Task('completed step', 'standard', 'test'),
+             router.Task('failed step', 'balanced', 'test')],
+            [router.Task('queued step', 'economy', 'test')],
+        ]
+        with patch.object(router, 'select_tasks', side_effect=plans) as planner, patch.object(router, 'record_usage'):
+            worker = asyncio.create_task(c.worker())
+            try:
+                c.wake.set()
+                for _ in range(100):
+                    if c.paused:
+                        break
+                    await asyncio.sleep(.01)
+                self.assertTrue(c.paused)
+                c.set_model('economy')
+                c.schedule_retry()
+                await asyncio.wait_for(finished.wait(), 3)
+                self.assertEqual(planner.call_count, 2)
+                self.assertEqual(calls[1][0], calls[2][0])
+                self.assertIn('existing', calls[2][0])
+                self.assertIn('[현재 작업]\nfailed step', calls[2][1])
+                self.assertIn('[재시도]', calls[2][1])
+                self.assertIn('[현재 작업]\nqueued step', calls[3][1])
+                self.assertFalse(c.paused)
+                self.assertIsNone(c.failed_plan)
+            finally:
+                c.closing = True
+                c.wake.set()
+                await worker
+
+    async def test_warning_status_continues_queue(self):
+        c = ui.Controller(router.load_config(), args())
+        c.queue.add(Request('one')); c.queue.add(Request('two'))
+        async def execute(command, prompt):
+            c.last_status = ui.Status.SUCCESS_WITH_WARNINGS
+            return True, 'session-a', {}, 0
+        c.execute = execute
+        with patch.object(router, 'select_tasks', return_value=[router.Task('task', 'balanced', 'test')]), patch.object(router, 'record_usage'):
+            worker = asyncio.create_task(c.worker()); c.wake.set()
+            for _ in range(100):
+                if not len(c.queue) and not c.active:
+                    break
+                await asyncio.sleep(.01)
+            self.assertFalse(c.paused)
+            self.assertEqual(c.last_status, ui.Status.SUCCESS_WITH_WARNINGS)
+            c.closing = True; c.wake.set(); await worker
+
+    async def test_warning_marker_is_success(self):
+        c = ui.Controller(router.load_config(), args())
+        script = '''import json,sys
+sys.stdin.read()
+for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.completed','item':{'type':'agent_message','text':'manual check pending\\nCX_TASK_STATUS: SUCCESS_WITH_WARNINGS'}},{'type':'turn.completed'}]: print(json.dumps(e),flush=True)
+'''
+        ok, _, _, _ = await c.execute([sys.executable, '-c', script], 'test')
+        self.assertTrue(ok)
+        self.assertEqual(c.last_status, ui.Status.SUCCESS_WITH_WARNINGS)
+
+    async def test_file_commands_during_running_task(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+        started, release = asyncio.Event(), asyncio.Event()
+        seen = []
+        async def fake_run(controller, request):
+            seen.append(request)
+            if len(seen) == 1:
+                started.set()
+                await release.wait()
+            return True
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            with patch.object(ui.Controller, 'run_request', fake_run):
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                await asyncio.sleep(.1)
+                pipe.send_text('first\r')
+                await asyncio.wait_for(started.wait(), 3)
+                pipe.send_text('/commit\r')
+                await asyncio.sleep(.1)
+                pipe.send_text('/queue\r')
+                await asyncio.sleep(.1)
+                release.set()
+                for _ in range(100):
+                    if len(seen) == 2: break
+                    await asyncio.sleep(.02)
+                pipe.send_text('/exit\r')
+                await asyncio.wait_for(task, 5)
+        self.assertEqual(len(seen), 2)
+        self.assertEqual((seen[1].template, seen[1].source), ('commit', 'commit.md'))
+        self.assertTrue(seen[1].prompt)
+
+    async def test_alt_enter_with_help_open(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+        seen = []
+        async def fake_run(controller, request):
+            seen.append(request.prompt)
+            return True
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            with patch.object(ui.Controller, 'run_request', fake_run):
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                await asyncio.sleep(.1)
+                pipe.send_text('/help\r')
+                await asyncio.sleep(.1)
+                pipe.send_text('first\x1b\rsecond\r')
+                for _ in range(100):
+                    if seen: break
+                    await asyncio.sleep(.02)
+                pipe.send_text('/exit\r')
+                await asyncio.wait_for(task, 5)
+        self.assertEqual(seen, ['first\nsecond'])
+
+    async def test_help_escape_preserves_draft(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.data_structures import Size
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+
+        class SmallOutput(DummyOutput):
+            def get_size(self):
+                return Size(rows=5, columns=40)
+
+        seen = []
+        async def fake_run(controller, request):
+            seen.append(request.prompt)
+            return True
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=SmallOutput()):
+            with patch.object(ui.Controller, 'run_request', fake_run):
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                await asyncio.sleep(.1)
+                pipe.send_text('/help\r')
+                await asyncio.sleep(.1)
+                pipe.send_text('draft\x1b')
+                await asyncio.sleep(.7)
+                pipe.send_text(' text\r')
+                for _ in range(100):
+                    if seen: break
+                    await asyncio.sleep(.02)
+                pipe.send_text('/exit\r')
+                await asyncio.wait_for(task, 5)
+        self.assertEqual(seen, ['draft text'])
+
     async def test_json_and_session(self):
         c = ui.Controller(router.load_config(), args())
         script = '''import json,sys
 sys.stdin.read()
-for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.completed','item':{'type':'agent_message','text':'done\\nCX_TASK_STATUS: SUCCESS'}},{'type':'turn.completed','usage':{'input_tokens':10,'output_tokens':2}}]: print(json.dumps(e),flush=True)
+for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.completed','item':{'type':'agent_message','text':'done\\nCX_TASK_STATUS: SUCCESS'}},{'type':'turn.completed','usage':{'input_tokens':8,'output_tokens':1}},{'type':'turn.completed','usage':{'input_tokens':10,'output_tokens':2}}]: print(json.dumps(e),flush=True)
 '''
         ok, thread, usage, code = await c.execute([sys.executable, '-c', script], 'test')
         self.assertTrue(ok); self.assertEqual(c.session, 'test-thread'); self.assertFalse(c.new)

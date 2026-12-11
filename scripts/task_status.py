@@ -4,6 +4,7 @@ import re
 
 class Status(str, Enum):
     SUCCESS = 'SUCCESS'
+    SUCCESS_WITH_WARNINGS = 'SUCCESS WITH WARNINGS'
     PLANNER_ERROR = 'PLANNER ERROR'
     CODE_ERROR = 'CODE ERROR'
     CODEX_ERROR = 'CODEX ERROR'
@@ -12,8 +13,9 @@ class Status(str, Enum):
     UNVERIFIED = 'UNVERIFIED'
     CANCELLED = 'CANCELLED'
 
-COLORS = dict(zip(Status, ('#4ade80','#facc15','#fb923c','#f87171','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
-MARKERS = {'CX_TASK_STATUS: '+s.value.replace(' ', '_'): s for s in (Status.SUCCESS, Status.CODE_ERROR, Status.BLOCKED, Status.PARTIAL, Status.UNVERIFIED)}
+COLORS = dict(zip(Status, ('#4ade80','#a3e635','#facc15','#fb923c','#f87171','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
+MARKERS = {'CX_TASK_STATUS: '+s.value.replace(' ', '_'): s for s in (Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS, Status.CODE_ERROR, Status.BLOCKED, Status.PARTIAL, Status.UNVERIFIED)}
+SUCCESS_STATUSES = frozenset((Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS))
 
 def classify(*, code, completed, failed, cancelled, thread, final):
     if cancelled: return Status.CANCELLED

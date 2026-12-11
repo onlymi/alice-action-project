@@ -7,6 +7,7 @@ from dataclasses import dataclass
 class Request:
     prompt: str
     template: str | None = None
+    source: str | None = None
 
 
 class TaskQueue:

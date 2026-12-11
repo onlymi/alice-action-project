@@ -1,15 +1,17 @@
 import sys
 import unittest
+import json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from task_status import Status, classify, line_style
+import codex_router
 
 class StatusTests(unittest.TestCase):
     def check(self, expected, **kwargs):
         base = dict(code=0, completed=True, failed=False, cancelled=False, thread='id', final='CX_TASK_STATUS: SUCCESS')
         self.assertEqual(classify(**(base | kwargs)), expected)
     def test_markers(self):
-        for status in (Status.SUCCESS, Status.BLOCKED, Status.PARTIAL, Status.CODE_ERROR, Status.UNVERIFIED):
+        for status in (Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS, Status.BLOCKED, Status.PARTIAL, Status.CODE_ERROR, Status.UNVERIFIED):
             self.check(status, final='report\nCX_TASK_STATUS: '+status.value.replace(' ', '_'))
     def test_missing_marker(self):
         self.check(Status.UNVERIFIED, final='done')
@@ -21,3 +23,13 @@ class StatusTests(unittest.TestCase):
         self.check(Status.UNVERIFIED, completed=False)
     def test_styles(self):
         self.assertEqual(len({line_style(f'[{s.value}]') for s in Status}), len(Status))
+
+    def test_sequence_runner_accepts_warning_marker(self):
+        events = [
+            {'type': 'thread.started', 'thread_id': 'test'},
+            {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'manual check pending\nCX_TASK_STATUS: SUCCESS_WITH_WARNINGS'}},
+            {'type': 'turn.completed'},
+        ]
+        script = 'import sys; sys.stdin.read(); print(' + repr('\n'.join(json.dumps(event) for event in events)) + ')'
+        ok, _, _, _ = codex_router.run_exec([sys.executable, '-c', script], 'test')
+        self.assertTrue(ok)

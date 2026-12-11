@@ -254,6 +254,8 @@ def select_tasks(prompt, config, template, args, run_id):
         name, reason = classify_task(prompt, config)
         if name in (None, 'economy') and 'standard' in config['profiles']:
             name = 'standard'
+            reason = '분류 불확실성으로 standard 사용'
+        print(f'[Planner] fallback: {name or "CLI 기본값"} · {reason}', flush=True)
         return [Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)]
     tasks = [Task(t['prompt'], t['profile'], 'Local planner') for t in planned]
     routing = config.get('task_routing', {})
@@ -310,6 +312,7 @@ def exec_command(task, config, session, new=False):
 
 
 SUCCESS_MARKER = 'CX_TASK_STATUS: SUCCESS'
+SUCCESS_WITH_WARNINGS_MARKER = 'CX_TASK_STATUS: SUCCESS_WITH_WARNINGS'
 FAILURE_MARKER = 'CX_TASK_STATUS: BLOCKED'
 
 
@@ -353,7 +356,7 @@ def run_exec(command, prompt, expected_session=None, require_marker=True):
         code = process.wait()
     # A completed turn alone does not mean the requested task succeeded.
     status = final.strip().splitlines()[-1] if final.strip() else ''
-    ok = code == 0 and completed and not failed and bool(thread_id) and (status == SUCCESS_MARKER if require_marker else True)
+    ok = code == 0 and completed and not failed and bool(thread_id) and (status in (SUCCESS_MARKER, SUCCESS_WITH_WARNINGS_MARKER) if require_marker else True)
     if final:
         print(final, flush=True)
     return ok, thread_id, usage, code
@@ -369,7 +372,10 @@ def run_sequence(tasks, config, args, original_prompt, run_id):
             '원 요청의 공통 제한과 AGENTS.md를 모두 준수하세요. '
             '학습/CV/Test/증강/전체 특징 재계산은 원 요청에서 명시적으로 허용된 경우에만 수행하세요. '
             '실제 작업이 완료되고 확인된 경우만 최종 응답의 마지막 줄에 '
-            f'{SUCCESS_MARKER} 를 작성하세요. 완료하지 못했거나 확인이 필요하면 '
+            f'{SUCCESS_MARKER} 를 작성하세요. 구현과 필수 검증을 마쳤고 선택적 검증만 남았다면 '
+            f'{SUCCESS_WITH_WARNINGS_MARKER} 를 작성하고 미검증 항목을 명시하세요. '
+            '필수 검증이 실패하거나 미완료된 작업이 있으면 성공으로 표시하지 마세요. '
+            '완료하지 못했거나 필수 확인이 필요하면 '
             f'{FAILURE_MARKER} 를 작성하세요.\n\n'
             f'[원 요청 — 문맥 및 제한 확인용]\n{original_prompt}\n\n'
             f'[이번 단계에서 실행할 작업]\n{task.prompt}'
