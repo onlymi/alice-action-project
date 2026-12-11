@@ -26,7 +26,7 @@ class DatasetProfilesTest(unittest.TestCase):
     def test_dataset_rejects_legacy_path_collision_and_bad_counts(self):
         invalid: tuple[dict[str, Any], ...] = (
             {'name':'data2'}, {'n_splits':True}, {'seed':-1},
-            {'test_counts':{'success':27,'fail':21}}, {'raw_dir':'data/splits'},
+            {'test_counts':{'success':27,'fail':21}}, {'raw_dir':'data/splits_data1'},
         )
         for args in invalid:
             with self.subTest(args=args), self.assertRaises(ValueError):

@@ -15,8 +15,10 @@ data/
 │       └── video/
 │           ├── fail/
 │           └── success/
-├── splits/             # data1 분할 목록
-└── splits_data2/       # data2 분할 목록
+├── splits_data1/       # data1 분할 목록
+├── splits_data1_sim/   # sim 컬럼 형식으로 변환한 data1 분할 목록
+├── splits_data2/       # data2 분할 목록
+└── splits_combined/    # data1 변환본과 data2의 통합 분할 목록
 ```
 
 - data1: CSV 48개·영상 48개. Development 40개, Test 8개.
@@ -63,7 +65,7 @@ ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/tra
 Development의 75개 에피소드로 학습합니다. CV는 각 데이터셋의 같은 번호
 Fold를 합쳐 Train 60개 / Valid 15개로 비교합니다. 기존 단독 평가와
 같은 에피소드를 비교할 수 있도록 각 에피소드의 분할 소속을 보존합니다.
-통합 분할 목록은 `data/combined_splits/`에 저장됩니다.
+통합 분할 목록은 `data/splits_combined/`에 저장됩니다.
 
 ```bash
 .venv/bin/python scripts/prepare_combined_split.py

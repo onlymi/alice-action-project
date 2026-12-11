@@ -10,7 +10,7 @@
 | `__init__.py` | 데이터셋 분할 패키지를 설명하는 초기화 파일입니다. |
 | `README.md` | 이 폴더의 구성 안내입니다. |
 
-기본 data1 입력은 `data/raw/data1/`, 출력은 `data/splits/`입니다.
+기본 data1 입력은 `data/raw/data1/`, 출력은 `data/splits_data1/`입니다.
 출력에는 `test.csv`, `development.csv`, Fold별 `train.csv`·`valid.csv`, `metadata.json`이 포함됩니다.
 기존 분할 결과 폴더가 비어 있지 않으면 덮어쓰지 않고 중단합니다.
 

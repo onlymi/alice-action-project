@@ -71,7 +71,7 @@ def main():
     sources = ("state", "action") if args.source == "both" else (args.source,)
     datasets = {
         dataset: dataset_files(dataset, split_dir)
-        for dataset, split_dir in (("data1", "splits"), ("data2", "splits_data2"))
+        for dataset, split_dir in (("data1", "splits_data1"), ("data2", "splits_data2"))
     }
     results = {}
     for source in sources:

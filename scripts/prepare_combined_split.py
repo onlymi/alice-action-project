@@ -6,7 +6,7 @@ import pandas as pd
 
 from export_sim_format import ROOT, SIM, SPLITS, main as export_data1
 
-OUTPUT = ROOT / "data/combined_splits"
+OUTPUT = ROOT / "data/splits_combined"
 
 
 def read_pair(relative):

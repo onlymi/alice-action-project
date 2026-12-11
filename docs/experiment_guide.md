@@ -11,7 +11,7 @@
 | 원본 | `data/raw/data1/` | `data/raw/data2/` | `data/raw/data1_sim/` + `data/raw/data2/` |
 | 개인 설정 | `experiment.data1.local.json` | `experiment.data2.local.json` | `experiment.local.json` |
 | 공유 템플릿 | 기존 data1 설정 | `experiment.data2.example.json` | `experiment.example.json` |
-| 분할 목록 | `data/splits/` | `data/splits_data2/` | `data/combined_splits/` |
+| 분할 목록 | `data/splits_data1/` | `data/splits_data2/` | `data/splits_combined/` |
 | 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` | `outputs/combined_data/baseline/` |
 | Development / Test | 40 / 8 | 35 / 8 | 75 / 16 |
 | 5-fold Train / Valid | 32 / 8 | 28 / 7 | 60 / 15 |

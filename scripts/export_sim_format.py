@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw/data1"
 SIM = ROOT / "data/raw/data1_sim"
+SOURCE_SPLITS = ROOT / "data/splits_data1"
 SPLITS = ROOT / "data/splits_data1_sim"
 MAPPING = ROOT / "config/sim_column_mapping.json"
 
@@ -56,8 +57,8 @@ def main():
             destination.parent.mkdir(parents=True, exist_ok=True)
             (staged / relative).replace(destination)
 
-    for path in (ROOT / "data/splits").rglob("*.csv"):
-        dest = SPLITS / path.relative_to(ROOT / "data/splits")
+    for path in SOURCE_SPLITS.rglob("*.csv"):
+        dest = SPLITS / path.relative_to(SOURCE_SPLITS)
         dest.parent.mkdir(parents=True, exist_ok=True)
         with path.open(newline="") as stream, dest.open("w", newline="") as output:
             reader = csv.DictReader(stream)
