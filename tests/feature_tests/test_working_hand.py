@@ -1,11 +1,9 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from features.config import FeatureConfig
 from features.statistics import statistical_features
 from working_hand import FINGERS, select_working_hand
@@ -50,3 +48,12 @@ class WorkingHandTests(unittest.TestCase):
             select_working_hand(frame)
         with self.assertRaisesRegex(ValueError, "state.r_hand_index"):
             select_working_hand(frame.drop(columns="state.r_hand_index"))
+
+    def test_left_wins_and_nonfinite_state_is_rejected(self):
+        frame = self.frame()
+        for finger in FINGERS:
+            frame[f"state.l_{finger}"] = [0, 10]
+        self.assertEqual(select_working_hand(frame).hand, "left")
+        frame.loc[0, "state.r_hand_index"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "NaN"):
+            select_working_hand(frame)

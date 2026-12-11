@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+from tests import ROOT
 
 
 class PackageEntrypointsTest(unittest.TestCase):

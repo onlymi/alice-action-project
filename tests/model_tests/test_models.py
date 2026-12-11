@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -19,7 +18,6 @@ from sklearn.base import clone
 from sklearn.exceptions import NotFittedError
 from sklearn.preprocessing import StandardScaler
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from models import ModelConfig, available_models, create_model, model_metadata, register_model
 import models.registry as registry
 from models.kmeans import KMeansClassifier
@@ -141,6 +139,7 @@ class ModelsTest(unittest.TestCase):
     def test_kmeans_clone_unfitted_and_feature_validation(self):
         model = KMeansClassifier(n_clusters=3, n_init=4)
         copied = clone(model)
+        assert isinstance(copied, KMeansClassifier)
         self.assertEqual(copied.get_params(), model.get_params())
         with self.assertRaises(NotFittedError):
             model.predict(self.X)
@@ -167,7 +166,7 @@ class ModelsTest(unittest.TestCase):
             self.assertIn('dummy_test', available_models())
             model = create_model(ModelConfig(name='dummy_test', parameters={'strategy': 'most_frequent'}))
             model.fit(self.X, self.y)
-            self.assertEqual(model.predict(self.X).shape, self.y.shape)
+            self.assertEqual(np.asarray(model.predict(self.X)).shape, self.y.shape)
             with self.assertRaisesRegex(ValueError, '이미 등록'):
                 register_model('dummy_test', DummyClassifier, '중복')
             with self.assertRaisesRegex(ValueError, '모델 이름'):

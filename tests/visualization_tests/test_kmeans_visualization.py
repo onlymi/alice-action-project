@@ -1,4 +1,3 @@
-import sys
 from pathlib import Path
 import json
 import tempfile
@@ -8,7 +7,6 @@ import joblib
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from models import create_model, ModelConfig
 from features.config import FeatureConfig
 from visualization.kmeans import save_kmeans_visualization

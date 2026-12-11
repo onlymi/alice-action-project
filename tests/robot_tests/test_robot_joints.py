@@ -1,13 +1,11 @@
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from robot.joints import (JOINT_SUFFIXES, load_joint_info, csv_joint_name,
                           validate_joint_positions, robot_metadata)
 from features.config import FeatureConfig
@@ -37,8 +35,10 @@ class RobotJointsTest(unittest.TestCase):
 
     def test_asymmetric_limits_and_metadata(self):
         joints = load_joint_info()
-        self.assertAlmostEqual(joints['l_wr_r'].lower, -np.pi / 2)
-        self.assertAlmostEqual(joints['r_wr_r'].lower, -np.pi / 9)
+        left, right = joints['l_wr_r'].lower, joints['r_wr_r'].lower
+        assert left is not None and right is not None
+        self.assertAlmostEqual(left, -np.pi / 2)
+        self.assertAlmostEqual(right, -np.pi / 9)
         self.assertEqual(joints['l_sh_p'].effort, 120)
         self.assertEqual(joints['l_sh_p'].velocity, 13.3)
         metadata = json.loads(json.dumps(robot_metadata()))
@@ -78,7 +78,7 @@ class RobotJointsTest(unittest.TestCase):
         closed, opened = config.opening_reference_positions()
         self.assertEqual(closed, {'hand_index': 1.41})
         self.assertEqual(opened, {'hand_index': 0})
-        np.testing.assert_allclose(calculate_opening_progress([[1.41], [.705], [0]], config),
+        np.testing.assert_allclose(calculate_opening_progress(np.array([[1.41], [.705], [0]]), config),
                                    [[0], [.5], [1]])
         with self.assertRaisesRegex(ValueError, '방향'):
             FeatureConfig(position_unit='rad', opening_calibration='urdf_limits')

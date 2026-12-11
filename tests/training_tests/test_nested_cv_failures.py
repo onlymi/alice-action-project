@@ -3,13 +3,11 @@ from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
-import sys
 import tempfile
 import unittest
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from augmentation.config import AugmentationConfig
 from training.nested_cv.final import select_and_fit_final
 

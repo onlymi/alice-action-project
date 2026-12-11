@@ -1,4 +1,3 @@
-import sys
 import tempfile
 import unittest
 from dataclasses import replace
@@ -7,12 +6,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features
 
 
-class ExtendedFeaturesTest(unittest.TestCase):
+class OpeningFixture(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -38,6 +36,29 @@ class ExtendedFeaturesTest(unittest.TestCase):
 
     def extract(self, names):
         return extract_episode_features(self.path, self.config, feature_names=names)
+
+
+
+class ExtendedFeaturesTest(OpeningFixture):
+    def test_both_uses_the_same_state_selected_hand_for_motion_features(self):
+        from working_hand import FINGERS
+
+        time = self.df.timestamp.to_numpy()
+        progress = self.df["state.l_hand_index"].to_numpy()
+        for suffix in FINGERS:
+            self.df[f"state.l_{suffix}"] = 0
+            self.df[f"state.r_{suffix}"] = progress
+            self.df[f"action.l_{suffix}"] = 10 * progress
+            self.df[f"action.r_{suffix}"] = progress
+        for suffix in self.config.arm_joint_suffixes + self.config.wrist_joint_suffixes:
+            self.df[f"state.r_{suffix}"] = 3 * time
+            self.df[f"action.r_{suffix}"] = 5 * time
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, hand="auto", source="both")
+        names = ("action__pre_opening_arm_speed", "state__pre_opening_arm_speed")
+        values = extract_episode_features(self.path, config, feature_names=names)
+        self.assertEqual(tuple(values), names)
+        np.testing.assert_allclose(list(values.values()), [5, 3])
 
     def test_constant_velocity_and_stages(self):
         names = (
@@ -246,7 +267,7 @@ class ExtendedFeaturesTest(unittest.TestCase):
             self.assertIn('시간 가중 평균 절댓값 속력', description)
 
     def test_lazy_selection_and_missing_state(self):
-        self.df = self.df.drop(columns=[c for c in self.df if c.startswith('state.')])
+        self.df = self.df.drop(columns=[c for c in self.df if isinstance(c, str) and c.startswith('state.')])
         self.df.to_csv(self.path, index=False)
         self.assertAlmostEqual(self.extract(('opening_duration_s',))['opening_duration_s'], .2)
         with self.assertRaisesRegex(ValueError, '컬럼'):
@@ -275,7 +296,9 @@ class ExtendedFeaturesTest(unittest.TestCase):
         events = pd.read_csv(self.path.parent / 'opening_events.csv')
         self.assertEqual(events['status'].tolist(), ['completed', 'start_not_found'])
         self.assertEqual(events['opening_source'].tolist(), ['state', 'state'])
-        self.assertAlmostEqual(events.loc[0, 'opening_duration_s'], .2)
+        duration = events.at[0, 'opening_duration_s']
+        assert isinstance(duration, float)
+        self.assertAlmostEqual(duration, .2)
         self.assertTrue(pd.isna(events.loc[1, 'opening_start_s']))
         samples = pd.read_csv(self.path.parent / 'opening_progress_samples.csv')
         self.assertEqual(set(samples['boundary']), {'start', 'complete'})
@@ -361,9 +384,7 @@ class ExtendedFeaturesTest(unittest.TestCase):
 
 
 
-class ReleaseFeaturesTest(unittest.TestCase):
-    setUp = ExtendedFeaturesTest.setUp
-    extract = ExtendedFeaturesTest.extract
+class ReleaseFeaturesTest(OpeningFixture):
     def test_release_features_have_known_values_and_independent_groups(self):
         t = self.df.timestamp.to_numpy()
         for source in ('action', 'state'):

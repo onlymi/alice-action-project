@@ -1,4 +1,3 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,9 +5,10 @@ from unittest.mock import patch
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from training import runner
 from training.nested_cv.runner import run_nested_cv
+
+from .fixtures import development_folds, synthetic_features
 
 
 class NestedCVTest(unittest.TestCase):
@@ -19,9 +19,14 @@ class NestedCVTest(unittest.TestCase):
                     'models': {'lda': {'name': 'lda', 'parameters': {}},
                                'tree': {'name': 'decision_tree', 'parameters': {'max_depth': 2}}}}
         original_features = runner.ACTIVE_FEATURE_NAMES
-        with tempfile.TemporaryDirectory() as directory, \
-                patch('training.nested_cv.runner.nested_settings', return_value=settings), \
-                patch.object(runner, 'OUTPUT_ROOT', Path(directory)):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch('training.nested_cv.runner.nested_settings', return_value=settings),
+            patch.object(runner, 'OUTPUT_ROOT', Path(directory)),
+            patch.object(runner, 'SPLIT_DIR', Path(directory) / 'splits'),
+            patch.object(runner, 'load_dataset', side_effect=synthetic_features),
+        ):
+            development_folds(runner.SPLIT_DIR, n_fail=17, n_success=23, n_splits=5)
             self.assertEqual(run_nested_cv(runner), 0)
             out = next((Path(directory) / 'nested_cv').iterdir())
             self.assertEqual(len(pd.read_csv(out / 'inner_candidates.csv')), 10)

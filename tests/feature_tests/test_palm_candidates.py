@@ -1,5 +1,3 @@
-import sys
-from pathlib import Path
 from dataclasses import replace
 from unittest.mock import patch
 import unittest
@@ -7,14 +5,12 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.extractor import extract_episode_features
 from features.motion.palm import path_efficiency, progress_dispersion_mean
-import test_extended_features as fixtures
+from .test_extended_features import OpeningFixture
 
 
-class PalmCandidatesTest(unittest.TestCase):
-    setUp = fixtures.ExtendedFeaturesTest.setUp
+class PalmCandidatesTest(OpeningFixture):
 
     def test_path_straight_return_and_turn(self):
         times = np.array([0., .4, 1.])

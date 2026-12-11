@@ -1,9 +1,6 @@
 """데이터 이동 이후 기존 결과 경로와 데이터셋 구분을 검증합니다."""
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from experiment.paths import PROJECT_ROOT, resolve_episode_path, episode_comparison_id
 
 

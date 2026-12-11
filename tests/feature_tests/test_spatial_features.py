@@ -1,11 +1,9 @@
-import sys
 import tempfile
 from pathlib import Path
 from dataclasses import replace
 import unittest
 import numpy as np
 import pandas as pd
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from robot.kinematics import forward_positions
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features

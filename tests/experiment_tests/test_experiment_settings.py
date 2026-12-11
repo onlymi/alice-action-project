@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from tests import ROOT
+
 from experiment.settings import read_settings, validate_value
 
-ROOT = Path(__file__).resolve().parents[1]
 
 
 class ExperimentSettingsTest(unittest.TestCase):
@@ -32,7 +32,7 @@ class ExperimentSettingsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'experiment.json'
             for features in (None, [], ['   ']):
-                config = {'model': {'name': 'lda'}}
+                config: dict[str, object] = {'model': {'name': 'lda'}}
                 if features is not None:
                     config['feature_names'] = features
                 path.write_text(json.dumps(config))
@@ -50,7 +50,6 @@ class ExperimentSettingsTest(unittest.TestCase):
             path.write_text('{"feature_names": ["statistics"]}')
             result = subprocess.run([sys.executable, '-c', '''
 import sys
-sys.path.insert(0, 'src')
 from training import runner as b
 from training import cli
 from unittest.mock import patch
@@ -89,7 +88,6 @@ with patch.object(cli, 'model_metadata', side_effect=RuntimeError('selected')) a
             path.write_text(json.dumps(config))
             result = subprocess.run([sys.executable, '-c', '''
 import sys
-sys.path.insert(0, 'src')
 from training import runner as b
 from training import cli
 from comparison.config import FEATURE_GROUPS, MODEL_VARIANTS

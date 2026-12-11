@@ -1,4 +1,3 @@
-import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,7 +6,6 @@ from unittest.mock import patch
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
 from features.motion.phase_features import HAND_SUFFIXES, phase_features, post_release_angular_speed
 from features.motion.phases import _smooth, estimate_phases

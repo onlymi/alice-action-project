@@ -1,21 +1,17 @@
-import sys
 import unittest
-from pathlib import Path
 from dataclasses import replace
 from unittest.mock import patch
 
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features
 from features.motion.palm import midpoint_spread, motion_onset
-import test_extended_features as fixtures
+from .test_extended_features import OpeningFixture
 
 
-class PalmFeaturesTest(unittest.TestCase):
-    setUp = fixtures.ExtendedFeaturesTest.setUp
+class PalmFeaturesTest(OpeningFixture):
 
     def test_fk_features_through_extractor(self):
         t = self.df.timestamp.to_numpy()
@@ -63,7 +59,9 @@ class PalmFeaturesTest(unittest.TestCase):
                          palm_motion_speed_threshold_m_s=.05, palm_motion_hold_seconds=.2)
         for onset in (.8, 1.4):
             palm = np.column_stack((.1*np.maximum(t-onset, 0), t*0, t*0))
-            self.assertAlmostEqual(motion_onset(t, palm, 1, 1.2, config), onset-1.2)
+            delay = motion_onset(t, palm, 1, 1.2, config)
+            assert delay is not None
+            self.assertAlmostEqual(delay, onset-1.2)
         self.assertIsNone(motion_onset(t, np.zeros((31, 3)), 1, 1.2, config))
         self.assertIsNone(motion_onset(t, np.column_stack((t, t*0, t*0)), 1, 1.2, config))
         with self.assertRaisesRegex(ValueError, '지정'):

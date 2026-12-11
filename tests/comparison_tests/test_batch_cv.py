@@ -1,4 +1,3 @@
-import sys
 import json
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -9,7 +8,6 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from training import runner as baseline
 from comparison.runner import experiment_settings, run_batch_cv, select_entries
 from models import ModelConfig, create_model

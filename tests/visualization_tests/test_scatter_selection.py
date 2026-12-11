@@ -1,13 +1,12 @@
+import sys
 """산점도의 명시적 config 선택과 CLI 우선순위 검사."""
 import json
 import os
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from visualization import scatter
 
 

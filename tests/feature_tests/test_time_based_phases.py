@@ -1,15 +1,14 @@
 """실제 시간 기반 보정·개방·단계 추정의 회귀 검증."""
-import sys
 from pathlib import Path
 from dataclasses import replace
 import tempfile
 from dataclasses import asdict
 import unittest
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from features.config import FeatureConfig
 from features.opening.events import detect_opening, resolve_opening_config
 from features.motion.phases import smooth_seconds, estimate_time_phases
@@ -18,8 +17,8 @@ from features.opening.diagnostics import save_opening_diagnostics
 
 
 class TimeBasedPhaseTest(unittest.TestCase):
-    def config(self, **overrides):
-        values = dict(source='state', position_unit='rad', finger_joint_suffixes=('hand_index',),
+    def config(self, **overrides: Any) -> FeatureConfig:
+        values: dict[str, Any] = dict(source='state', position_unit='rad', finger_joint_suffixes=('hand_index',),
                       closed_at_upper={'hand_index': True},
                       closed_positions={'hand_index': 1.}, open_positions={'hand_index': 0.})
         values.update(overrides)
@@ -67,6 +66,8 @@ class TimeBasedPhaseTest(unittest.TestCase):
         q = np.where((t<1)|((t>=3)&(t<4)),1.,0.)[:,None]
         first = detect_opening(t,q,self.config())
         last = detect_opening(t,q,self.config(opening_event_selection='last'))
+        assert first.start_time is not None
+        assert last.start_time is not None and last.complete_time is not None
         self.assertAlmostEqual(first.start_time,1.)
         self.assertAlmostEqual(last.start_time,4.)
         self.assertAlmostEqual(last.complete_time,4.)

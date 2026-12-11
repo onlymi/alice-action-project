@@ -1,6 +1,6 @@
-import sys
 from pathlib import Path
 import unittest
+from typing import Any, Literal
 import io
 import json
 import tempfile
@@ -8,7 +8,6 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 import numpy as np
 import pandas as pd
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from augmentation.config import AugmentationConfig
 from augmentation.transforms import augment_frame,smooth_noise,jitter_noise
 from features.config import FeatureConfig
@@ -43,10 +42,12 @@ class AugmentationTest(unittest.TestCase):
             self.assertEqual(len(set(read_paths)), 4)
             self.assertEqual(X.shape, (6, 1))
             np.testing.assert_array_equal(y, [0, 1, 0, 0, 1, 1])
-            for row in audit.itertuples():
-                saved = output / row.augmented_path
+            for relative_path, expected in audit[["augmented_path", "speed"]].itertuples(index=False, name=None):
+                assert isinstance(relative_path, str)
+                assert isinstance(expected, float)
+                saved = output / relative_path
                 self.assertIn(saved, read_paths)
-                self.assertAlmostEqual(pd.read_csv(saved)['state.l_wr_y'].iloc[0], row.speed)
+                self.assertAlmostEqual(pd.read_csv(saved)['state.l_wr_y'].iloc[0], expected)
             for path in paths:
                 pd.testing.assert_frame_equal(pd.read_csv(path), frame)
             temporary_output = root / 'no_saved_series'; temporary_output.mkdir()
@@ -63,9 +64,50 @@ class AugmentationTest(unittest.TestCase):
             temporary_audit = pd.read_csv(temporary_output / 'augmented_train_features.csv')
             self.assertTrue(temporary_audit.augmented_path.isna().all())
 
+    def test_augmented_copy_keeps_the_hand_selected_from_original_state(self):
+        from augmentation.training import augment_train
+        from working_hand import FINGERS
+
+        config = FeatureConfig(hand="auto", source="state", position_unit="rad")
+        original = pd.DataFrame({
+            **{f"state.l_{finger}": [0.0, 1.0] for finger in FINGERS},
+            **{f"state.r_{finger}": [0.0, 2.0] for finger in FINGERS},
+        })
+
+        def transform(frame, selected, augmentation, rng):
+            self.assertEqual(selected.hand, "right")
+            self.assertEqual(selected.source, "state")
+            # 증강 후 다시 판정한다면 왼손이 선택될 입력을 만듭니다.
+            changed = frame.copy()
+            for finger in FINGERS:
+                changed[f"state.l_{finger}"] *= 3
+            return changed
+
+        def extract(path, selected, feature_names):
+            self.assertEqual(selected.hand, "right")
+            self.assertEqual(tuple(feature_names), ("speed",))
+            return {"speed": 1.0}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "episode.csv"
+            original.to_csv(path, index=False)
+            manifest = pd.DataFrame({"path": [str(path)], "label": [0]})
+            with (
+                patch("augmentation.training.augment_frame", side_effect=transform),
+                patch("augmentation.training.extract_episode_features", side_effect=extract),
+            ):
+                X, _ = augment_train(manifest, np.zeros((1, 1)), np.array([0]), config,
+                                     ("speed",), AugmentationConfig(copies_per_original=1), 1, root)
+            np.testing.assert_array_equal(X[:, 0], [0.0, 1.0])
+            pd.testing.assert_frame_equal(pd.read_csv(path), original)
+
     def test_settings_output_includes_augmentation_values_and_scope(self):
         from training import runner
-        for enabled, method in ((False, "smooth"), (True, "smooth"), (True, "jittering")):
+        settings: tuple[tuple[bool, Literal["smooth", "jittering"]], ...] = (
+            (False, "smooth"), (True, "smooth"), (True, "jittering"),
+        )
+        for enabled, method in settings:
             config = AugmentationConfig(enabled=enabled, method=method, amplitude_rad=.003,
                                         knot_spacing_seconds=.7, copies_per_original=2, seed=123)
             output = io.StringIO()
@@ -149,9 +191,10 @@ class AugmentationTest(unittest.TestCase):
             np.testing.assert_array_equal(result[f'state.r_{joint}'], frame[f'state.r_{joint}'])
 
     def test_bad_parameters_rejected(self):
-        for params in ({'amplitude_rad':0},{'knot_spacing_seconds':float('nan')},
+        invalid: tuple[dict[str, Any], ...] = ({'amplitude_rad':0},{'knot_spacing_seconds':float('nan')},
                        {'copies_per_original':0},{'seed':-1},{'enabled':'true'},
-                       {'save_timeseries': 'false'}, {'include_fingers': 'true'}, {'method': 'unknown'}, {'method': None}):
+                       {'save_timeseries': 'false'}, {'include_fingers': 'true'}, {'method': 'unknown'}, {'method': None})
+        for params in invalid:
             with self.subTest(params=params),self.assertRaises(ValueError):AugmentationConfig(**params)
 
     def test_finger_option_changes_only_configured_hand_and_preserves_channel_difference(self):

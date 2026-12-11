@@ -6,13 +6,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from typing import Any
 from dataclasses import replace
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'src'))
+from tests import ROOT
+
 from experiment.dataset import DatasetConfig
 from features.config import FeatureConfig
 from features.episode import load_episode, read_joint_frame
@@ -23,8 +24,11 @@ from augmentation.config import AugmentationConfig
 
 class DatasetProfilesTest(unittest.TestCase):
     def test_dataset_rejects_legacy_path_collision_and_bad_counts(self):
-        for args in ({'name':'data2'}, {'n_splits':True}, {'seed':-1},
-                     {'test_counts':{'success':27,'fail':21}}, {'raw_dir':'data/splits'}):
+        invalid: tuple[dict[str, Any], ...] = (
+            {'name':'data2'}, {'n_splits':True}, {'seed':-1},
+            {'test_counts':{'success':27,'fail':21}}, {'raw_dir':'data/splits'},
+        )
+        for args in invalid:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 DatasetConfig(**args)
         self.assertEqual(DatasetConfig().development_counts, {0:17,1:23})
@@ -55,9 +59,12 @@ class DatasetProfilesTest(unittest.TestCase):
                 read_joint_frame(path,cfg)
 
     def test_bad_mapping_or_unknown_statistics_joint_fails(self):
-        for kwargs in ({'column_mapping':{'state.r_sh_p':''}},
-                       {'column_mapping':{'state.r_sh_p':'x','state.r_sh_r':'x'}},
-                       {'statistics_joint_suffixes':('missing',)}):
+        invalid: tuple[dict[str, Any], ...] = (
+            {'column_mapping':{'state.r_sh_p':''}},
+            {'column_mapping':{'state.r_sh_p':'x','state.r_sh_r':'x'}},
+            {'statistics_joint_suffixes':('missing',)},
+        )
+        for kwargs in invalid:
             with self.assertRaises(ValueError):FeatureConfig(**kwargs)
 
     def test_data2_empty_choices_fail_before_training(self):
@@ -105,14 +112,33 @@ class DatasetProfilesTest(unittest.TestCase):
             self.assertEqual(len(pd.read_csv(cv/'oof_predictions.csv')),12)
             self.assertEqual(len(pd.read_csv(cv/'cv_metrics.csv')),4)
             self.assertEqual(len(pd.read_csv(cv/'fold_1/valid_features.csv')),3)
+            cv_eval=json.loads((cv/'evaluation_config.json').read_text())
+            self.assertEqual((cv_eval['evaluation_split'], cv_eval['model_source'], cv_eval['evaluated_episodes']),
+                             ('development_oof', 'fold_refit', 12))
+            run(['src/train_baseline.py','test'])
+            test=next(out.glob('statistics/*/decision_tree/test_*'))
+            test_eval=json.loads((test/'evaluation_config.json').read_text())
+            self.assertEqual((test_eval['evaluation_split'], test_eval['model_source'], test_eval['evaluated_episodes']),
+                             ('fixed_test', 'development_refit', 4))
+            self.assertTrue(test_eval['retrained'])
             run(['src/train_baseline.py','batch-cv'])
             batch=next((out/'batch_cv').iterdir())
             self.assertEqual(pd.read_csv(batch/'summary.csv').status.tolist(),['success'])
+            batch_eval=json.loads((batch/'arms/tree/evaluation_config.json').read_text())
+            self.assertEqual(batch_eval['evaluation_split'], 'development_oof')
             run(['src/train_baseline.py','nested-cv'])
             nested=next((out/'nested_cv').iterdir())
             self.assertEqual(len(pd.read_csv(nested/'oof_predictions.csv')),12)
+            nested_eval=json.loads((nested/'evaluation_config.json').read_text())
+            self.assertEqual((nested_eval['protocol'], nested_eval['evaluation_split'], nested_eval['model_source']),
+                             ('nested-cv', 'development_oof', 'outer_fold_refit'))
             run(['src/train_baseline.py','saved-test','--model-file',str(nested/'final/model.joblib')])
-            self.assertTrue(list((nested/'final').glob('saved_test_*/test_metrics.csv')))
+            saved=next((nested/'final').glob('saved_test_*'))
+            self.assertTrue((saved/'test_metrics.csv').is_file())
+            saved_eval=json.loads((saved/'evaluation_config.json').read_text())
+            self.assertEqual((saved_eval['evaluation_split'], saved_eval['model_source'], saved_eval['evaluated_episodes']),
+                             ('fixed_test', 'saved_model', 4))
+            self.assertFalse(saved_eval['retrained'])
 
 
 if __name__=='__main__':unittest.main()

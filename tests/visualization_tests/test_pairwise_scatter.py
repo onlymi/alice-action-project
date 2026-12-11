@@ -1,13 +1,11 @@
 import json
 from pathlib import Path
 import re
-import sys
 import tempfile
 import unittest
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from visualization.pairwise import feature_columns, choose_features, save_pairwise_reports
 from visualization.scatter import load_points
 
