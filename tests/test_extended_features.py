@@ -252,6 +252,96 @@ class ExtendedFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '컬럼'):
             self.extract(('tracking_error_mae',))
 
+    def test_single_source_accepts_matching_feature_prefix(self):
+        base = 'pre_opening_arm_speed'
+        for source, other in (('state', 'action'), ('action', 'state')):
+            with self.subTest(source=source):
+                config = replace(self.config, source=source)
+                name = f'{source}__{base}'
+                actual = extract_episode_features(self.path, config, feature_names=(name,))
+                self.assertAlmostEqual(actual[name], 2.0)
+                with self.assertRaisesRegex(ValueError, '입력이 다릅니다'):
+                    extract_episode_features(self.path, config, feature_names=(f'{other}__{base}',))
+
+    def test_opening_diagnostics_saves_success_and_missing_start(self):
+        from features.opening_diagnostics import save_opening_diagnostics
+
+        incomplete_path = self.path.with_name('unopened.csv')
+        for suffix in self.config.finger_joint_suffixes:
+            self.df[f'state.l_{suffix}'] = 0
+        self.df.to_csv(incomplete_path, index=False)
+        manifest = pd.DataFrame({'path': [self.path, incomplete_path], 'label': [1, 0]})
+        save_opening_diagnostics({'development': manifest}, replace(self.config, source='both'), self.path.parent)
+        events = pd.read_csv(self.path.parent / 'opening_events.csv')
+        self.assertEqual(events['status'].tolist(), ['completed', 'start_not_found'])
+        self.assertEqual(events['opening_source'].tolist(), ['state', 'state'])
+        self.assertAlmostEqual(events.loc[0, 'opening_duration_s'], .2)
+        self.assertTrue(pd.isna(events.loc[1, 'opening_start_s']))
+        samples = pd.read_csv(self.path.parent / 'opening_progress_samples.csv')
+        self.assertEqual(set(samples['boundary']), {'start', 'complete'})
+        self.assertEqual(set(samples['path']), {str(self.path)})
+        self.assertTrue((samples['relative_to_boundary_s'].abs() <= .25).all())
+        crossings = pd.read_csv(self.path.parent / 'opening_finger_crossings.csv')
+        completed = crossings.loc[crossings['status'].eq('completed')]
+        np.testing.assert_allclose(completed['onset_s'], 1.0)
+        np.testing.assert_allclose(completed['first_complete_s'], 1.2)
+        np.testing.assert_allclose(completed['held_complete_s'], 1.2)
+        self.assertTrue(crossings.loc[crossings['status'].eq('start_not_found'), 'onset_s'].isna().all())
+        wrist = pd.read_csv(self.path.parent / 'opening_wrist_angle_changes.csv')
+        self.assertEqual(set(wrist['joint']), set(self.config.wrist_joint_suffixes))
+        np.testing.assert_allclose(wrist['during_change'], .4)
+        np.testing.assert_allclose(wrist['post_change'], .5)
+
+    def test_post_opening_wrist_angle_change_is_signed_and_interpolated(self):
+        self.df['state.l_wr_r'] = -2 * self.df['timestamp']
+        self.df.to_csv(self.path, index=False)
+        names = ('state__post_opening_wrist_angle_change_025s__wr_r',
+                 'state__post_opening_wrist_angle_change_025s__wr_y')
+        config = replace(self.config, source='both', post_opening_window_seconds=.5)
+        result = extract_episode_features(self.path, config, feature_names=names)
+        np.testing.assert_allclose(list(result.values()), [-.5, .5])
+        configured = tuple(name.replace('_025s__', '__') for name in names)
+        config = replace(config, post_opening_wrist_angle_change_window_seconds=.15)
+        result = extract_episode_features(self.path, config, feature_names=(*configured, *names))
+        np.testing.assert_allclose(list(result.values()), [-.3, .3, -.5, .5])
+        with self.assertRaisesRegex(ValueError, 'post_opening_wrist_angle_change_window_seconds'):
+            replace(config, post_opening_wrist_angle_change_window_seconds=0)
+
+    def test_pre_opening_tracking_error_uses_arm_and_excludes_opening_start(self):
+        t = self.df['timestamp']
+        for suffix in self.config.arm_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = self.df[f'state.l_{suffix}'] + np.where(
+                (t >= .5) & (t < 1), np.where(t == .5, -.7, .2), 1.5
+            )
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, post_velocity_group='arm', source='state')
+        names = ('pre_opening_tracking_error_mae', 'pre_opening_tracking_error_max_abs', 'tracking_error_mae')
+        result = extract_episode_features(self.path, config, feature_names=names)
+        np.testing.assert_allclose(list(result.values()), [.3, .7, 1.5])
+
+    def test_both_sources_use_state_opening_and_keep_tracking_error_once(self):
+        t = self.df['timestamp']
+        for suffix in self.config.finger_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = 0.0
+        for suffix in self.config.arm_joint_suffixes:
+            self.df[f'action.l_{suffix}'] = 4 * t
+        self.df.to_csv(self.path, index=False)
+        config = replace(self.config, source='both', post_velocity_group='arm')
+        names = ('opening_duration_s', 'pre_opening_arm_speed', 'tracking_error_mae')
+        actual = extract_episode_features(self.path, config, feature_names=names)
+        self.assertEqual(tuple(actual), ('opening_duration_s', 'state__pre_opening_arm_speed',
+                                         'action__pre_opening_arm_speed', 'tracking_error_mae'))
+        np.testing.assert_allclose(list(actual.values()), [.2, 2, 4, 2.2])
+        self.assertEqual(extract_episode_features(self.path, config, feature_names=tuple(actual)), actual)
+        mixed = ('action__pre_opening_arm_speed', 'post_opening_arm_speed', 'tracking_error_mae')
+        selected = extract_episode_features(self.path, config, feature_names=mixed)
+        self.assertEqual(tuple(selected), ('action__pre_opening_arm_speed', 'state__post_opening_arm_speed',
+                                           'action__post_opening_arm_speed', 'tracking_error_mae'))
+        np.testing.assert_allclose(list(selected.values()), [4, 2, 4, 2.2])
+        with self.assertRaisesRegex(ValueError, '중복'):
+            extract_episode_features(self.path, config,
+                                     feature_names=('pre_opening_arm_speed', 'state__pre_opening_arm_speed'))
+
     def test_missing_threshold_and_insufficient_window(self):
         with self.assertRaisesRegex(ValueError, 'still_speed_threshold'):
             extract_episode_features(self.path, replace(self.config, still_speed_threshold=None),

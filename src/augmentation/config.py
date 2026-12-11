@@ -1,5 +1,6 @@
 """Train 전용 시계열 증강 설정. 생략하면 비활성입니다."""
 from dataclasses import dataclass
+from typing import Literal
 import math
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -15,8 +16,11 @@ class AugmentationConfig:
     amplitude_rad: float = 0.005
     knot_spacing_seconds: float = 0.5
     seed: int = 42
+    method: Literal["smooth", "jittering"] = "smooth"
 
     def __post_init__(self):
+        if self.method not in ("smooth", "jittering"):
+            raise ValueError('augmentation.method는 smooth 또는 jittering이어야 합니다.')
         if type(self.enabled) is not bool:
             raise ValueError('augmentation.enabled는 bool이어야 합니다.')
         if type(self.save_timeseries) is not bool:

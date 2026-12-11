@@ -14,7 +14,7 @@ def axis_rotation(axis, angle):
     return np.eye(3) + np.sin(angle)*skew + (1-np.cos(angle))*(skew@skew)
 
 
-def forward_positions(joint_values, target_link, *, reference_link='torso_link', urdf_path=URDF_PATH):
+def forward_transforms(joint_values, target_link, *, reference_link='torso_link', urdf_path=URDF_PATH):
     """joint_values={URDF 관절 이름: 길이 T 배열}. 경로의 가동 관절값을 모두 요구합니다."""
     joints = load_joint_info(Path(urdf_path))
     child_map = {joint.child_link: joint for joint in joints.values()}
@@ -52,4 +52,10 @@ def forward_positions(joint_values, target_link, *, reference_link='torso_link',
         else:
             raise ValueError(f'지원하지 않는 FK 관절 종류: {joint.joint_type}')
         transform = transform @ motion
-    return transform[:,:3,3]
+    return transform
+
+
+def forward_positions(joint_values, target_link, *, reference_link='torso_link', urdf_path=URDF_PATH):
+    """지정한 링크의 몸통 기준 위치를 반환합니다."""
+    return forward_transforms(joint_values, target_link, reference_link=reference_link,
+                              urdf_path=urdf_path)[:, :3, 3]

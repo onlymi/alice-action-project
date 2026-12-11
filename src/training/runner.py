@@ -17,6 +17,8 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from features.config import FEATURE_NAMES, FEATURE_CONFIG
+from features.episode import read_joint_frame
+from features.inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
 from models import MODEL_CONFIG, create_model, model_metadata
 from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
 
@@ -25,10 +27,13 @@ from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_position
 # 1. 프로젝트 경로와 설정
 # ============================================================
 
-from experiment.paths import PROJECT_ROOT
+from experiment.paths import PROJECT_ROOT, resolve_episode_path
 
-SPLIT_DIR = PROJECT_ROOT / "data" / "splits"
-OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "baseline"
+from experiment.dataset import read_dataset_config
+
+DATASET_CONFIG = read_dataset_config()
+SPLIT_DIR = DATASET_CONFIG.split_path
+OUTPUT_ROOT = DATASET_CONFIG.output_path
 
 PATH_COLUMN = "path"
 LABEL_COLUMN = "label"
@@ -48,19 +53,20 @@ FEATURE_VERSION = (
     else "statistics_v1"
 )
 
-# 한쪽 관절 13개
-STAT_JOINT_SUFFIXES = JOINT_SUFFIXES
+# 통계 모드에서 선택한 한쪽 관절 목록
+STAT_JOINT_SUFFIXES = FEATURE_CONFIG.statistics_joint_suffixes
 
-# 좌우 관절 전체 26개
+# 선택 관절을 좌우·입력 source별로 확장
 STAT_JOINT_COLUMNS = tuple(
-    f"{FEATURE_CONFIG.source}.{side}_{suffix}"
+    f"{source}.{side}_{suffix}"
+    for source in (SOURCES if FEATURE_CONFIG.source == "both" else (FEATURE_CONFIG.source,))
     for side in ("l", "r")
     for suffix in STAT_JOINT_SUFFIXES
 )
 
 # 실제 학습에 사용할 특징 이름과 순서
 ACTIVE_FEATURE_NAMES = (
-    tuple(FEATURE_NAMES)
+    active_motion_feature_names(FEATURE_NAMES, FEATURE_CONFIG.source)
     if USE_CUSTOM_FEATURES
     else tuple(
         f"{statistic}__{column}"
@@ -109,7 +115,7 @@ class Tee:
 def validate_feature_settings() -> None:
     """특징 이름과 선택한 모드의 설정을 검사합니다."""
     if not ACTIVE_FEATURE_NAMES:
-        raise ValueError("feature_names가 비어 있습니다. 특징을 선택하세요. experiment.local.json의 feature_names를 지정하세요.")
+        raise ValueError("feature_names가 비어 있습니다. 특징을 선택하세요. 선택한 실험 JSON의 feature_names를 지정하세요.")
 
     if any(
         not isinstance(name, str) or not name.strip()
@@ -141,7 +147,20 @@ def validate_feature_settings() -> None:
 
     # 통계 모드에서는 개방 기준값을 검사하지 않습니다.
     if USE_CUSTOM_FEATURES:
-        FEATURE_CONFIG.validate_feature_selection(ACTIVE_FEATURE_NAMES)
+        if FEATURE_CONFIG.source == "both":
+            selections = [split_motion_feature_name(name) for name in ACTIVE_FEATURE_NAMES]
+            base_names = {name for _, name in selections}
+            if "statistics" in base_names or reserved_names.intersection(base_names):
+                raise ValueError("통계 특징은 단독으로 선택하고 결과 저장용 이름은 사용하지 마세요.")
+            for source in SOURCES:
+                names = tuple(name for selected, name in selections if (selected or "state") == source)
+                if names:
+                    FEATURE_CONFIG.validate_feature_selection(names)
+        else:
+            names = single_source_motion_feature_names(ACTIVE_FEATURE_NAMES, FEATURE_CONFIG.source)
+            if "statistics" in names or reserved_names.intersection(names):
+                raise ValueError("통계 특징은 단독으로 선택하고 결과 저장용 이름은 사용하지 마세요.")
+            FEATURE_CONFIG.validate_feature_selection(names)
         FEATURE_CONFIG.validate_opening_calibration()
 
 
@@ -187,9 +206,11 @@ def read_manifest(path: Path) -> pd.DataFrame:
         if not episode_path.is_absolute():
             episode_path = PROJECT_ROOT / episode_path
 
-        return str(episode_path.resolve())
+        return str(resolve_episode_path(episode_path))
 
     df[PATH_COLUMN] = df[PATH_COLUMN].map(resolve_path)
+    if DATASET_CONFIG.name != 'data1' and any(not Path(p).is_relative_to(DATASET_CONFIG.raw_path) for p in df[PATH_COLUMN]):
+        raise ValueError('선택한 데이터셋 원본 경로 밖의 에피소드가 manifest에 있습니다.')
 
     if df[PATH_COLUMN].duplicated().any():
         raise ValueError(
@@ -241,15 +262,12 @@ def extract_statistical_features(
     path: Path,
 ) -> dict[str, float]:
     """
-    좌우 관절 26개에서 통계 특징 104개를 계산합니다.
+    설정된 좌우 관절에서 mean/std/min/max를 계산합니다.
 
     순서:
-    - 평균 26개
-    - 표준편차 26개
-    - 최솟값 26개
-    - 최댓값 26개
+    각 통계는 STAT_JOINT_COLUMNS 순서를 따릅니다.
     """
-    df = pd.read_csv(path)
+    df = read_joint_frame(path, FEATURE_CONFIG)
 
     missing = [
         column
@@ -549,7 +567,7 @@ def run_cv(output_dir: Path) -> None:
 
     validate_class_counts(
         development,
-        expected={0: 17, 1: 23},
+        expected=DATASET_CONFIG.development_counts,
         name="Development",
     )
 
@@ -562,7 +580,7 @@ def run_cv(output_dir: Path) -> None:
     all_valid_paths: list[str] = []
 
     # 학습 전에 모든 Fold의 분할을 검사합니다.
-    for fold in range(1, 6):
+    for fold in range(1, DATASET_CONFIG.n_splits + 1):
         fold_dir = SPLIT_DIR / f"fold_{fold}"
 
         train = read_manifest(fold_dir / "train.csv")
@@ -587,10 +605,10 @@ def run_cv(output_dir: Path) -> None:
                 "경로나 라벨과 다릅니다."
             )
 
-        if len(train) != 32 or len(valid) != 8:
+        if len(valid) not in DATASET_CONFIG.valid_sizes or len(train)+len(valid) != len(development):
             raise ValueError(
                 f"Fold {fold}: "
-                "Train=32개, Valid=8개여야 합니다."
+                f"Development={len(development)}개와 {DATASET_CONFIG.n_splits}-fold에 맞는 Train/Valid가 필요합니다."
             )
 
         if set(train[LABEL_COLUMN]) != {0, 1}:
@@ -622,6 +640,10 @@ def run_cv(output_dir: Path) -> None:
 
     fold_scores: list[dict[str, int | float]] = []
     oof_results: list[pd.DataFrame] = []
+
+    if USE_CUSTOM_FEATURES:
+        from features.opening_diagnostics import save_opening_diagnostics
+        save_opening_diagnostics({"development": development}, FEATURE_CONFIG, output_dir)
 
     for fold, train, valid in folds:
         X_train, y_train = load_dataset(train)
@@ -703,7 +725,7 @@ def run_cv(output_dir: Path) -> None:
         ignore_index=True,
     )
 
-    print("\n[5-fold 평균 ± 표본 표준편차]")
+    print(f"\n[{DATASET_CONFIG.n_splits}-fold 평균 ± 표본 표준편차]")
 
     for name in METRIC_NAMES:
         values = np.asarray(scores[name], dtype=float)
@@ -763,13 +785,13 @@ def run_final_test(output_dir: Path) -> None:
 
     validate_class_counts(
         development,
-        expected={0: 17, 1: 23},
+        expected=DATASET_CONFIG.development_counts,
         name="Development",
     )
 
     validate_class_counts(
         test,
-        expected={0: 4, 1: 4},
+        expected=DATASET_CONFIG.test_label_counts,
         name="Test",
     )
 
@@ -780,6 +802,10 @@ def run_final_test(output_dir: Path) -> None:
         raise ValueError(
             "Development와 Test가 겹칩니다."
         )
+
+    if USE_CUSTOM_FEATURES:
+        from features.opening_diagnostics import save_opening_diagnostics
+        save_opening_diagnostics({"development": development, "test": test}, FEATURE_CONFIG, output_dir)
 
     X_dev, y_dev = load_dataset(development)
     X_test, y_test = load_dataset(test)
@@ -801,10 +827,11 @@ def run_final_test(output_dir: Path) -> None:
 
     model = make_model()
 
-    # Development 40개 전체로 최종 학습합니다.
+    development.to_csv(output_dir / "development_manifest.csv", index=False)
+    # 선택한 Development 전체로 최종 학습합니다.
     model.fit(X_dev, y_dev)
 
-    # 고정 Test 8개를 평가합니다.
+    # 선택한 데이터셋의 고정 Test를 평가합니다.
     prediction = predict_labels(model, X_test)
 
     from visualization.kmeans import save_kmeans_visualization
@@ -826,6 +853,14 @@ def run_final_test(output_dir: Path) -> None:
 
     result = make_feature_table(test, X_test)
     result["prediction"] = prediction
+    if "dataset" in test.columns:
+        result["dataset"] = test["dataset"].to_numpy()
+        domain_metrics = []
+        for dataset, group in result.groupby("dataset"):
+            scores = evaluate(f"Test {dataset}", group[LABEL_COLUMN].to_numpy(),
+                              group["prediction"].to_numpy())
+            domain_metrics.append({"dataset": dataset, "episodes": len(group), **scores})
+        pd.DataFrame(domain_metrics).to_csv(output_dir / "test_metrics_by_dataset.csv", index=False)
 
     result.to_csv(
         output_dir / "test_predictions.csv",
@@ -836,6 +871,7 @@ def run_final_test(output_dir: Path) -> None:
         {
             "model": model,
             "model_config": model_metadata(MODEL_CONFIG),
+            "dataset": asdict(DATASET_CONFIG),
             "feature_mode": FEATURE_MODE,
             "feature_names": list(ACTIVE_FEATURE_NAMES),
             "stat_joint_columns": (
@@ -866,6 +902,7 @@ def run_final_test(output_dir: Path) -> None:
 def print_experiment_settings() -> None:
     from augmentation.config import read_augmentation
 
+    print(f"데이터셋: {DATASET_CONFIG.name} / 분할: {SPLIT_DIR} / 출력: {OUTPUT_ROOT}")
     print(f"모델: {MODEL_CONFIG.name}")
     print("모델 메타데이터:")
     print(json.dumps(model_metadata(MODEL_CONFIG), ensure_ascii=False, indent=2))
@@ -879,14 +916,17 @@ def print_experiment_settings() -> None:
     if augmentation.enabled:
         print("적용 범위: 각 Fold Train만 증강, 원본 유지 / Valid 원본 유지")
         parts = '손목·팔·설정된 손가락' if augmentation.include_fingers else '손목·팔'
-        print(f"변형: 선택한 손의 {parts}에 부드러운 잡음, action/state 동일 적용 / timestamp 유지")
+        noise_label = "프레임별 독립 균등 잡음 (Jittering)" if augmentation.method == "jittering" else "부드러운 잡음"
+        print(f"변형: 선택한 손의 {parts}에 {noise_label}, action/state 동일 적용 / timestamp 유지")
         if augmentation.include_fingers:
             print('손가락 변형 후 개방 시작·완료를 다시 검출합니다. 관찰 구간 변경으로 추종 오차 특징도 달라질 수 있습니다.')
         else:
             print('손가락 유지: 개방 검출 시점 유지')
+        spacing_label = ("프레임마다 독립 표본, knot_spacing_seconds 미사용" if augmentation.method == "jittering"
+                         else f"기준점 간격 {augmentation.knot_spacing_seconds}초")
         print(f"원본당 증강 {augmentation.copies_per_original}개 / "
               f"위치 잡음 상한 ±{augmentation.amplitude_rad} rad / "
-              f"기준점 간격 {augmentation.knot_spacing_seconds}초 / seed={augmentation.seed}")
+              f"{spacing_label} / seed={augmentation.seed}")
     else:
         print("증강: 비활성 (원본만 학습)")
 

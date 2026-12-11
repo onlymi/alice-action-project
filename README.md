@@ -2,7 +2,7 @@
 
 소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
 
-실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/local_experiment_config.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
+실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/experiment_guide.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
 ### 추가 동작 특징 선택
 
 실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다. 개방 시작 전 → 시작 시점 → 개방 중 → 완료 시점 → 완료 후 순서이며, 전후 전체·작업 단계 특징은 마지막에 모았습니다.
@@ -11,6 +11,13 @@
 
 ```python
 FEATURE_NAMES = (
+    # 자동 단계별 특징
+    "approach_tracking_error_std",  # 접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad
+    "grasp_lift_thumb_finger_gap_mean",  # 잡기·들기에서 엄지 2관절 절댓값 평균 - 네 손가락 절댓값 평균, rad
+    "lift_hand_closure_slope",  # 들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s
+    "post_release_palm_angular_speed_max",  # 닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s
+    "transport_palm_y_velocity_mean",  # carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s
+
     # 개방 시작 전
     "pre_opening_wrist_speed",  # 개방 시작 직전 손목 속력
     "pre_opening_arm_speed",  # 개방 시작 직전 팔 속력
@@ -21,12 +28,16 @@ FEATURE_NAMES = (
     "pre_opening_mean_finger_speed__hand_pinky",  # 개방 직전 소지 평균 속력
     "pre_opening_mean_finger_speed__hand_ring",  # 개방 직전 약지 평균 속력
     "pre_opening_mean_finger_speed__hand_thumb_p",  # 개방 직전 엄지 굽힘 평균 속력
+    "pre_opening_low_wrist_motion_duration_s",  # 개방 전 마지막 낮은 손목 수평 이동 시간
+    "pre_opening_low_wrist_motion_to_opening_delay_s",  # 해당 이동 종료부터 개방 시작까지 걸린 시간
     "pre_opening_mean_finger_position__hand_index",  # 개방 직전 검지 평균 위치
     "pre_opening_mean_finger_position__hand_middle",  # 개방 직전 중지 평균 위치
     "pre_opening_mean_finger_position__hand_pinky",  # 개방 직전 소지 평균 위치
     "pre_opening_mean_finger_position__hand_ring",  # 개방 직전 약지 평균 위치
     "pre_opening_mean_finger_position__hand_thumb_p",  # 개방 직전 엄지 굽힘 관절 평균 위치
     "pre_opening_still_duration_s",  # 개방 직전 선택한 모든 관절이 정지 기준을 유지한 시간(초)
+    "pre_opening_tracking_error_mae",  # 개방 시작 전 명령 위치와 실제 위치의 평균 절댓값 오차
+    "pre_opening_tracking_error_max_abs",  # 개방 시작 전 명령 위치와 실제 위치의 최대 절댓값 오차
 
     "pre_opening_mean_abs_acceleration__arm",  # 개방 시작 직전 팔의 평균 절댓값 각가속도
     "pre_opening_max_abs_acceleration__arm",  # 개방 시작 직전 팔의 최대 절댓값 각가속도
@@ -89,6 +100,9 @@ FEATURE_NAMES = (
     "finger_completion_spread_s",  # 손가락별 개방 완료 시각의 최대 차이(초)
 
     # 개방 완료 후
+    "post_opening_wrist_angle_change__wr_r",  # 완료 후 설정 구간의 손목 roll 각도 변화
+    "post_opening_wrist_angle_change__wr_y",  # 완료 후 설정 구간의 손목 yaw 각도 변화
+    "post_opening_thumb_max_reversal",  # 개방 완료 후 엄지 굽힘 진행도의 최대 되닫힘 폭
     "post_opening_wrist_speed",  # 개방 완료 후 손목 3개 관절의 평균 절댓값 속도
     "post_opening_arm_speed",  # 개방 완료 후 어깨 3개·팔꿈치 1개 관절의 평균 절댓값 속도
     "post_opening_peak_wrist_speed",  # 개방 직후 짧은 구간 손목 최대 속력
@@ -117,6 +131,7 @@ FEATURE_NAMES = (
 | `pre_opening_mean_finger_position__hand_thumb_p` | 개방 시작 직전 설정한 시간 동안 엄지 굽힘 관절 위치의 시간 가중 평균. 위치의 부호 유지 |
 | `pre_opening_still_duration_s` | 시작 직전 모든 관절 속력이 기준 이하인 연속 구간 길이; 에피소드 시작까지 탐색 |
 | `tracking_error_mae` / `tracking_error_max_abs` | 개방 시작~완료 샘플에서 같은 관절의 action−state 절댓값 평균 / 최대 |
+| `pre_opening_tracking_error_mae` / `pre_opening_tracking_error_max_abs` | 개방 시작 직전 `pre_opening_window_seconds` 동안 같은 관절의 action−state 절댓값 평균 / 최대. 개방 시작 샘플은 제외하며 `post_velocity_group`으로 관절 부위를 선택 |
 | `opening_progress_reversal` | 개방 시작~완료 샘플에서 진행도 감소량의 합, 손가락 간 평균 |
 | `finger_completion_spread_s` | 시작 이후 손가락별 완료 기준·유지 시간을 처음 충족한 구간 시작 시각의 범위 |
 | `post_opening_wrist_speed` | 손가락 개방이 완료된 뒤 설정한 시간 동안 손목 관절 3개의 시간 가중 평균 절댓값 속도를 관절 간 평균 |
@@ -189,7 +204,7 @@ stage_names=("approach", "grasp", "lift", "release"),
 선택한 특징 수에 따라 결과를 분리합니다. 특징 수는 실제 모델 입력인 `ACTIVE_FEATURE_NAMES`의 길이입니다.
 
 ```text
-outputs/baseline/
+outputs/data1/baseline/
 ├── custom/
 │   ├── 1_features/
 │   │   └── lda/cv_실행시각/
@@ -221,13 +236,13 @@ outputs/baseline/
 
 `--model`을 생략하면 로컬 설정 파일의 이름·파라미터를 사용하고, 지정하면 해당 모델의 기본 파라미터를 사용합니다.
 단독 실행의 기본 모델은 없습니다. 로컬 모델이 없거나 이름이 비어 있으면 “모델을 선택하세요” 안내 후 학습 전에 종료합니다.
-결과는 `outputs/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
+결과는 `outputs/data1/baseline/{특징 모드}/{특징 수}_features/{모델명}/{실행 모드}_실행시각/`에 저장됩니다.
 실제 모델 설정은 `model_config.json`에 남깁니다.
 RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본값은 [모델 사용법](src/models/README.md)을 참고하세요.
 
 ## 특징 그룹 × 모델 일괄 CV
 
-설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/batch_cv_usage.md)을 참고하세요.
+설정 예시, 부분 실행, 결과 해석, 최종 Test 전환은 [일괄 CV 사용법](docs/experiment_guide.md)을 참고하세요.
 
 기존 `cv`·`test`와 별도로 `batch-cv` 모드를 사용합니다.
 `src/comparison/config.py`에서 `FEATURE_GROUPS`에 N개 특징 묶음,
@@ -250,7 +265,7 @@ RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본�
 모델 파라미터도 각 설정의 `parameters`에서 지정할 수 있습니다.
 빈 특징 목록·그룹은 오류입니다. 통계 특징 104개는 `["statistics"]`로 명시합니다.
 
-결과는 `outputs/baseline/batch_cv/실행시각/`에 저장됩니다.
+결과는 `outputs/data1/baseline/batch_cv/실행시각/`에 저장됩니다.
 
 - `comparison.md`: 지표별 비교 표, 특징 설명·계산 기준, 모델별 전체 적용 파라미터
 - `matrix_지표명.csv`: accuracy, balanced_accuracy, macro_f1, failure_recall 비교 표
@@ -269,12 +284,12 @@ RIPPER 실행, 로지스틱 회귀의 L1·Elastic Net 설정, 모델별 기본�
 ```
 
 `experiment.local.json`의 `scatter.group`·`scatter.model`로 선택한 결과의 모든 특징 쌍에 대해 성공·실패 분포와 오분류 강조 PDF를 만듭니다. 기본 선택은 없으며, 누락 시 안내 후 종료합니다.
-전체 특징 쌍은 페이지당 6개씩 PDF 두 개에 묶어 저장합니다. 입력 선택, 부분 특징 비교, 결과 파일과 해석은 [산점도 사용법](docs/feature_scatter_usage.md)을 참고하세요.
+전체 특징 쌍은 페이지당 6개씩 PDF 두 개에 묶어 저장합니다. 입력 선택, 부분 특징 비교, 결과 파일과 해석은 [산점도 사용법](docs/visualization_guide.md)을 참고하세요.
 
 ## K-means 군집 그림
 
 K-means 실행은 각 Fold에 Train·Valid 군집 분할, 군집 중심, 실제 라벨과 오류 그림을 자동 저장합니다.
-2·3개 군집 모두 지원합니다. [K-means 시각화 사용법](docs/kmeans_visualization.md)을 참고하세요.
+2·3개 군집 모두 지원합니다. [K-means 시각화 사용법](docs/visualization_guide.md)을 참고하세요.
 
 ## 라이브러리 버전 고정
 
@@ -441,3 +456,17 @@ python3.14 -m venv .venv
 [엄지 특징 사용법](docs/feature_guide.md#엄지-초기-열림되돌림상대-완료-시각)에 있습니다.
 
 개방 전 각가속도는 `pre_opening_window_seconds` 구간에서 관절 각속도가 얼마나 빠르게 변하는지를 나타냅니다. 평균 절댓값은 구간 전반의 변화 크기, 최대 절댓값은 가장 큰 변화를 나타냅니다. 관절각이 rad이면 단위는 rad/s²입니다. [계산 기준](docs/feature_guide.md#개방-시작-전-각가속도)
+
+중첩 교차검증은 `.venv/bin/python src/train_baseline.py nested-cv`로 실행합니다. 후보 설정과 결과 파일은 [중첩 CV 사용법](docs/experiment_guide.md)을 참고하세요.
+
+손바닥 기울기·개방 중 수직 속도·개방 후 수평 순변위·손가락 50% 개방 시차·손바닥 이동 시작 상대 시각 특징도 사용할 수 있습니다. 이름과 수식, 축 선택 및 검출 설정은 [특징 설명](src/features/README.md#손바닥-자세이동과-손가락-중간-개방-시차)에 정리했습니다.
+
+손바닥 이동 시작은 `palm_motion_onset_detected`와 `palm_motion_onset_relative_to_opening_complete_s`를 함께 선택합니다. 미검출은 `(0, 0)`, 완료와 동시 검출은 `(1, 0)`으로 구분합니다.
+
+추가 후보 `opening_palm_path_efficiency`, `pre_opening_tracking_error_slope`, `opening_finger_progress_dispersion_mean`, `post_opening_palm_tilt_range_rad`의 수식·부호·거의 정지한 경로 처리는 [특징 README](src/features/README.md)에 정리했습니다. 경로 효율을 선택할 때는 `palm_path_min_travel_m`도 지정하세요.
+
+증강은 `augmentation.method`로 `smooth`와 프레임별 독립 잡음 `jittering`을 선택할 수 있습니다. [증강 사용법](src/augmentation/README.md)에 강도·재현·저장 규칙을 정리했습니다.
+
+새 데이터는 `experiment.data2.local.json`으로 기존 실험과 분리해 사용할 수 있습니다. 입력 매핑·별도 분할·통계 특징 시작 방법은 [data2 사용법](docs/data2_guide.md)에 정리했습니다.
+
+원본은 `data/raw/data1/{fail,success,video}`와 `data/raw/data2/{fail,success,video}`로 분리합니다. [데이터 저장 구조](data/README.md)를 참고하세요.

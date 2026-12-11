@@ -3,7 +3,7 @@ import numpy as np
 from .events import calculate_opening_progress
 
 THUMB_FEATURES = {'thumb_initial_opening_duration_s', 'thumb_opening_max_reversal',
-                  'thumb_completion_delay_s'}
+                  'thumb_completion_delay_s', 'post_opening_thumb_max_reversal'}
 
 
 def first_held_completion(times, progress, threshold, hold):
@@ -42,6 +42,17 @@ def thumb_features(opening_episode, opening_config, start, complete, names):
         result['thumb_initial_opening_duration_s'] = float(t[i+ends[0]]-t[i])
     if 'thumb_opening_max_reversal' in names:
         result['thumb_opening_max_reversal'] = float(np.max(np.maximum.accumulate(r)-r))
+    if 'post_opening_thumb_max_reversal' in names:
+        end = complete + opening_config.post_opening_window_seconds
+        if end > times[-1] + 1e-9:
+            raise ValueError('엄지 완료 후 되닫힘의 관찰 구간 전체가 에피소드 안에 있어야 합니다.')
+        interior = thumb[(times > complete) & (times < end)]
+        post_progress = np.concatenate((
+            [np.interp(complete, times, thumb)], interior, [np.interp(end, times, thumb)],
+        ))
+        result['post_opening_thumb_max_reversal'] = float(
+            np.max(np.maximum.accumulate(post_progress) - post_progress)
+        )
     if 'thumb_completion_delay_s' in names:
         others = [j for j,s in enumerate(suffixes) if s!='hand_thumb_p']
         if not others:

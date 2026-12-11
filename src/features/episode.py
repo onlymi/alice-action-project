@@ -6,7 +6,21 @@ import numpy as np
 import pandas as pd
 
 from .config import FeatureConfig
+from experiment.paths import resolve_episode_path
 from robot.joints import validate_joint_positions
+
+
+def read_joint_frame(path: Path, config: FeatureConfig) -> pd.DataFrame:
+    """CSV를 메모리에서 공통 관절 이름으로 변환합니다. 원본은 변경하지 않습니다."""
+    df = pd.read_csv(resolve_episode_path(path))
+    rename = {}
+    for canonical, original in config.column_mapping.items():
+        if original == canonical or original not in df:
+            continue
+        if canonical in df:
+            raise ValueError(f'{path}: 컬럼 매핑이 기존 컬럼과 충돌합니다: {canonical}')
+        rename[original] = canonical
+    return df.rename(columns=rename)
 
 
 @dataclass(frozen=True)
@@ -67,12 +81,12 @@ def load_episode(
     config: FeatureConfig,
 ) -> Episode:
     """CSV 하나를 읽고 시간·관절값을 검사합니다."""
-    path = path.resolve()
+    path = resolve_episode_path(path)
 
     if not path.is_file():
         raise FileNotFoundError(path)
 
-    df = pd.read_csv(path)
+    df = read_joint_frame(path, config)
 
     if len(df) < 2:
         raise ValueError(

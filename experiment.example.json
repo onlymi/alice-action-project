@@ -1,4 +1,20 @@
 {
+  "dataset": {
+    "name": "data1",
+    "raw_dir": "data/raw/data1",
+    "split_dir": "data/splits",
+    "output_root": "outputs/data1/baseline",
+    "expected_counts": {
+      "success": 27,
+      "fail": 21
+    },
+    "test_counts": {
+      "success": 4,
+      "fail": 4
+    },
+    "n_splits": 5,
+    "seed": 42
+  },
   "model": {
     "name": "",
     "parameters": {}
@@ -9,6 +25,22 @@
     "source": "state",
     "timestamp_column": "timestamp",
     "timestamp_scale_to_seconds": 1.0,
+    "column_mapping": {},
+    "statistics_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p",
+      "wr_y",
+      "wr_p",
+      "wr_r",
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_y",
+      "hand_thumb_p"
+    ],
     "position_unit": "rad",
     "finger_joint_suffixes": [
       "hand_index",
@@ -40,11 +72,28 @@
       "hand_thumb_y": true,
       "hand_thumb_p": true
     },
+    "opening_reference_mode": "fixed",
+    "opening_reference_tail_seconds": null,
+    "opening_reference_closed_quantile": null,
+    "opening_event_selection": "first",
+    "phase_segmentation_mode": "legacy_samples",
+    "phase_smoothing_seconds": null,
+    "phase_grasp_hold_seconds": null,
+    "phase_transition_hold_seconds": null,
     "opening_start_ratio": 0.1,
     "opening_complete_ratio": 0.9,
     "opening_hold_seconds": 0.1,
     "pre_opening_window_seconds": 2,
     "post_opening_window_seconds": 1,
+    "post_release_window_seconds": 0.4,
+    "pre_opening_low_wrist_height_threshold_m": null,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": null,
+    "post_opening_peak_window_seconds": null,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
+    "palm_tilt_axis": null,
+    "palm_motion_speed_threshold_m_s": null,
+    "palm_motion_hold_seconds": null,
+    "palm_path_min_travel_m": null,
     "post_velocity_group": "wrist",
     "still_speed_threshold": null,
     "stage_column": null,
@@ -66,19 +115,28 @@
   },
   "augmentation": {
     "enabled": false,
+    "method": "smooth",
+    "save_timeseries": true,
+    "include_fingers": true,
     "copies_per_original": 1,
     "amplitude_rad": 0.005,
     "knot_spacing_seconds": 0.5,
-    "seed": 42,
-    "save_timeseries": true,
-    "include_fingers": true
+    "seed": 42
   },
   "batch": {
+    "feature_groups": {},
+    "models": {}
+  },
+  "nested_cv": {
+    "inner_splits": 4,
+    "selection_metric": "balanced_accuracy",
+    "seed": 42,
     "feature_groups": {},
     "models": {}
   },
   "scatter": {
     "group": "",
     "model": ""
-  }
+  },
+  "oof_reference_csv": null
 }

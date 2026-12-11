@@ -16,6 +16,14 @@ from features.events import calculate_opening_progress
 
 
 class RobotJointsTest(unittest.TestCase):
+    def test_both_mode_validates_opening_reference_as_state(self):
+        config = FeatureConfig(
+            source='both', position_unit='rad', finger_joint_suffixes=('hand_index',),
+            validate_urdf_limits=True, finger_mapping_confirmed=True,
+            closed_positions={'hand_index': 1.0}, open_positions={'hand_index': 0.0},
+        )
+        config.validate_opening_calibration()
+
     def test_document_counts_and_joint_types(self):
         joints = load_joint_info()
         self.assertEqual(len(joints), 76)

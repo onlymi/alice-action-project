@@ -1,9 +1,12 @@
 # Custom 특징 실험 결과 모음
 
+> 날짜가 있는 보관 기록입니다. 아래 수치·미실험 목록·설정·검증 개수는 해당 확인 시점 기준이며 현재 최고 성능이나 최신 구현 전체를 뜻하지 않습니다. [문서 안내](../README.md)에서 현재 사용법으로 이동할 수 있습니다.
+
+
 > 과거 실행의 보관 기록입니다. 최신 성능이나 현재 로컬 설정을 설명하지 않습니다. 원본 결과가 삭제된 항목은 아래에 표시합니다.
 
 작성 시각: 2026-11-24T16:06:24+09:00  
-대상: `outputs/baseline/custom/` 아래 현재 존재하는 실행 8개. 이후 실행은 자동 추가되지 않는 시점별 정리입니다.
+대상: `outputs/data1/baseline/custom/` 아래 현재 존재하는 실행 8개. 이후 실행은 자동 추가되지 않는 시점별 정리입니다.
 
 ## 주요 결과
 
@@ -38,14 +41,14 @@
 
 | 특징 수 | 특징 | 정확도 | 맞힌 수 | 균형 정확도 | Macro-F1 | 실패 탐지율 | 원본 결과 |
 |---:|---|---:|---:|---:|---:|---:|---|
-| 1 | 개방 완료 후 팔 평균 속력 | 67.50% | 27/40 | 64.83% | 0.6484 | 47.06% | [cv_20261124_155050_009565](../../outputs/baseline/custom/1_features/lda/cv_20261124_155050_009565/experiment_log.md) |
+| 1 | 개방 완료 후 팔 평균 속력 | 67.50% | 27/40 | 64.83% | 0.6484 | 47.06% | [cv_20261124_155050_009565](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155050_009565/experiment_log.md) |
 | 2 | 개방 완료 후 손목 평균 속력 + 개방 완료 후 팔 평균 속력 | 65.00% | 26/40 | 62.66% | 0.6267 | 47.06% | `cv_20261124_160411_860242` (현재 원본 결과 없음) |
-| 1 | 개방 완료 후 손목 평균 속력 | 62.50% | 25/40 | 60.49% | 0.6050 | 47.06% | [cv_20261124_155042_817783](../../outputs/baseline/custom/1_features/lda/cv_20261124_155042_817783/experiment_log.md) |
-| 1 | 개방 진행도 되돌림 | 57.50% | 23/40 | 50.00% | 0.3651 | 0.00% | [cv_20261124_155128_351830](../../outputs/baseline/custom/1_features/lda/cv_20261124_155128_351830/experiment_log.md) |
-| 1 | 개방 직전 손목 평균 속력 | 55.00% | 22/40 | 47.83% | 0.3548 | 0.00% | [cv_20261124_155108_991736](../../outputs/baseline/custom/1_features/lda/cv_20261124_155108_991736/experiment_log.md) |
-| 1 | 개방 소요 시간 | 52.50% | 21/40 | 47.19% | 0.4203 | 11.76% | [cv_20261124_155017_960069](../../outputs/baseline/custom/1_features/lda/cv_20261124_155017_960069/experiment_log.md) |
-| 1 | 손가락별 개방 완료 시차 | 52.50% | 21/40 | 46.42% | 0.3866 | 5.88% | [cv_20261124_155119_130552](../../outputs/baseline/custom/1_features/lda/cv_20261124_155119_130552/experiment_log.md) |
-| 1 | 개방 중 손목 명령 추종 오차(MAE) | 52.50% | 21/40 | 45.65% | 0.3443 | 0.00% | [cv_20261124_155143_013463](../../outputs/baseline/custom/1_features/lda/cv_20261124_155143_013463/experiment_log.md) |
+| 1 | 개방 완료 후 손목 평균 속력 | 62.50% | 25/40 | 60.49% | 0.6050 | 47.06% | [cv_20261124_155042_817783](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155042_817783/experiment_log.md) |
+| 1 | 개방 진행도 되돌림 | 57.50% | 23/40 | 50.00% | 0.3651 | 0.00% | [cv_20261124_155128_351830](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155128_351830/experiment_log.md) |
+| 1 | 개방 직전 손목 평균 속력 | 55.00% | 22/40 | 47.83% | 0.3548 | 0.00% | [cv_20261124_155108_991736](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155108_991736/experiment_log.md) |
+| 1 | 개방 소요 시간 | 52.50% | 21/40 | 47.19% | 0.4203 | 11.76% | [cv_20261124_155017_960069](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155017_960069/experiment_log.md) |
+| 1 | 손가락별 개방 완료 시차 | 52.50% | 21/40 | 46.42% | 0.3866 | 5.88% | [cv_20261124_155119_130552](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155119_130552/experiment_log.md) |
+| 1 | 개방 중 손목 명령 추종 오차(MAE) | 52.50% | 21/40 | 45.65% | 0.3443 | 0.00% | [cv_20261124_155143_013463](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155143_013463/experiment_log.md) |
 
 ## Fold별 정확도
 
@@ -79,20 +82,20 @@
 
 | 특징 이름 | 이번 실험에서 계산한 정보 | 실행 로그 |
 |---|---|---|
-| `opening_duration_s` | 각 에피소드에서 탐지한 개방 완료−시작 시각(초) | [cv_20261124_155017_960069](../../outputs/baseline/custom/1_features/lda/cv_20261124_155017_960069/experiment_log.md) |
-| `post_opening_wrist_speed` | 완료 후 0.5초, 손목 3개 관절의 시간 가중 평균 절댓값 속도를 관절 간 평균 | [cv_20261124_155042_817783](../../outputs/baseline/custom/1_features/lda/cv_20261124_155042_817783/experiment_log.md) |
-| `post_opening_arm_speed` | 완료 후 0.5초, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속도를 관절 간 평균 | [cv_20261124_155050_009565](../../outputs/baseline/custom/1_features/lda/cv_20261124_155050_009565/experiment_log.md) |
-| `pre_opening_joint_speed` | 시작 전 0.5초, 이번 설정상 손목 3개 관절의 평균 절댓값 속도 | [cv_20261124_155108_991736](../../outputs/baseline/custom/1_features/lda/cv_20261124_155108_991736/experiment_log.md) |
-| `finger_completion_spread_s` | 손가락별 완료 유지 조건을 처음 충족한 구간 시작 시각의 최대−최소 | [cv_20261124_155119_130552](../../outputs/baseline/custom/1_features/lda/cv_20261124_155119_130552/experiment_log.md) |
-| `opening_progress_reversal` | 개방 시작~완료 사이 진행도 감소량 합의 손가락 간 평균 | [cv_20261124_155128_351830](../../outputs/baseline/custom/1_features/lda/cv_20261124_155128_351830/experiment_log.md) |
-| `tracking_error_mae` | 개방 시작~완료 샘플에서 손목 3개 관절의 action−state 절댓값 평균 | [cv_20261124_155143_013463](../../outputs/baseline/custom/1_features/lda/cv_20261124_155143_013463/experiment_log.md) |
+| `opening_duration_s` | 각 에피소드에서 탐지한 개방 완료−시작 시각(초) | [cv_20261124_155017_960069](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155017_960069/experiment_log.md) |
+| `post_opening_wrist_speed` | 완료 후 0.5초, 손목 3개 관절의 시간 가중 평균 절댓값 속도를 관절 간 평균 | [cv_20261124_155042_817783](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155042_817783/experiment_log.md) |
+| `post_opening_arm_speed` | 완료 후 0.5초, 어깨 3개·팔꿈치 1개의 시간 가중 평균 절댓값 속도를 관절 간 평균 | [cv_20261124_155050_009565](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155050_009565/experiment_log.md) |
+| `pre_opening_joint_speed` | 시작 전 0.5초, 이번 설정상 손목 3개 관절의 평균 절댓값 속도 | [cv_20261124_155108_991736](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155108_991736/experiment_log.md) |
+| `finger_completion_spread_s` | 손가락별 완료 유지 조건을 처음 충족한 구간 시작 시각의 최대−최소 | [cv_20261124_155119_130552](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155119_130552/experiment_log.md) |
+| `opening_progress_reversal` | 개방 시작~완료 사이 진행도 감소량 합의 손가락 간 평균 | [cv_20261124_155128_351830](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155128_351830/experiment_log.md) |
+| `tracking_error_mae` | 개방 시작~완료 샘플에서 손목 3개 관절의 action−state 절댓값 평균 | [cv_20261124_155143_013463](../../outputs/data1/baseline/custom/1_features/lda/cv_20261124_155143_013463/experiment_log.md) |
 | `post_opening_wrist_speed, post_opening_arm_speed` | 손목과 팔의 완료 후 평균 속력을 별도 숫자 2개로 입력 | `cv_20261124_160411_860242` (현재 원본 결과 없음) |
 
 ## 상태 및 해석 시 유의점
 
 - 완료된 CV 8개. 당시 수집 범위에서 실패·중단된 실행은 0개이며, Test 결과 파일은 0개였습니다.
 - 40개 표본에서 정확도 2.5%p는 에피소드 1개 차이입니다. 67.5%와 65.0%의 차이만으로 안정적인 우열을 확정할 수 없습니다.
-- 닫힘·열림 기준 및 관절 조합을 Development 에피소드 1로 정한 탐색 실험입니다. Fold별 Train에만 보정을 제한한 독립 평가와 구분해야 합니다. [기준값 분석 근거](episode_000001_calibration.md)
+- 닫힘·열림 기준 및 관절 조합을 Development 에피소드 1로 정한 탐색 실험입니다. Fold별 Train에만 보정을 제한한 독립 평가와 구분해야 합니다. [기준값 분석 근거](../analysis/data1_calibration.md)
 - 개방 시점은 각 CSV의 관절 변화에서 탐지합니다. 보정 영상의 특정 시간대를 다른 에피소드에 적용하지 않습니다.
 - 현재 결과에 누적 이동량 실험은 없습니다. 과거 62.5%와 67.5% 차이는 손목 3개와 전체 7개 관절의 차이였으며, 현재 코드는 같은 부위의 평균 속력과 이동량이 배율 관계가 되도록 수정되었습니다.
 - 원본 근거는 실행별 `oof_metrics.csv`, `cv_metrics.csv`, `oof_predictions.csv`, `experiment_log.md`입니다. 정확도는 전체 OOF 지표를 사용했습니다.

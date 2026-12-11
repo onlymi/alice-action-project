@@ -10,6 +10,7 @@ from robot.kinematics import forward_positions
 from features.config import FeatureConfig
 from features.extractor import extract_episode_features
 from features.descriptions import describe_feature
+from features.spatial import LOW_WRIST_MOTION_DELAY, LOW_WRIST_MOTION_DURATION, low_wrist_motion_features
 from dataclasses import asdict
 
 
@@ -106,6 +107,27 @@ class SpatialFeaturesTest(unittest.TestCase):
                                        (change_name, end_height - start_height)):
                     actual = extract_episode_features(self.path, self.config, feature_names=(name,))
                     self.assertAlmostEqual(actual[name], expected)
+
+    def test_low_wrist_motion_uses_latest_contiguous_interval(self):
+        config = replace(self.config, pre_opening_window_seconds=4.0,
+                         pre_opening_low_wrist_height_threshold_m=-0.25,
+                         pre_opening_low_wrist_min_horizontal_speed_m_s=0.5)
+        times = np.arange(6, dtype=float)
+        xyz = np.column_stack(([0, 1, 1, 2, 3, 3], np.zeros(6), np.full(6, -.4)))
+        actual = low_wrist_motion_features(times, xyz, 4.5, config)
+        self.assertEqual(actual, {LOW_WRIST_MOTION_DURATION: 2.0, LOW_WRIST_MOTION_DELAY: 0.5})
+        actual = low_wrist_motion_features(times, xyz, 4.0, config)
+        self.assertEqual(actual[LOW_WRIST_MOTION_DELAY], 0.0)
+
+    def test_low_wrist_stationary_episode_has_no_motion(self):
+        config = replace(self.config, pre_opening_window_seconds=0.5,
+                         pre_opening_low_wrist_height_threshold_m=-0.25,
+                         pre_opening_low_wrist_min_horizontal_speed_m_s=0.1)
+        names = (LOW_WRIST_MOTION_DURATION, LOW_WRIST_MOTION_DELAY)
+        actual = extract_episode_features(self.path, config, feature_names=names)
+        self.assertEqual(actual, {LOW_WRIST_MOTION_DURATION: 0.0, LOW_WRIST_MOTION_DELAY: -1.0})
+        with self.assertRaisesRegex(ValueError, 'pre_opening_low_wrist_height_threshold_m'):
+            extract_episode_features(self.path, self.config, feature_names=names)
 
 
 if __name__=='__main__':unittest.main()

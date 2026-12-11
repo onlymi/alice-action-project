@@ -5,7 +5,10 @@ import sys
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime
+from pathlib import Path
 
+from comparison.oof import read_oof_predictions, resolve_oof_reference, save_oof_comparison
+from experiment.settings import read_settings
 from models import ModelConfig, available_models, model_metadata
 from robot.joints import robot_metadata
 from . import runner
@@ -21,10 +24,10 @@ def main() -> None:
 
     parser.add_argument(
         "mode",
-        choices=["cv", "test", "batch-cv"],
+        choices=["cv", "test", "batch-cv", "nested-cv", "saved-test"],
         help=(
             "cv: 5-fold 학습·검증 / "
-            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교"
+            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교 / nested-cv: 중첩 CV"
         ),
     )
 
@@ -34,13 +37,49 @@ def main() -> None:
     )
     parser.add_argument("--feature-groups", nargs="+", help="batch-cv에서 사용할 그룹 키")
     parser.add_argument("--models", nargs="+", help="batch-cv에서 사용할 모델 설정 키")
+    parser.add_argument("--oof-reference", help="cv 및 batch-cv의 기준 oof_predictions.csv 경로")
+    parser.add_argument('--model-file', type=Path, help='saved-test로 평가할 신뢰하는 model.joblib')
+    parser.add_argument('--test-manifest', type=Path, help='saved-test의 Test 목록, 생략 시 선택 데이터셋의 split_dir/test.csv')
     args = parser.parse_args()
+    if args.mode == 'saved-test':
+        if args.model_file is None:
+            parser.error('saved-test에는 --model-file이 필요합니다.')
+        if any(v is not None for v in (args.model, args.models, args.feature_groups, args.oof_reference)):
+            parser.error('saved-test는 저장된 모델 설정을 사용합니다.')
+        from .saved_test import evaluate_saved_model
+        try:
+            evaluate_saved_model(runner, args.model_file, args.test_manifest or runner.SPLIT_DIR / 'test.csv')
+        except (ValueError, OSError, KeyError) as exc:
+            parser.error(str(exc))
+        return
+    if args.model_file is not None or args.test_manifest is not None:
+        parser.error('--model-file과 --test-manifest는 saved-test 전용입니다.')
+    if args.mode == "nested-cv":
+        if any(value is not None for value in
+               (args.model, args.models, args.feature_groups, args.oof_reference)):
+            parser.error("nested-cv 후보는 nested_cv 설정에서 지정하세요.")
+        from nested_cv.runner import run_nested_cv
+        try:
+            raise SystemExit(run_nested_cv(runner))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    if args.mode == "test" and args.oof_reference is not None:
+        parser.error("--oof-reference는 cv와 batch-cv에서만 사용할 수 있습니다.")
+    reference: Path | None = None
+    if args.mode != "test":
+        try:
+            reference_setting = args.oof_reference or read_settings().get("oof_reference_csv")
+            if reference_setting and reference_setting.strip():
+                reference = resolve_oof_reference(reference_setting)
+                read_oof_predictions(reference)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.mode == "batch-cv":
         if args.model is not None:
             parser.error("batch-cv에서는 --model 대신 --models를 사용하세요.")
         from comparison.runner import run_batch_cv
         try:
-            status = run_batch_cv(runner, args.feature_groups, args.models)
+            status = run_batch_cv(runner, args.feature_groups, args.models, oof_reference=reference)
         except ValueError as exc:
             parser.error(str(exc))
         raise SystemExit(status)
@@ -49,7 +88,7 @@ def main() -> None:
     if args.model is not None:
         runner.MODEL_CONFIG = ModelConfig(name=args.model)
     if not runner.MODEL_CONFIG.name.strip():
-        parser.error("model.name이 비어 있습니다. 모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+        parser.error("model.name이 비어 있습니다. 모델을 선택하세요. 선택한 실험 JSON의 model.name 또는 --model을 지정하세요.")
     try:
         runner.validate_feature_settings()
         metadata = model_metadata(runner.MODEL_CONFIG)
@@ -76,6 +115,9 @@ def main() -> None:
         exist_ok=False,
     )
 
+    from dataclasses import asdict
+    (output_dir / "dataset_config.json").write_text(
+        json.dumps(asdict(runner.DATASET_CONFIG), ensure_ascii=False, indent=2), encoding='utf-8')
     (output_dir / "robot_joint_info.json").write_text(
         json.dumps(robot_metadata(), ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
@@ -144,6 +186,8 @@ def main() -> None:
 
                     if args.mode == "cv":
                         runner.run_cv(output_dir)
+                        if reference is not None:
+                            save_oof_comparison(reference, output_dir / "oof_predictions.csv", output_dir)
                     else:
                         runner.run_final_test(output_dir)
 

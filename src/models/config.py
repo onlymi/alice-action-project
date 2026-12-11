@@ -19,5 +19,5 @@ MODEL_CONFIG: ModelConfig = ModelConfig(**_local["model"]) if _local.get("model"
 def require_model_config(config: ModelConfig | None) -> ModelConfig:
     """미선택을 안내하고, 이후 코드에서는 선택된 모델만 사용합니다."""
     if config is None or not config.name.strip():
-        raise ValueError("model.name이 비어 있습니다. 모델을 선택하세요. experiment.local.json의 model.name 또는 --model을 지정하세요.")
+        raise ValueError("model.name이 비어 있습니다. 모델을 선택하세요. 선택한 실험 JSON의 model.name 또는 --model을 지정하세요.")
     return config

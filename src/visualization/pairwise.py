@@ -6,8 +6,10 @@ import textwrap
 
 import numpy as np
 import pandas as pd
+from features.inputs import split_motion_feature_name
 
-METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_id', 'misclassified'}
+METADATA_COLUMNS = {'path', 'label', 'prediction', 'fold', 'episode_id', 'point_id', 'misclassified',
+                    'selected_group', 'selected_model'}
 
 
 def feature_columns(columns, snapshot=None, group=None):
@@ -34,6 +36,9 @@ def choose_features(available, selected=None):
 
 
 def axis_label(name, config):
+    _, base_name = split_motion_feature_name(name)
+    label = name
+    name = base_name
     unit = config.get('position_unit')
     suffix = ''
     if name.startswith('opening_mean_finger_progress_rate__') or name in {
@@ -44,6 +49,8 @@ def axis_label(name, config):
         suffix = ' (m/s)'
     elif name.endswith(('_height_m', '_height_change_m')):
         suffix = ' (m)'
+    elif name.startswith(('post_opening_wrist_angle_change__', 'post_opening_wrist_angle_change_025s__')) and unit:
+        suffix = f' ({unit})'
     elif name.endswith('_s') or name.startswith('stage_duration_s__'):
         suffix = ' (s)'
     elif unit:
@@ -53,7 +60,7 @@ def axis_label(name, config):
             suffix = f' ({unit}/s)'
         elif name.startswith(('mean__', 'std__', 'min__', 'max__', 'pre_opening_mean_finger_position__')) or 'travel' in name or 'tracking_error' in name:
             suffix = f' ({unit})'
-    return '\n'.join(textwrap.wrap(name.replace('_', ' ') + suffix, width=38))
+    return '\n'.join(textwrap.wrap(label.replace('_', ' ') + suffix, width=38))
 
 
 def draw_pair(ax, df, x, y, config, annotate, highlight_errors, compact=False):

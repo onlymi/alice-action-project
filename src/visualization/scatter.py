@@ -30,15 +30,18 @@ def find_input(csv_path: Path | None = None, run_dir: Path | None = None,
     if run_dir is not None:
         return (Path(run_dir) / group / model / 'oof_predictions.csv').resolve()
     # 실행 시각 폴더 이름순으로 최신의 완료된 OOF 결과를 선택합니다.
-    candidates = sorted((ROOT / 'outputs/baseline/batch_cv').glob(
+    from experiment.dataset import read_dataset_config
+    configured_root = Path(read_dataset_config().output_root)
+    output_root = configured_root if configured_root.is_absolute() else ROOT / configured_root
+    candidates = sorted((output_root / 'batch_cv').glob(
         f'*/{group}/{model}/oof_predictions.csv'))
     if not candidates:
         raise ValueError(f'{group}/{model}의 OOF 결과가 없습니다. --csv 또는 --run-dir로 결과를 지정하세요.')
     return candidates[-1].resolve()
 
 
-def load_points(path, feature_names=None):
-    df = pd.read_csv(path)
+def load_points(path, feature_names=None, points=None):
+    df = pd.read_csv(path) if points is None else points.copy()
     names = feature_columns(df.columns) if feature_names is None else list(feature_names)
     required = ['path', 'label', *names, 'prediction', 'fold']
     missing = set(required) - set(df.columns)
@@ -57,6 +60,31 @@ def load_points(path, feature_names=None):
                       for p, label in zip(df['path'], df['label'])]
     df['misclassified'] = df['label'] != df['prediction']
     return df
+
+
+def nested_points(csv_path):
+    config_path = csv_path.parent / 'nested_config.json'
+    if not config_path.is_file():
+        return None, None
+    from features.config import FeatureConfig
+    from features.extractor import extract_episode_features
+    points = pd.read_csv(csv_path)
+    settings = []
+    for fold in sorted(points['fold'].unique()):
+        path = csv_path.parent / f'outer_{int(fold)}' / 'selected_config.json'
+        settings.append(json.loads(path.read_text()))
+    names = [name for name in settings[0]['feature_names']
+             if all(name in setting['feature_names'] for setting in settings)]
+    if len(names) < 2:
+        raise ValueError('바깥 Fold 간 공통 입력 특징이 2개 미만이라 전체 OOF 산점도를 만들 수 없습니다.')
+    config = json.loads(config_path.read_text())['feature_config']
+    measured = FeatureConfig(**config)
+    for index, row in points.iterrows():
+        values = extract_episode_features(Path(str(row['path'])), measured, feature_names=tuple(names))
+        for name in names:
+            points.loc[index, name] = values[name]
+    print('중첩 CV의 모든 바깥 Fold에 공통인 특징을 저장 설정으로 재계산합니다.', flush=True)
+    return points, config
 
 
 def read_snapshot(csv_path):
@@ -128,20 +156,23 @@ def main():
         model = args.model if args.model is not None else selection.get('model')
         csv_path = find_input(args.csv, args.run_dir, group, model)
         snapshot = read_snapshot(csv_path)
-        available = feature_columns(pd.read_csv(csv_path, nrows=0).columns, snapshot, csv_path.parent.parent.name)
+        points, nested_config = nested_points(csv_path)
+        columns = points.columns if points is not None else pd.read_csv(csv_path, nrows=0).columns
+        available = feature_columns(columns, snapshot, csv_path.parent.parent.name)
         features = choose_features(available, args.features)
-        df = load_points(csv_path, available)
-        config = snapshot['feature_config'] if snapshot else {}
+        df = load_points(csv_path, available, points)
+        config = nested_config or (snapshot['feature_config'] if snapshot else {})
         output = args.output_dir or csv_path.parent / 'scatter' / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
         output.mkdir(parents=True, exist_ok=True)
         title = f'Feature pairs | {csv_path.parent.parent.name} / {csv_path.parent.name} | n={len(df)}'
-        annotate = args.annotate if args.annotate is not None else ('all' if len(features) == 2 else 'none')
+        annotate = args.annotate if args.annotate is not None else ('all' if len(features) == 2 else 'errors')
         print(f'특징 {len(features)}개, {len(features) * (len(features) - 1) // 2}개 쌍을 모두 그립니다.', flush=True)
         report_info = save_pairwise_reports(df, features, output, title, config, annotate, args.pairs_per_page)
         if len(features) == 2:
             make_plot(df, output / 'scatter_labels.png', title, config, features[0], features[1], annotate)
             make_plot(df, output / 'scatter_oof_errors.png', title, config, features[0], features[1], annotate, True)
         df.to_csv(output / 'scatter_points.csv', index=False)
+        df.loc[df['misclassified']].to_csv(output / 'oof_errors.csv', index=False)
         (output / 'source.json').write_text(json.dumps({
             'input_csv': str(csv_path), 'feature_config': config,
             'feature_groups': snapshot.get('feature_groups') if snapshot else None,

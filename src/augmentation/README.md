@@ -1,12 +1,13 @@
-# 작은 부드러운 잡음 증강
+# 관절 시계열 잡음 증강
 
 `experiment.local.json`의 `augmentation`으로 설정합니다. 생략하면 비활성입니다.
 `experiment.example.json`에도 같은 항목이 있으며, 예제는 자동 증강을 피하도록 `enabled: false`로 제공합니다.
-첫 증강 실험용 로컬 설정은 `enabled: true`입니다.
+실제 실행 여부와 방식은 현재 local 설정을 확인합니다.
 
 ```json
 "augmentation": {
   "enabled": true,
+  "method": "smooth",
   "save_timeseries": true,
   "include_fingers": true,
   "copies_per_original": 1,
@@ -16,10 +17,11 @@
 }
 ```
 
+- `method`: `"smooth"`는 기존 코사인 보간 잡음, `"jittering"`은 프레임·관절별 독립 균등 잡음입니다. 생략하면 기존 실행과 동일한 smooth입니다. 알 수 없는 이름은 오류입니다.
 - `save_timeseries`: `true`면 증강 시계열 CSV를 보존하고, `false`면 특징 계산 후 임시 파일을 삭제합니다. 생략 시 `true`입니다. CV와 미리보기에 동일 적용됩니다. 특징 CSV와 증강 설정 JSON은 두 경우 모두 저장합니다.
 - `amplitude_rad`: 위치 잡음의 절댓값 상한(표준편차가 아님). 0.005 rad는 약 0.29도인 초기 후보입니다.
-- `knot_spacing_seconds`: 잡음 기준점을 뽑는 시간 간격. 관절별 독립 균등 잡음 기준점을 코사인으로 보간해 위치와 1차 미분이 부드럽게 이어지도록 합니다. 값이 작을수록 속력 변형이 커집니다.
-- `include_fingers`: `true`면 `finger_joint_suffixes`의 손가락도 같은 크기의 부드러운 잡음으로 변형합니다. `false` 또는 생략 시 손목·팔만 변형합니다.
+- `knot_spacing_seconds`: smooth에서만 사용하는 값입니다. jittering에서는 결과에 영향을 주지 않습니다. 잡음 기준점을 뽑는 시간 간격. 관절별 독립 균등 잡음 기준점을 코사인으로 보간해 위치와 1차 미분이 부드럽게 이어지도록 합니다. 값이 작을수록 속력 변형이 커집니다.
+- `include_fingers`: `true`면 `finger_joint_suffixes`의 손가락도 같은 크기의 선택한 방식 잡음으로 변형합니다. `false` 또는 생략 시 손목·팔만 변형합니다.
 - `copies_per_original`: 각 클래스의 모든 Train 원본에 같은 개수의 증강본을 추가합니다.
 - 왼손/오른손은 `feature_config.hand`를 따릅니다. 선택한 손목·팔에 적용합니다. `include_fingers=true`면 설정된 손가락에도 적용하며 timestamp는 유지합니다. 목록에 없는 손가락(현재 엄지 회전 등)은 변형하지 않습니다.
 - 동일 관절의 action/state에 동일 잡음을 더하므로 샘플별 action−state 차이는 유지됩니다. 손가락을 유지하면 개방 시점과 추종 오차 특징도 수치 오차를 제외하면 유지됩니다. 손가락을 변형하면 개방 시점을 다시 검출하므로 특징 관찰 구간과 추종 오차 평균값도 달라질 수 있습니다. 개방 검출 실패 시 원본으로 대체하거나 건너뛰지 않고 오류로 종료합니다.
@@ -33,7 +35,7 @@
 PYTHONPATH=src .venv/bin/python -m augmentation.preview
 ```
 
-`outputs/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
+`outputs/data1/analysis/augmentation_preview/생성시각/`에 성공·실패 각 1개의 손목·팔 시계열 PNG,
 Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `feature_changes.csv`, 설정 JSON을 저장합니다.
 `save_timeseries=true`이면 미리보기의 증강 시계열도 `augmented_timeseries/`에 보존하고 `feature_changes.csv`의 `augmented_path`로 연결합니다.
 미리보기는 학습을 수행하지 않으며 Valid·Test를 읽지 않습니다.
@@ -45,7 +47,7 @@ Fold 1 Train 32개 전체의 원본·증강 특징과 차이를 기록한 `featu
 ```
 
 각 Fold Train의 원본 시계열을 일시 복사해 잡음을 추가한 뒤 기존 추출기로 특징을 재계산합니다.
-원본 32개 + 증강 32개로 StandardScaler와 모델을 학습합니다. Valid 8개는 원본 그대로,
+원본 32개 + 증강 (32 × copies_per_original)개로 StandardScaler와 모델을 학습합니다. Valid 8개는 원본 그대로,
 OOF도 원본 40개만 평가합니다. Train accuracy는 원본 Train에 대한 점수입니다.
 원본 CSV와 분할은 변경하지 않습니다. `save_timeseries=true`이면 증강 시계열은 각 Fold의 `augmented_timeseries/`에 CSV로 보존하며, 해당 파일에서 특징을 재계산합니다.
 `save_timeseries=false`이면 임시 시계열에서 같은 특징을 계산한 뒤 시계열은 삭제하고, `augmented_path`는 빈 값으로 기록합니다. 동일 seed에서 저장 여부는 특징값과 학습 입력에 영향을 주지 않습니다.
@@ -62,7 +64,7 @@ batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
 ## 파일
 
 - `config.py`: 설정 검증
-- `transforms.py`: 부드러운 잡음과 action/state 공통 변형
+- `transforms.py`: 부드러운 잡음·Jittering과 action/state 공통 변형
 - `training.py`: Train 전용 특징 재계산과 출처 기록
 - `preview.py`: 원본·증강 비교 그림과 특징 변화표
 - `alice_augmentation_plan_and_results.md`: 이전 설계와 실험 기록 양식
@@ -71,5 +73,30 @@ batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
 
 그룹을 `{"features": ["특징명"], "augmentation_enabled": true}` 형식으로 지정하면
 공통 `enabled`보다 그룹의 사용 여부가 우선합니다. 잡음 강도·개수·seed는 공통입니다.
-[로컬 설정 문서](../../docs/local_experiment_config.md)의 A/B 예시를 참고하세요.
+[로컬 설정 문서](../../docs/experiment_guide.md)의 A/B 예시를 참고하세요.
 기존 특징 배열 형식은 공통 사용 여부를 따릅니다.
+
+## 프레임별 독립 잡음 Jittering
+
+```json
+"augmentation": {
+  "enabled": true,
+  "method": "jittering",
+  "save_timeseries": false,
+  "include_fingers": true,
+  "copies_per_original": 3,
+  "amplitude_rad": 0.001,
+  "knot_spacing_seconds": 0.5,
+  "seed": 42
+}
+```
+
+`q_aug(t,j) = q(t,j) + epsilon(t,j)`이며, epsilon은 각 프레임과 관절마다 독립적으로 `Uniform(-amplitude_rad, +amplitude_rad)`에서 뽑습니다. 이번 구현은 Gaussian Jittering이 아닙니다. `amplitude_rad`의 기존 의미인 **최대 절댓값**을 유지하고 표준편차로 바꾸지 않았습니다. 0.001rad는 약 0.057도인 작은 시작 후보이며, 센서에서 실측한 값이나 최적값이 아닙니다.
+
+동일 관절의 action/state에는 같은 epsilon을 적용해 해당 시각의 추종 오차를 유지합니다. 따라서 action/state 사이까지 독립 잡음을 넣는 방식은 아닙니다. 선택한 손과 관절에만 적용하고 원본·timestamp·Valid·Test는 유지합니다. Train 증강 시계열에서 특징을 다시 계산하는 기존 흐름과 저장 옵션을 그대로 사용합니다. batch/nested에서도 공통 method와 강도를 사용하고 그룹별 증강 여부가 우선합니다.
+
+프레임 사이 독립 잡음은 `(epsilon(t+1)-epsilon(t))/dt`로 속도에 반영됩니다. 같은 amplitude의 smooth보다 속력·가속도가 크게 흔들릴 수 있어 이전 0.3/0.5rad를 그대로 사용하지 않습니다. 손가락까지 변형하면 개방 시점·50% 통과 시각이 달라지거나 검출이 실패할 수 있습니다. 해당 오류를 원본 대체나 에피소드 제외로 숨기지 않습니다.
+
+현재 로컬 설정은 method=jittering, amplitude_rad=0.001로 준비했습니다. 나머지 증강 사용 여부·손가락 포함·복제 수·저장 여부·seed 및 특징·모델은 기존 값을 유지했습니다. `knot_spacing_seconds`는 향후 smooth 전환을 위해 남겨두되 jittering에서는 사용하지 않는다고 실행 로그에 표시합니다. 실제 적용 method는 실행 로그, augmentation_config.json, batch/nested의 설정 스냅샷에 기록됩니다.
+
+기존 방식으로 돌아가려면 `method`를 `"smooth"`로 바꾸면 됩니다. 같은 seed라도 방식이 달라지면 다른 잡음이 생성됩니다. 같은 방식·seed·Fold·원본 순서·설정에서는 재현됩니다. CV 실행 명령은 기존과 같습니다.

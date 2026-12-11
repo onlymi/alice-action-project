@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from augmentation.config import AugmentationConfig
-from augmentation.transforms import augment_frame,smooth_noise
+from augmentation.transforms import augment_frame,smooth_noise,jitter_noise
 from features.config import FeatureConfig
 
 class AugmentationTest(unittest.TestCase):
@@ -65,8 +65,8 @@ class AugmentationTest(unittest.TestCase):
 
     def test_settings_output_includes_augmentation_values_and_scope(self):
         from training import runner
-        for enabled in (False, True):
-            config = AugmentationConfig(enabled=enabled, amplitude_rad=.003,
+        for enabled, method in ((False, "smooth"), (True, "smooth"), (True, "jittering")):
+            config = AugmentationConfig(enabled=enabled, method=method, amplitude_rad=.003,
                                         knot_spacing_seconds=.7, copies_per_original=2, seed=123)
             output = io.StringIO()
             with patch('augmentation.config.read_augmentation', return_value=config), redirect_stdout(output):
@@ -74,6 +74,10 @@ class AugmentationTest(unittest.TestCase):
             text = output.getvalue()
             recorded = json.JSONDecoder().raw_decode(text.split('증강 설정:\n')[1])[0]
             self.assertEqual(recorded['enabled'], enabled)
+            self.assertEqual(recorded['method'], method)
+            if enabled and method == 'jittering':
+                self.assertIn('프레임별 독립 균등 잡음', text)
+                self.assertIn('knot_spacing_seconds 미사용', text)
             self.assertEqual(recorded['amplitude_rad'], .003)
             self.assertEqual(recorded['knot_spacing_seconds'], .7)
             self.assertEqual(recorded['copies_per_original'], 2)
@@ -106,10 +110,48 @@ class AugmentationTest(unittest.TestCase):
             np.testing.assert_allclose(aug[a]-aug[b],frame[a]-frame[b],atol=1e-15)
             self.assertGreater(np.max(np.abs(aug[b]-frame[b])),0)
 
+    def test_jitter_is_bounded_independent_and_ignores_spacing(self):
+        from dataclasses import replace
+        config = AugmentationConfig(method='jittering', amplitude_rad=.001)
+        times = np.arange(10000) / 30
+        noise = jitter_noise(times, 3, config, np.random.default_rng(42))
+        np.testing.assert_array_equal(noise, jitter_noise(times, 3, config, np.random.default_rng(42)))
+        np.testing.assert_array_equal(noise, jitter_noise(times, 3, replace(config, knot_spacing_seconds=10), np.random.default_rng(42)))
+        self.assertLessEqual(np.abs(noise).max(), .001)
+        self.assertLess(abs(float(noise.mean())), .00002)
+        self.assertLess(abs(np.corrcoef(noise[:-1, 0], noise[1:, 0])[0, 1]), .05)
+        self.assertLess(abs(np.corrcoef(noise[:, 0], noise[:, 1])[0, 1]), .05)
+        self.assertFalse(np.array_equal(noise, jitter_noise(times, 3, config, np.random.default_rng(43))))
+        for invalid in ([0], [0, 0], [0, float('nan')]):
+            with self.assertRaises(ValueError):
+                jitter_noise(invalid, 3, config, np.random.default_rng(42))
+
+    def test_jitter_dispatch_preserves_original_and_tracking_difference(self):
+        feature = FeatureConfig(position_unit='rad')
+        times = np.arange(101) / 30
+        frame = pd.DataFrame({'timestamp': times})
+        suffixes = feature.wrist_joint_suffixes + feature.arm_joint_suffixes + feature.finger_joint_suffixes
+        for source in ('action', 'state'):
+            for side in ('l', 'r'):
+                for joint in suffixes:
+                    frame[f'{source}.{side}_{joint}'] = times + (1 if source == 'action' else 0)
+        original = frame.copy(deep=True)
+        config = AugmentationConfig(method='jittering', amplitude_rad=.001, include_fingers=True)
+        with patch('augmentation.transforms.smooth_noise', side_effect=AssertionError('wrong method')):
+            result = augment_frame(frame, feature, config, np.random.default_rng(42))
+        pd.testing.assert_frame_equal(frame, original)
+        np.testing.assert_array_equal(result.timestamp, times)
+        for joint in suffixes:
+            delta = result[f'state.l_{joint}']-frame[f'state.l_{joint}']
+            self.assertGreater(np.abs(delta).max(), 0)
+            self.assertLessEqual(np.abs(delta).max(), .001+1e-12)
+            np.testing.assert_allclose(result[f'action.l_{joint}']-result[f'state.l_{joint}'], 1, atol=1e-14)
+            np.testing.assert_array_equal(result[f'state.r_{joint}'], frame[f'state.r_{joint}'])
+
     def test_bad_parameters_rejected(self):
         for params in ({'amplitude_rad':0},{'knot_spacing_seconds':float('nan')},
                        {'copies_per_original':0},{'seed':-1},{'enabled':'true'},
-                       {'save_timeseries': 'false'}, {'include_fingers': 'true'}):
+                       {'save_timeseries': 'false'}, {'include_fingers': 'true'}, {'method': 'unknown'}, {'method': None}):
             with self.subTest(params=params),self.assertRaises(ValueError):AugmentationConfig(**params)
 
     def test_finger_option_changes_only_configured_hand_and_preserves_channel_difference(self):
