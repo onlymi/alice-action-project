@@ -492,7 +492,7 @@ async def main(config, args):
     def status():
         last = f' | 마지막: {controller.last_status.value}' if controller.last_status else ''
         scroll = '' if nav.follow else f' | 이전 로그 · 새 로그 {nav.unread}줄'
-        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F3 최신 · /help'
+        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F4 최신 · /help'
 
     app = Application(layout=Layout(HSplit([
         Window(FormattedTextControl('CX Interactive — 실행 로그'), height=1),
@@ -523,7 +523,7 @@ async def main(config, args):
                     else:
                         app.exit()
                 elif text in ('/help', '/h'):
-                    print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\n마우스 휠   로그 탐색 (입력 포커스 유지)\nPgUp/PgDn   전역 로그 탐색\nF2          로그/입력 전환\nF3          최신 로그 및 입력창 복귀\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
+                    print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\n마우스 휠   로그 탐색 (입력 포커스 유지)\nPgUp/PgDn   전역 로그 탐색\nF2          로그/입력 전환\nF4          최신 로그 및 입력창 복귀\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
                 elif text == '/queue':
                     controller.show()
                 elif text.startswith('/remove '):
@@ -578,7 +578,7 @@ async def main(config, args):
         else:
             app.layout.focus(entry)
 
-    @kb.add('f3', eager=True)
+    @kb.add('f4', eager=True)
     def latest(event):
         nav.latest()
         app.layout.focus(entry)
@@ -634,7 +634,7 @@ async def main(config, args):
     stream = LogStream(asyncio.get_running_loop(), receive)
     with redirect_stdout(stream), redirect_stderr(stream):
         worker = asyncio.create_task(controller.worker())
-        print('대기열 모드: /load로 current.md 등록. F2로 로그 탐색, F3으로 최신 로그 복귀.')
+        print('대기열 모드: /load로 current.md 등록. F2로 로그 탐색, F4로 최신 로그 복귀.')
         try:
             await app.run_async()
         finally:
