@@ -1,5 +1,6 @@
 """Project-local queue UI; Codex calls remain sequential and noninteractive."""
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -42,6 +43,77 @@ class Controller:
         self.closing = False
         self.process = None
         self.status = '대기 중'
+        self.prefetch_enabled = config.get('queue', {}).get('prefetch_planning', True)
+        self.prefetch_job = None
+        self.prefetch_request = None
+        self.prefetch_valid = False
+        self.prefetch_policy = None
+        self.executing = False
+        self.planner_lock = asyncio.Lock()
+
+    async def classify(self, request, run_id):
+        def call():
+            try:
+                return router.select_tasks(request.prompt, self.config, request.template, self.args, run_id)
+            except SystemExit as exc:
+                raise RuntimeError(str(exc)) from exc
+        async with self.planner_lock:
+            return await asyncio.to_thread(call)
+
+    def policy_stamp(self):
+        path = router.PROJECT_ROOT / self.config.get("planner", {}).get("policy_path", "docs/codex/routing-policy.md")
+        try:
+            return hashlib.sha256(path.read_bytes()).digest()
+        except OSError:
+            return None
+
+    def refresh_prefetch(self):
+        head = (self.queue.pending[0] if self.prefetch_enabled
+                and not self.paused and not self.closing and self.queue.pending else None)
+        if self.prefetch_job is not None:
+            if head is not self.prefetch_request and self.prefetch_valid:
+                self.prefetch_valid = False
+                print('[Prefetch] 기존 분석 무효화')
+            if not self.prefetch_valid and self.prefetch_job.done():
+                self.prefetch_job = self.prefetch_request = None
+        if self.executing and head is not None and self.prefetch_job is None:
+            self.prefetch_request = head
+            self.prefetch_valid = True
+            self.prefetch_policy = self.policy_stamp()
+            self.prefetch_job = asyncio.create_task(self.prefetch(head))
+            self.prefetch_job.add_done_callback(lambda _: self.refresh_prefetch())
+
+    async def prefetch(self, request):
+        run_id = uuid.uuid4().hex
+        started = time.monotonic()
+        print('[Prefetch] 첫 번째 대기 요청 분석 시작')
+        try:
+            tasks = await self.classify(request, run_id)
+        except Exception as exc:
+            print(f'[Prefetch] 분석 실패: {type(exc).__name__}')
+            return None
+        if self.prefetch_valid and self.prefetch_request is request:
+            print(f'[Prefetch] 분석 완료: {time.monotonic()-started:.2f}s')
+        else:
+            print('[Prefetch] 무효화된 분석 결과 폐기')
+        return run_id, tasks
+
+    async def take_plan(self, request):
+        job = self.prefetch_job
+        valid = job is not None and self.prefetch_valid and self.prefetch_request is request
+        stamp = self.prefetch_policy
+        # Detach before awaiting: no callback may replace a claimed plan.
+        self.prefetch_job = self.prefetch_request = None
+        self.prefetch_valid = False
+        if job is not None:
+            result = await job
+            if valid and result is not None and stamp == self.policy_stamp():
+                print('[Planner] 사전 분석 결과 사용')
+                return result
+        if self.cancelled:
+            return uuid.uuid4().hex, []
+        run_id = uuid.uuid4().hex
+        return run_id, await self.classify(request, run_id)
 
     def enqueue(self, text):
         if self.queue.editing is not None:
@@ -50,6 +122,7 @@ class Controller:
         else:
             self.queue.add(Request(text))
             print('[Queue] 등록 완료')
+        self.refresh_prefetch()
         self.wake.set()
 
     def show(self):
@@ -63,6 +136,7 @@ class Controller:
         self.paused = True
         self.cancelled = True
         self.status = '일시 중단'
+        self.refresh_prefetch()
         if self.process is not None and self.process.returncode is None:
             try:
                 os.killpg(self.process.pid, signal.SIGINT)
@@ -194,17 +268,12 @@ class Controller:
             self.process = None
 
     async def run_request(self, request):
-        run_id = uuid.uuid4().hex
-        # SystemExit inside a worker thread must not escape into the event loop.
-        def classify():
-            try:
-                return router.select_tasks(request.prompt, self.config, request.template, self.args, run_id)
-            except SystemExit as exc:
-                raise RuntimeError(str(exc)) from exc
         self.status = 'Planner 분류 중'
-        tasks = await asyncio.to_thread(classify)
+        run_id, tasks = await self.take_plan(request)
         if self.cancelled:
             return False
+        self.executing = True
+        self.refresh_prefetch()
         print(f'[Planner] {len(tasks)}회 호출 예정')
         for i, task in enumerate(tasks, 1):
             if self.cancelled:
@@ -255,8 +324,10 @@ class Controller:
                     ok = False
                 finally:
                     self.active = False
+                    self.executing = False
                 if not ok:
                     self.paused = True
+                    self.refresh_prefetch()
                     self.status = '중단됨'
                     print('[Queue] 현재 요청 중단. 남은 요청은 유지됩니다. /continue로 다음 요청 실행, /clear로 삭제.')
                 else:
@@ -312,6 +383,7 @@ async def main(config, args):
         if request is None:
             print('[Queue] 수정할 대기 요청이 없습니다.')
             return
+        controller.refresh_prefetch()
         b.text = request.prompt
         b.cursor_position = len(b.text)
         print('[Queue] 수정 중: Tab/Enter 저장, Ctrl+C 취소')
@@ -320,6 +392,7 @@ async def main(config, args):
     def interrupt(event):
         if controller.queue.editing is not None:
             controller.queue.cancel_edit()
+            controller.refresh_prefetch()
             event.current_buffer.reset()
             controller.wake.set()
             print('[Queue] 수정 취소: 원문 복원')
@@ -360,39 +433,16 @@ async def main(config, args):
                         else:
                             break
                     elif text in ('/help', '/h'):
-                        print(
-                            '\n========== CX Interactive Help ==========\n'
-                            '\n[명령어]\n'
-                            '/help       도움말 표시\n'
-                            '/queue      대기 중인 요청 목록 확인\n'
-                            '/remove N   N번째 대기 요청 삭제\n'
-                            '/clear      대기 중인 모든 요청 삭제\n'
-                            '/stop       현재 작업 취소 및 대기열 일시정지\n'
-                            '/continue   일시정지된 대기열 실행 재개\n'
-                            '/load       prompts/current.md 요청 등록\n'
-                            '/exit       대화형 모드 종료\n'
-                            '\n[키보드 단축키]\n'
-                            'Enter       요청 등록\n'
-                            'Tab         요청 등록\n'
-                            'Alt+Enter   입력창 줄바꿈\n'
-                            'Shift+←     마지막 대기 요청 수정\n'
-                            'Ctrl+C      입력 삭제 또는 현재 작업 취소\n'
-                            '\n[작업 실행 규칙]\n'
-                            '- 작업 중 추가 요청은 대기열에 등록됩니다.\n'
-                            '- 대기열은 등록된 순서대로 실행됩니다.\n'
-                            '- 각 요청의 모델은 실행 직전에 선택됩니다.\n'
-                            '- 작업 실패 또는 취소 시 대기열이 일시정지됩니다.\n'
-                            '- 작업 취소는 기존 파일 변경을 되돌리지 않습니다.\n'
-                            '- 실행 중이거나 대기 중인 요청이 있으면 종료할 수 없습니다.\n'
-                            '\n=========================================\n'
-                        )
+                        print('\n[명령어]\n/help, /h   도움말\n/queue      대기 요청 목록\n/remove N   N번째 대기 요청 삭제\n/clear      대기 요청 전체 삭제\n/stop       현재 작업 취소 및 일시정지\n/continue   대기열 재개\n/load       current.md 등록\n/exit       종료\n[단축키]\nEnter/Tab   요청 등록\nAlt+Enter   줄바꿈\nShift+←     마지막 대기 요청 수정\nCtrl+C      입력 삭제 또는 작업 취소\n[규칙] 첫 대기 요청만 사전 분석; 삭제/수정 시 무효화. Codex는 순차 실행. 취소는 롤백이 아닙니다.')
                     elif text == '/queue':
                         controller.show()
                     elif text.startswith('/remove '):
                         controller.queue.remove(int(text.split()[1]))
+                        controller.refresh_prefetch()
                         controller.wake.set()
                     elif text == '/clear':
                         controller.queue.clear()
+                        controller.refresh_prefetch()
                         print('[Queue] 대기 요청 삭제 (실행 중 작업은 유지)')
                     elif text == '/stop':
                         controller.interrupt()
@@ -419,6 +469,8 @@ async def main(config, args):
         controller.closing = True
         controller.interrupt()
         await worker
+        if controller.prefetch_job is not None:
+            await controller.prefetch_job
     return 0
 
 

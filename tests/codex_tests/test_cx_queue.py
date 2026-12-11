@@ -147,4 +147,66 @@ class AutoSessionTests(unittest.IsolatedAsyncioTestCase):
             await c.execute([sys.executable, '-c', f'import sys; print({message!r}, file=sys.stderr); sys.exit(1)'], 'test')
             self.assertEqual(c.no_session, expected)
 
+class PrefetchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_head_only_and_reuse(self):
+        c = ui.Controller(router.load_config(), args())
+        c.executing = True
+        c.classify = AsyncMock(return_value=['plan'])
+        c.enqueue('first'); c.enqueue('second')
+        assert c.prefetch_job is not None
+        await c.prefetch_job
+        self.assertEqual(c.classify.await_count, 1)
+        c.executing = False
+        _, tasks = await c.take_plan(c.queue.pop())
+        self.assertEqual(tasks, ['plan'])
+        self.assertEqual(c.classify.await_count, 1)
+
+    async def test_remove_inflight(self):
+        c = ui.Controller(router.load_config(), args())
+        c.executing = True
+        release = asyncio.Event()
+        seen = []
+        async def classify(request, run_id):
+            seen.append(request.prompt)
+            if request.prompt == 'first': await release.wait()
+            return [router.Task(request.prompt, 'balanced', 'test')]
+        c.classify = classify
+        c.enqueue('first'); c.enqueue('second'); c.enqueue('third')
+        await asyncio.sleep(0)
+        old = c.prefetch_job
+        assert old is not None
+        c.queue.remove(1); c.refresh_prefetch()
+        self.assertFalse(c.prefetch_valid)
+        self.assertEqual(seen, ['first'])
+        release.set(); await old; await asyncio.sleep(0)
+        assert c.prefetch_job is not None
+        await c.prefetch_job
+        self.assertEqual(seen, ['first', 'second'])
+        c.executing = False
+        _, tasks = await c.take_plan(c.queue.pop())
+        self.assertEqual([task.prompt for task in tasks], ['second'])
+
+    async def test_clear_and_pause(self):
+        c = ui.Controller(router.load_config(), args())
+        c.executing = True
+        c.classify = AsyncMock(return_value=['plan'])
+        c.enqueue('first'); assert c.prefetch_job is not None; await c.prefetch_job
+        c.queue.clear(); c.refresh_prefetch()
+        self.assertIsNone(c.prefetch_job)
+        c.enqueue('second'); assert c.prefetch_job is not None; await c.prefetch_job
+        c.interrupt()
+        self.assertIsNone(c.prefetch_job)
+        self.assertEqual(len(c.queue), 1)
+
+    async def test_edit_invalidates(self):
+        c = ui.Controller(router.load_config(), args())
+        c.executing = True
+        c.classify = AsyncMock(side_effect=lambda req, _: [req.prompt])
+        c.enqueue('old'); assert c.prefetch_job is not None; await c.prefetch_job
+        c.queue.begin_edit(); c.refresh_prefetch()
+        c.enqueue('new'); assert c.prefetch_job is not None; await c.prefetch_job
+        c.executing = False
+        _, tasks = await c.take_plan(c.queue.pop())
+        self.assertEqual(tasks, ['new'])
+
 if __name__ == '__main__': unittest.main()
