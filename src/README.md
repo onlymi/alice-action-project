@@ -13,6 +13,7 @@
 | `visualization/scatter.py` | 저장된 OOF 데이터의 모든 특징 쌍 비교 PDF·산점도 |
 | `visualization/kmeans.py` | 학습된 K-means의 군집 분할·중심·라벨 대응 그림과 상세 파일 저장 |
 | [dataset_split/](dataset_split/README.md) | 고정 Test·Development·5-fold 분할 |
+| `working_hand/` | state 네 손가락의 변동으로 에피소드별 작업 손 판정 |
 | [features/](features/README.md) | 특징 정의·계산 조건·개방 탐지·관절 운동 계산 |
 | [models/](models/README.md) | 분류 모델 생성·등록과 단독 모델 선택 |
 | [robot/](robot/README.md) | URDF 사양·CSV 관절 대응 |

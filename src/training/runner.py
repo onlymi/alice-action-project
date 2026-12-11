@@ -17,10 +17,10 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from features.config import FEATURE_NAMES, FEATURE_CONFIG
-from features.episode import read_joint_frame
+from features.statistics import statistical_features
 from features.inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
 from models import MODEL_CONFIG, create_model, model_metadata
-from robot.joints import JOINT_SUFFIXES, robot_metadata, validate_joint_positions
+from robot.joints import JOINT_SUFFIXES, robot_metadata
 
 
 # ============================================================
@@ -50,7 +50,7 @@ FEATURE_MODE = (
 FEATURE_VERSION = (
     "motion_v3"
     if USE_CUSTOM_FEATURES
-    else "statistics_v1"
+    else ("statistics_working_hand_v1" if FEATURE_CONFIG.hand == "auto" else "statistics_v1")
 )
 
 # 통계 모드에서 선택한 한쪽 관절 목록
@@ -60,7 +60,7 @@ STAT_JOINT_SUFFIXES = FEATURE_CONFIG.statistics_joint_suffixes
 STAT_JOINT_COLUMNS = tuple(
     f"{source}.{side}_{suffix}"
     for source in (SOURCES if FEATURE_CONFIG.source == "both" else (FEATURE_CONFIG.source,))
-    for side in ("l", "r")
+    for side in (("working",) if FEATURE_CONFIG.hand == "auto" else ("l", "r"))
     for suffix in STAT_JOINT_SUFFIXES
 )
 
@@ -261,70 +261,7 @@ def validate_class_counts(
 def extract_statistical_features(
     path: Path,
 ) -> dict[str, float]:
-    """
-    설정된 좌우 관절에서 mean/std/min/max를 계산합니다.
-
-    순서:
-    각 통계는 STAT_JOINT_COLUMNS 순서를 따릅니다.
-    """
-    df = read_joint_frame(path, FEATURE_CONFIG)
-
-    missing = [
-        column
-        for column in STAT_JOINT_COLUMNS
-        if column not in df.columns
-    ]
-
-    if missing:
-        raise ValueError(
-            f"{path}: 관절 컬럼이 없습니다: {missing}"
-        )
-
-    if len(df) < 2:
-        raise ValueError(
-            f"{path}: 최소 2개 시점이 필요합니다."
-        )
-
-    try:
-        q = df[
-            list(STAT_JOINT_COLUMNS)
-        ].to_numpy(dtype=np.float64)
-
-    except (TypeError, ValueError) as error:
-        raise ValueError(
-            f"{path}: 관절값은 숫자여야 합니다."
-        ) from error
-
-    if not np.isfinite(q).all():
-        raise ValueError(
-            f"{path}: 관절값에 NaN 또는 무한대가 있습니다."
-        )
-
-    if FEATURE_CONFIG.validate_urdf_limits:
-        validate_joint_positions(
-            q, STAT_JOINT_COLUMNS, position_unit=FEATURE_CONFIG.position_unit,
-            finger_mapping_confirmed=FEATURE_CONFIG.finger_mapping_confirmed,
-            tolerance=FEATURE_CONFIG.joint_limit_tolerance_rad,
-        )
-
-    statistics = {
-        "mean": q.mean(axis=0),
-        "std": q.std(axis=0, ddof=0),
-        "min": q.min(axis=0),
-        "max": q.max(axis=0),
-    }
-
-    features: dict[str, float] = {}
-
-    for statistic, values in statistics.items():
-        for column, value in zip(
-            STAT_JOINT_COLUMNS,
-            values,
-        ):
-            name = f"{statistic}__{column}"
-            features[name] = float(value)
-
-    return features
+    return statistical_features(path, FEATURE_CONFIG, STAT_JOINT_COLUMNS)
 
 
 # ============================================================
@@ -934,8 +871,10 @@ def print_experiment_settings() -> None:
         print(
             f"사용하는 손: {FEATURE_CONFIG.hand}"
         )
+    elif FEATURE_CONFIG.hand == "auto":
+        print("사용 범위: 에피소드별 state 네 손가락 평균 표준편차가 더 큰 손의 설정 관절")
     else:
-        print("사용 범위: 좌우 관절 전체 26개")
+        print("사용 범위: 좌우의 설정 관절")
 
     print("\n사용한 특징:")
 

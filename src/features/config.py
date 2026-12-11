@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from robot.joints import (
@@ -136,8 +136,8 @@ FEATURE_NAMES: tuple[str, ...] = (
 
 @dataclass(frozen=True)
 class FeatureConfig:
-    # 실제 사용하는 손으로 변경하세요.
-    hand: Literal["left", "right"] = "left"
+    # 고정 손 또는 에피소드별 자동 판정.
+    hand: Literal["left", "right", "auto"] = "left"
 
     # action: 명령 궤적 / state: 기록된 관절 상태 / both: 두 입력의 특징을 결합
     source: Literal["action", "state", "both"] = "action"
@@ -310,10 +310,11 @@ class FeatureConfig:
             if self.closed_positions or self.open_positions:
                 raise ValueError("URDF 끝점 기준과 수동 기준을 동시에 지정할 수 없습니다.")
             # 값을 객체에 저장하지 않고 필요 시 계산하므로 replace()로 손을 바꿔도 안전합니다.
-            self.opening_reference_positions()
+            if self.hand != "auto":
+                self.opening_reference_positions()
 
-        if self.hand not in {"left", "right"}:
-            raise ValueError("hand는 left 또는 right여야 합니다.")
+        if self.hand not in {"left", "right", "auto"}:
+            raise ValueError("hand는 left, right, auto 중 하나여야 합니다.")
 
         if self.source not in {"action", "state", "both"}:
             raise ValueError("source는 action, state, both 중 하나여야 합니다.")
@@ -355,6 +356,8 @@ class FeatureConfig:
 
     @property
     def side(self) -> str:
+        if self.hand == "auto":
+            raise ValueError("관절 컬럼을 선택하기 전에 에피소드에서 작업 손을 판정하세요.")
         return "l" if self.hand == "left" else "r"
 
     def column_name(self, suffix: str) -> str:
@@ -428,6 +431,8 @@ class FeatureConfig:
     def opening_reference_positions(self) -> tuple[dict[str, float], dict[str, float]]:
         """실제 파지 기준 또는 명시적으로 선택한 URDF 끝점을 반환합니다."""
         if self.opening_calibration == "urdf_limits":
+            if self.hand == "auto":
+                raise ValueError("URDF 개방 기준을 읽기 전에 작업 손을 판정하세요.")
             return limit_opening_calibration(
                 self.hand, self.finger_joint_suffixes,
                 closed_at_upper=self.closed_at_upper, position_unit=self.position_unit,
@@ -437,6 +442,10 @@ class FeatureConfig:
 
     def validate_opening_calibration(self) -> None:
         """개방 탐지 전에 손가락별 닫힘·열림 기준값을 검사합니다."""
+        if self.hand == "auto":
+            for hand in ("left", "right"):
+                replace(self, hand=hand).validate_opening_calibration()
+            return
         closed_positions, open_positions = self.opening_reference_positions()
         for suffix in self.finger_joint_suffixes:
             if (
@@ -481,7 +490,7 @@ class FeatureConfig:
 # 공통 실행 설정: cv / test / batch-cv가 모두 이 객체를 사용합니다.
 # 위 클래스 기본값을 그대로 사용하며, 데이터 고유의 설정만 아래에서 지정합니다.
 # 동작 특징을 사용하는 경우 실제 task에 맞게 수정하세요.
-# 통계 모드에서는 source만 입력 관절 선택에 사용됩니다.
+# 통계 모드에서는 source와 관절 목록을 사용하며, auto인 경우 작업 손만 집계합니다.
 FEATURE_CONFIG = FeatureConfig(
     source="state",
     position_unit="rad",  # CSV 단위를 확인한 뒤 rad로 변경
@@ -524,17 +533,16 @@ FEATURE_CONFIG = FeatureConfig(
 
 
 # 로컬 실험 설정을 모든 실행 모드에 공통 적용합니다.
-from dataclasses import replace
 from typing import get_type_hints
 from experiment.settings import read_settings, validate_value
 
 _local = read_settings()
 if "feature_names" in _local:
     FEATURE_NAMES = _local["feature_names"]
-if "feature_config" in _local:
+if "feature_config" in _local or _local.get("dataset", {}).get("name") == "combined":
     _hints = get_type_hints(FeatureConfig)
-    _overrides = {}
-    for _key, _value in _local["feature_config"].items():
+    _overrides = {"hand": "auto"} if _local.get("dataset", {}).get("name") == "combined" else {}
+    for _key, _value in _local.get("feature_config", {}).items():
         if _key not in _hints:
             raise ValueError(f"알 수 없는 feature_config 설정: {_key}")
         _overrides[_key] = validate_value(_value, _hints[_key], f"feature_config.{_key}")

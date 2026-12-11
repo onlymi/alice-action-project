@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from .config import FeatureConfig
-from .episode import load_episode
+from .episode import load_episode, resolve_episode_hand
 from .events import calculate_opening_progress, detect_opening, resolve_opening_config
 from .thumb import first_held_completion
 
@@ -76,7 +76,7 @@ def wrist_changes(path, event, config):
 
 def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path) -> None:
     """원본 에피소드별 검출 상태와 경계 전후 0.25초 진행도를 기록합니다."""
-    opening_config = replace(config, source="state") if config.source == "both" else config
+    source_config = replace(config, source="state") if config.source == "both" else config
     radius = 0.25
     events = []
     samples = []
@@ -86,11 +86,13 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
     for split, manifest in manifests.items():
         for path, label in manifest[["path", "label"]].itertuples(index=False, name=None):
             identity = {"split": split, "path": path, "label": label}
-            row = {**identity, "opening_source": opening_config.source, "status": "input_error",
+            row = {**identity, "opening_source": source_config.source, "status": "input_error",
                    "opening_start_s": None, "opening_complete_s": None,
                    "opening_duration_s": None, "error": ""}
             events.append(row)
             try:
+                opening_config = resolve_episode_hand(Path(path), source_config)
+                row["working_hand"] = opening_config.hand
                 episode = load_episode(Path(path), opening_config)
                 times = episode.timestamps
                 positions = episode.get_positions(opening_config.finger_columns)
@@ -133,7 +135,7 @@ def save_opening_diagnostics(manifests, config: FeatureConfig, output_dir: Path)
     pd.DataFrame(references).to_csv(output_dir / "opening_reference_positions.csv", index=False)
     pd.DataFrame(events).to_csv(output_dir / "opening_events.csv", index=False)
     sample_columns = ["split", "path", "label", "boundary", "sample_index", "timestamp_s",
-                      "relative_to_boundary_s", *opening_config.finger_joint_suffixes]
+                      "relative_to_boundary_s", *source_config.finger_joint_suffixes]
     pd.DataFrame(samples, columns=sample_columns).to_csv(
         output_dir / "opening_progress_samples.csv", index=False,
     )

@@ -8,7 +8,7 @@ import numpy as np
 
 from .config import FeatureConfig
 from experiment.paths import resolve_episode_path
-from .episode import load_episode
+from .episode import load_episode, resolve_episode_hand
 from .events import OpeningEvent, detect_opening, resolve_opening_config
 from .extended import absolute_acceleration, extended_features
 from .inputs import SOURCES, active_motion_feature_names, single_source_motion_feature_names, split_motion_feature_name
@@ -38,6 +38,7 @@ def extract_episode_features(
         if feature_names is None else tuple(feature_names)
     )
     config.validate_feature_selection(names)
+    config = resolve_episode_hand(path, config)
     if config.source != "both":
         base_names = single_source_motion_feature_names(names, config.source)
         if base_names != names and any(

@@ -9,9 +9,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from robot.joints import validate_joint_positions
 from features.config import FeatureConfig
-from features.episode import read_joint_frame
+from features.statistics import statistical_features
 from features.extractor import extract_episode_features
 from features.opening_diagnostics import save_opening_diagnostics
 
@@ -44,18 +43,7 @@ def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
             columns = saved.get('stat_joint_columns')
             if not columns:
                 raise ValueError('통계 모델에 stat_joint_columns가 필요합니다.')
-            df = read_joint_frame(path, config)
-            q = df[columns].to_numpy(dtype=float)
-            if len(q) < 2 or not np.isfinite(q).all():
-                raise ValueError(f'{path}: 통계 입력값이 유효하지 않습니다.')
-            if config.validate_urdf_limits:
-                validate_joint_positions(q, columns, position_unit=config.position_unit,
-                                         finger_mapping_confirmed=config.finger_mapping_confirmed,
-                                         tolerance=config.joint_limit_tolerance_rad)
-            values = {}
-            for stat, numbers in [('mean', q.mean(axis=0)), ('std', q.std(axis=0)),
-                                  ('min', q.min(axis=0)), ('max', q.max(axis=0))]:
-                values.update({f'{stat}__{column}': float(value) for column, value in zip(columns, numbers)})
+            values = statistical_features(Path(path), config, tuple(columns))
         else:
             values = extract_episode_features(Path(path), config, feature_names=tuple(names))
         rows.append([values[name] for name in names])

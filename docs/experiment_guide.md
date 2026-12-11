@@ -6,15 +6,15 @@
 
 프로젝트 루트에서 기존 가상환경을 사용합니다. 원본은 데이터셋별로 보관하며, 설정·분할·결과도 서로 분리합니다.
 
-| 항목 | data1 | data2 |
-|---|---|---|
-| 원본 | `data/raw/data1/` | `data/raw/data2/` |
-| 개인 설정 | `experiment.local.json` | `experiment.data2.local.json` |
-| 공유 템플릿 | `experiment.example.json` | `experiment.data2.example.json` |
-| 분할 목록 | `data/splits/` | `data/splits_data2/` |
-| 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` |
-| Development / Test | 40 / 8 | 35 / 8 |
-| 5-fold Train / Valid | 32 / 8 | 28 / 7 |
+| 항목 | data1 | data2 | 통합 |
+|---|---|---|---|
+| 원본 | `data/raw/data1/` | `data/raw/data2/` | `data/raw/data1_sim/` + `data/raw/data2/` |
+| 개인 설정 | `experiment.data1.local.json` | `experiment.data2.local.json` | `experiment.local.json` |
+| 공유 템플릿 | 기존 data1 설정 | `experiment.data2.example.json` | `experiment.example.json` |
+| 분할 목록 | `data/splits/` | `data/splits_data2/` | `data/combined_splits/` |
+| 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` | `outputs/combined_data/baseline/` |
+| Development / Test | 40 / 8 | 35 / 8 | 75 / 16 |
+| 5-fold Train / Valid | 32 / 8 | 28 / 7 | 60 / 15 |
 
 개인 파일이 없는 환경에서만 템플릿을 복사합니다. 기존 파일은 덮어쓰지 않습니다.
 
@@ -29,11 +29,13 @@ cp -n experiment.data2.example.json experiment.data2.local.json
 
 ```bash
 export ALICE_EXPERIMENT_CONFIG=experiment.local.json
+# data1 단독 설정을 사용할 때
+export ALICE_EXPERIMENT_CONFIG=experiment.data1.local.json
 # data2를 사용할 때
 export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 ```
 
-파일은 자동 병합되지 않습니다. 환경변수에 지정한 파일 하나를 읽으며, 파일이 없으면 오류입니다. 설정을 편집하거나 환경변수를 바꾼 뒤 새 Python 프로세스를 실행하세요. `unset ALICE_EXPERIMENT_CONFIG`는 기본 data1 local 선택으로 돌아갑니다. [data2 준비 사항](data2_guide.md)을 확인한 뒤 새 데이터에 맞는 특징을 선택하세요.
+파일은 자동 병합되지 않습니다. 환경변수에 지정한 파일 하나를 읽으며, 파일이 없으면 오류입니다. 설정을 편집하거나 환경변수를 바꾼 뒤 새 Python 프로세스를 실행하세요. `unset ALICE_EXPERIMENT_CONFIG`는 기본 통합 local 선택으로 돌아갑니다. [data2 준비 사항](data2_guide.md)을 확인한 뒤 새 데이터에 맞는 특징을 선택하세요.
 
 ## 2. 입력과 계산 기준 설정
 

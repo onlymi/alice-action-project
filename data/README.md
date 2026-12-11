@@ -67,14 +67,14 @@ Fold를 합쳐 Train 60개 / Valid 15개로 비교합니다. 기존 단독 평�
 
 ```bash
 .venv/bin/python scripts/prepare_combined_split.py
-cp -n experiment.combined.example.json experiment.combined.local.json
-ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py cv
-ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py test
+cp -n experiment.example.json experiment.local.json
+ALICE_EXPERIMENT_CONFIG=experiment.local.json .venv/bin/python src/train_baseline.py cv
+ALICE_EXPERIMENT_CONFIG=experiment.local.json .venv/bin/python src/train_baseline.py test
 ```
 
-통합 설정의 첫 비교는 RBF SVM과 양팔의 팔·손목 state 통계 56개를 사용합니다.
-data1 변환본과 data2에서 공통으로 읽을 수 있는 관절을 쓰며, 작업 손이나
-개방 기준 하나를 두 데이터셋에 공통으로 적용할 필요가 없습니다.
+기본 통합 설정은 RBF SVM과 에피소드별 작업 손의 팔·손목 state 통계 28개를 사용합니다.
+작업 손은 양손에서 검지·중지·약지·소지의 state 표준편차를 각각 계산하여 평균이 큰 쪽으로 정합니다.
+통계 입력 열에는 좌우 대신 `working`을 사용해 에피소드마다 손이 달라도 같은 순서로 학습합니다.
 결과는 `outputs/combined_data/baseline/`에 저장됩니다. Test 결과는 전체 지표와
 `test_metrics_by_dataset.csv`의 데이터셋별 지표를 함께 확인합니다.
 이미 실험 선택에 사용한 Test가 있다면 통합 결과도 기존 기준 비교용으로 해석합니다.

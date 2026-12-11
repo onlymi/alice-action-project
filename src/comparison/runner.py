@@ -45,7 +45,8 @@ def experiment_settings(baseline, features, model):
             raise ValueError("특징을 선택하세요. batch.feature_groups의 각 그룹에 사용할 특징을 지정하세요.")
         baseline.USE_CUSTOM_FEATURES = tuple(features) != ("statistics",)
         baseline.FEATURE_MODE = "custom" if baseline.USE_CUSTOM_FEATURES else "statistics"
-        baseline.FEATURE_VERSION = "motion_v3" if baseline.USE_CUSTOM_FEATURES else "statistics_v1"
+        baseline.FEATURE_VERSION = ("motion_v3" if baseline.USE_CUSTOM_FEATURES else
+                                    "statistics_working_hand_v1" if baseline.FEATURE_CONFIG.hand == "auto" else "statistics_v1")
         baseline.ACTIVE_FEATURE_NAMES = active_motion_feature_names(
             features, baseline.FEATURE_CONFIG.source
         ) if baseline.USE_CUSTOM_FEATURES else tuple(

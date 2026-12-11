@@ -3,6 +3,9 @@
 소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
 
 실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/experiment_guide.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
+
+기본 예제는 data1·data2 통합 설정입니다. 각 에피소드에서 state 네 손가락의 평균 표준편차가 더 큰 쪽을 작업 손으로 고릅니다. [통합 데이터와 실행 방법](data/README.md#data1data2-통합-학습)을 참고하세요.
+
 ### 추가 동작 특징 선택
 
 실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다. 개방 시작 전 → 시작 시점 → 개방 중 → 완료 시점 → 완료 후 순서이며, 전후 전체·작업 단계 특징은 마지막에 모았습니다.

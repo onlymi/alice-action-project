@@ -1,31 +1,31 @@
 {
   "dataset": {
-    "name": "data1",
-    "raw_dir": "data/raw/data1",
-    "split_dir": "data/splits",
-    "output_root": "outputs/data1/baseline",
+    "name": "combined",
+    "raw_dir": "data/raw",
+    "split_dir": "data/combined_splits",
+    "output_root": "outputs/combined_data/baseline",
     "expected_counts": {
-      "success": 27,
-      "fail": 21
+      "success": 44,
+      "fail": 47
     },
     "test_counts": {
-      "success": 4,
-      "fail": 4
+      "success": 8,
+      "fail": 8
     },
     "n_splits": 5,
     "seed": 42
   },
   "model": {
-    "name": "",
+    "name": "rbf_svm",
     "parameters": {}
   },
-  "feature_names": [],
+  "feature_names": [
+    "statistics"
+  ],
   "feature_config": {
-    "hand": "left",
     "source": "state",
     "timestamp_column": "timestamp",
     "timestamp_scale_to_seconds": 1.0,
-    "column_mapping": {},
     "statistics_joint_suffixes": [
       "sh_p",
       "sh_r",
@@ -33,13 +33,7 @@
       "el_p",
       "wr_y",
       "wr_p",
-      "wr_r",
-      "hand_index",
-      "hand_middle",
-      "hand_pinky",
-      "hand_ring",
-      "hand_thumb_y",
-      "hand_thumb_p"
+      "wr_r"
     ],
     "position_unit": "rad",
     "finger_joint_suffixes": [
@@ -138,5 +132,6 @@
     "group": "",
     "model": ""
   },
-  "oof_reference_csv": null
+  "oof_reference_csv": null,
+  "column_mapping_file": "config/sim_column_mapping.json"
 }

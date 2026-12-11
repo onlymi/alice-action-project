@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from features.config import FEATURE_CONFIG, FEATURE_NAMES
+from features.episode import resolve_episode_hand
 from features.extractor import extract_episode_features
 from .config import read_augmentation
 from .transforms import augment_frame
@@ -29,12 +30,13 @@ def main():
     with timeseries_directory(output, config.save_timeseries) as series_dir:
         for row_index, row in enumerate(train.to_dict(orient="records")):
             original = pd.read_csv(row["path"])
-            before = extract_episode_features(Path(row["path"]), FEATURE_CONFIG, feature_names=FEATURE_NAMES)
+            episode_config = resolve_episode_hand(Path(row["path"]), FEATURE_CONFIG)
+            before = extract_episode_features(Path(row["path"]), episode_config, feature_names=FEATURE_NAMES)
             for copy in range(config.copies_per_original):
-                augmented = augment_frame(original, FEATURE_CONFIG, config, rng)
+                augmented = augment_frame(original, episode_config, config, rng)
                 path = series_dir / f'{row_index+1:04d}_label{int(row["label"])}_{Path(row["path"]).stem}_aug{copy+1:03d}.csv'
                 augmented.to_csv(path,index=False,mode='x')
-                after = extract_episode_features(path, FEATURE_CONFIG, feature_names=FEATURE_NAMES)
+                after = extract_episode_features(path, episode_config, feature_names=FEATURE_NAMES)
                 audit.append({'source_path':row["path"],'augmented_path':path.relative_to(output).as_posix() if config.save_timeseries else None,'label':row["label"],'copy':copy+1,
                               **{f'original__{n}':before[n] for n in FEATURE_NAMES},
                               **{f'augmented__{n}':after[n] for n in FEATURE_NAMES},
@@ -45,7 +47,7 @@ def main():
                     suffixes = ['wr_y', 'el_p'] + ([FEATURE_CONFIG.finger_joint_suffixes[0]] if config.include_fingers else [])
                     fig,axes=plt.subplots(len(suffixes),1,figsize=(11,3.5*len(suffixes)),layout='constrained')
                     for ax,suffix in zip(axes,suffixes):
-                        canonical=FEATURE_CONFIG.column_name(suffix)
+                        canonical=episode_config.column_name(suffix)
                         col=FEATURE_CONFIG.column_mapping.get(canonical,canonical)
                         ax.plot(times,original[col],label='original',lw=1.5)
                         ax.plot(times,augmented[col],label='augmented',ls='--',lw=1)
