@@ -26,8 +26,9 @@ def main() -> None:
         "mode",
         choices=["cv", "test", "batch-cv", "nested-cv", "saved-test"],
         help=(
-            "cv: 5-fold 학습·검증 / "
-            "test: 최종 학습·평가 / batch-cv: 특징 그룹 × 모델 비교 / nested-cv: 중첩 CV"
+            "cv: Development 교차검증 / test: 새 모델 학습 및 고정 Test / "
+            "batch-cv: 특징 그룹 × 모델 비교 / nested-cv: 중첩 CV / "
+            "saved-test: 저장 모델로 Test 평가 (재학습 없이)"
         ),
     )
 
@@ -46,7 +47,7 @@ def main() -> None:
             parser.error('saved-test에는 --model-file이 필요합니다.')
         if any(v is not None for v in (args.model, args.models, args.feature_groups, args.oof_reference)):
             parser.error('saved-test는 저장된 모델 설정을 사용합니다.')
-        from .saved_test import evaluate_saved_model
+        from .test.saved_model import evaluate_saved_model
         try:
             evaluate_saved_model(runner, args.model_file, args.test_manifest or runner.SPLIT_DIR / 'test.csv')
         except (ValueError, OSError, KeyError) as exc:

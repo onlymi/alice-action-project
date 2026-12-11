@@ -16,6 +16,7 @@ from augmentation.config import read_augmentation
 from augmentation.training import augment_train
 from comparison.runner import experiment_settings
 from models import ModelConfig, create_model, model_metadata
+from ..evaluation import save_evaluation_config
 from .config import nested_settings
 from .report import save_candidate_matrices
 
@@ -60,7 +61,8 @@ def fit_model(baseline, manifest, X, y, model_config, augmentation, fold, folder
 
 def run_nested_cv(baseline):
     config = nested_settings()
-    development = baseline.read_manifest(baseline.SPLIT_DIR / 'development.csv')
+    manifest_path = baseline.SPLIT_DIR / 'development.csv'
+    development = baseline.read_manifest(manifest_path)
     baseline.validate_class_counts(development, expected=baseline.DATASET_CONFIG.development_counts, name='Development')
     folds = outer_folds(baseline, development)
     for _, train, _ in folds:
@@ -178,6 +180,11 @@ def run_nested_cv(baseline):
                 '최종 모델은 final/model.joblib에 저장했습니다.\n\n'
                 '[최종 선택용 전체 후보 지표](final/candidate_comparison.md)\n'
             )
+        save_evaluation_config(
+            out, protocol="nested-cv", evaluation_split="development_oof",
+            model_source="outer_fold_refit", manifest_path=manifest_path,
+            evaluated_episodes=len(points), dataset=baseline.DATASET_CONFIG.name,
+        )
         status = 'success'
     except KeyboardInterrupt:
         status = 'interrupted'

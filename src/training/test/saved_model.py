@@ -2,7 +2,6 @@
 from dataclasses import asdict
 from datetime import datetime
 import hashlib
-import json
 from pathlib import Path
 
 import joblib
@@ -13,6 +12,8 @@ from features.config import FeatureConfig
 from features.statistics import statistical_features
 from features.extractor import extract_episode_features
 from features.opening.diagnostics import save_opening_diagnostics
+
+from ..evaluation import save_evaluation_config
 
 
 def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
@@ -59,10 +60,16 @@ def evaluate_saved_model(baseline, model_path: Path, manifest_path: Path):
     table['prediction'] = prediction
     table.to_csv(output / 'test_predictions.csv', index=False)
     pd.DataFrame([metrics]).to_csv(output / 'test_metrics.csv', index=False)
-    metadata = {'model_path': str(model_path), 'model_sha256': hashlib.sha256(model_path.read_bytes()).hexdigest(),
-                'test_manifest': str(manifest_path), 'feature_names': names, 'feature_config': asdict(config),
-                'retrained': False}
-    (output / 'evaluation_config.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2))
+    fixed_manifest = (baseline.SPLIT_DIR / "test.csv").resolve()
+    save_evaluation_config(
+        output, protocol="saved-test",
+        evaluation_split="fixed_test" if manifest_path == fixed_manifest else "provided_test",
+        model_source="saved_model", manifest_path=manifest_path,
+        evaluated_episodes=len(manifest), dataset=baseline.DATASET_CONFIG.name,
+        model_path=str(model_path), model_sha256=hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        test_manifest=str(manifest_path), feature_names=names, feature_config=asdict(config),
+        retrained=False,
+    )
     if not statistical:
         save_opening_diagnostics({'test': manifest}, config, output)
     print(f'저장 모델 Test 결과: {output}')

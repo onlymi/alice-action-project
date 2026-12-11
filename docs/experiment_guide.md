@@ -243,6 +243,17 @@ Fold 모델을 고르거나 합치지 않습니다. 이 명령은 현재 증강�
 
 자신이 생성한 신뢰하는 joblib을 사용합니다. 저장된 특징 순서·FeatureConfig·scaler·모델로 예측하며, 기본 Test는 선택 데이터셋의 `split_dir/test.csv`입니다. 다른 목록은 `--test-manifest`로 지정합니다. 클래스별 Test 개수는 해당 데이터셋 설정을 따르고, 학습 manifest가 있으면 평가 목록과 중복도 확인합니다.
 
+결과 폴더의 `evaluation_config.json`을 열면 실행 모드(`protocol`), 평가 분할
+(`evaluation_split`), 모델 출처(`model_source`), 실제 목록 파일(`manifest_path`)을 확인할 수 있습니다.
+
+| 실행 | 결과 폴더 | 평가 분할 | 모델 출처 |
+|---|---|---|---|
+| `cv` | `cv_실행시각/` | `development_oof` | `fold_refit` · Fold마다 새로 학습 |
+| `nested-cv` | `nested_cv/실행시각/` | `development_oof` · 바깥 Fold | `outer_fold_refit` · 안쪽에서 선택하고 바깥 Train으로 학습 |
+| `test` | `test_실행시각/` | `fixed_test` | `development_refit` · 현재 설정으로 Development 전체 학습 |
+| `saved-test` | 모델 옆 `saved_test_실행시각/` | `fixed_test` 또는 별도 목록 사용 시 `provided_test` | `saved_model` · 기존 `model.joblib` 사용 |
+
+배치 CV는 각 후보 폴더에 일반 CV와 같은 평가 정보를 기록합니다.
 모델 옆 `saved_test_실행시각/`에 `test_metrics.csv`, `test_predictions.csv`, `test_features.csv`, `evaluation_config.json`을 저장하며 원본 모델 SHA-256도 기록합니다. data2를 평가할 때는 data2 환경변수를 선택하고 data2에서 학습한 모델을 지정하세요.
 
 이미 본 Test 결과를 기준으로 특징·파라미터를 고른 뒤 같은 Test 점수를 독립 최종 성능으로 보고하지 않습니다. 개선 비교는 Development에서 진행하고, 추가 독립 데이터가 없다면 기존 Test 결과와 후속 CV를 구분해 기록합니다. 결과 PDF는 `outputs/reports/날짜_시간/`에 보관합니다.
