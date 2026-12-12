@@ -245,7 +245,7 @@
 사용자가 Task별 Profile과 실행 순서를 명시했다면
 해당 Profile 및 실행 순서를 그대로 유지한다.
 
-Markdown `Task Routing` 섹션의 `- Task 1 (standard): 작업 내용` 형식은 CX가 직접 검증하며 Qwen에 전달하지 않는다.
+Markdown `Task Routing` 섹션이 있으면 Qwen은 번호별 작업을 각각 분류한다. CX는 작업 수와 Profile 순서를 검증하고, 실행 범위는 원문에 작성된 작업을 사용한다.
 인접한 동일 Profile의 작업만 번호를 지정한 병합 허용과 설정에 따라 병합한다.
 형식 오류, 모순된 병합 지시 또는 호출 한도 초과 시 실행을 중단한다.
 

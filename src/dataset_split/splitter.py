@@ -79,9 +79,9 @@ def collect_episodes() -> list[dict]:
     return episodes
 
 
-def create_splits(episodes: list[dict]):
+def create_splits(episodes: list[dict], *, seed: int | None = None):
     """고정 Test와 Development의 교차검증 분할을 만듭니다."""
-    rng = random.Random(SEED)
+    rng = random.Random(SEED if seed is None else seed)
 
     test = []
     development = []

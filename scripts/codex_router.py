@@ -332,6 +332,7 @@ def select_tasks(prompt, config, template, args, run_id):
             record_routing(run_id, source, raw, merged, tasks, reason, template, elapsed,
                            request_type=getattr(args, 'request_type', None) or ('file' if getattr(args, 'file', None) and not template else None))
         return tasks
+    explicit = None
     if not args.profile and not template:
         routing = config.get('task_routing', {})
         try:
@@ -346,24 +347,15 @@ def select_tasks(prompt, config, template, args, run_id):
         except ValueError as error:
             finish([], 'explicit', reason='invalid_task_routing')
             raise SystemExit(f'명시적 Task Routing 오류: {error}') from error
-        if explicit is not None:
-            raw_count, groups = explicit
-            tasks = []
-            for group in groups:
-                work = '\n'.join(f'- Task {stage.number}: {stage.work}' for stage in group)
-                scope = ('아래 Task만 번호 순서대로 수행하세요. 원 요청의 공통 설정, 제한사항과 '
-                         '선행 Task의 결과를 적용하세요. 선행 Task가 실패하면 후속 Task를 중단하세요.\n'
-                         + work)
-                if len(groups) == 1:
-                    scope = f'[원 요청 — 문맥 및 제한 확인용]\n{prompt}\n\n[현재 작업]\n{scope}'
-                tasks.append(Task(scope, group[0].profile, '명시적 Task Routing'))
-            return finish(tasks, 'explicit', raw_count, len(tasks), 'task_routing')
+        if explicit is not None and (args.no_planner or not settings.get('enabled', False)):
+            finish([], 'planner', reason='planner_required')
+            raise SystemExit('명시적 Task Routing에는 Qwen Planner가 필요합니다.')
     if (not args.profile and (template == ADVANCED_TEMPLATE or explicit_advanced)
             and 'advanced' not in config['profiles']):
         raise SystemExit('고급 보고서에 필요한 advanced 프로필이 설정되어 있지 않습니다.')
-    if not args.profile and explicit_advanced:
+    if not args.profile and explicit is None and explicit_advanced:
         return finish(plan_tasks(prompt, config, single=args.single), 'explicit', reason='advanced_report')
-    if (args.no_planner or args.profile or template or args.single
+    if (args.no_planner or args.profile or template or (args.single and explicit is None)
             or not settings.get('enabled', False)):
         tasks = plan_tasks(prompt, config, template, args.profile, args.single)
         source = 'manual' if args.profile else 'template' if template else 'keyword'
@@ -371,7 +363,8 @@ def select_tasks(prompt, config, template, args, run_id):
     # A local model sees only the current request and routing policy, not session history.
     started = time.monotonic()
     try:
-        planned = task_planner.plan(prompt, config, PROJECT_ROOT, run_id, args.dry_run)
+        planner_options = {'explicit_count': explicit[0]} if explicit else {}
+        planned = task_planner.plan(prompt, config, PROJECT_ROOT, run_id, args.dry_run, **planner_options)
     except task_planner.PlannerError as error:
         print(f'[Planner] 실패 ({error}); 로컬 모델 결과 사용 안 함', flush=True)
         message = str(error)
@@ -388,7 +381,7 @@ def select_tasks(prompt, config, template, args, run_id):
             failure = 'planner_invalid_response'
         else:
             failure = 'planner_error'
-        if not settings.get('fallback_to_keyword', True):
+        if explicit is not None or not settings.get('fallback_to_keyword', True):
             finish([], 'planner', reason=failure, elapsed=round(time.monotonic()-started, 4))
             raise SystemExit('Planner 실패: 실행 중단') from error
         # Conservative fallback: do not split an uncertain request or downgrade it to Luna.
@@ -399,6 +392,23 @@ def select_tasks(prompt, config, template, args, run_id):
         print(f'[Planner] fallback: {name or "CLI 기본값"} · {reason}', flush=True)
         return finish([Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)],
                       'fallback', reason=failure, elapsed=round(time.monotonic()-started, 4))
+    if explicit is not None:
+        raw_count, groups = explicit
+        elapsed = round(time.monotonic()-started, 4)
+        expected = [stage.profile for group in groups for stage in group]
+        if [task['profile'] for task in planned] != expected:
+            finish([], 'planner', len(planned), reason='explicit_plan_mismatch', elapsed=elapsed)
+            raise SystemExit('명시적 Task Routing 오류: Qwen 작업 수 또는 Profile 순서가 원 요청과 다릅니다.')
+        tasks = []
+        for group in groups:
+            work = '\n'.join(f'- Task {stage.number}: {stage.work}' for stage in group)
+            scope = ('아래 Task만 번호 순서대로 수행하세요. 원 요청의 공통 설정, 제한사항과 '
+                     '선행 Task의 결과를 적용하세요. 선행 Task가 실패하면 후속 Task를 중단하세요.\n'
+                     + work)
+            if len(groups) == 1:
+                scope = f'[원 요청 — 문맥 및 제한 확인용]\n{prompt}\n\n[현재 작업]\n{scope}'
+            tasks.append(Task(scope, group[0].profile, 'Qwen Planner / 명시적 Task Routing'))
+        return finish(tasks, 'planner', raw_count, len(tasks), 'task_routing', elapsed)
     tasks = [Task(t['prompt'], ('standard' if 'standard' in config['profiles'] else config['default'])
                   if t['profile'] == 'advanced' else t['profile'],
                   'Local planner') for t in planned]

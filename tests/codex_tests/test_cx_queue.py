@@ -19,7 +19,7 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
-    def test_explicit_task_routing_bypasses_planner_and_preserves_scope(self):
+    def test_explicit_task_routing_uses_planner_and_preserves_scope(self):
         config = router.load_config()
         header = (
             '## 1. Task Routing\n'
@@ -31,7 +31,9 @@ class QueueTests(unittest.TestCase):
             '이전 Task가 실패하면 후속 Task를 중단한다.\n'
         )
         constraints = '\n## 2. 실험 설정\nSplit Seed: 42, 43, 44\n학습하지 않는다.\n'
-        with patch.object(router.task_planner, 'plan') as planner:
+        plan = [{'profile': profile, 'prompt': 'Qwen 작업 범위'} for profile in
+                ('standard', 'balanced', 'economy', 'economy')]
+        with patch.object(router.task_planner, 'plan', return_value=plan) as planner:
             for rule, expected in [
                 ('Task 3과 Task 4는 병합할 수 있다.\n', ['standard', 'balanced', 'economy']),
                 ('Task 3과 Task 4는 병합할 수 없다.\n', ['standard', 'balanced', 'economy', 'economy']),
@@ -39,7 +41,10 @@ class QueueTests(unittest.TestCase):
             ]:
                 prompt = header + rule + constraints
                 tasks = router.select_tasks(prompt, config, None, args(dry_run=True), 'test')
+                planner.assert_called_with(prompt, config, router.PROJECT_ROOT, 'test', True, explicit_count=4)
                 self.assertEqual([task.profile for task in tasks], expected)
+                self.assertTrue(all(router.model_overrides(task, config)[-1] ==
+                                    'model_reasoning_effort="low"' for task in tasks))
                 self.assertNotIn('코드 구현', tasks[0].prompt)
                 self.assertEqual('Task 4:' in tasks[2].prompt, len(expected) == 3)
                 with patch.object(router, 'run_exec', side_effect=[
@@ -70,7 +75,14 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(forced.profile, 'economy')
             templated, = router.select_tasks(header, config, 'advanced_report', args(dry_run=True), 'test')
             self.assertEqual(templated.profile, 'advanced')
-            planner.assert_not_called()
+            self.assertEqual(planner.call_count, 4)
+            for invalid_plan in (plan[:3], [plan[1], plan[0], *plan[2:]]):
+                planner.return_value = invalid_plan
+                with self.assertRaisesRegex(SystemExit, 'Qwen 작업 수 또는 Profile 순서'):
+                    router.select_tasks(permitted, config, None, args(dry_run=True), 'test')
+            planner.side_effect = router.task_planner.PlannerError('로컬 Ollama 연결 실패')
+            with self.assertRaisesRegex(SystemExit, 'Planner 실패: 실행 중단'):
+                router.select_tasks(permitted, config, None, args(dry_run=True), 'test')
 
         with patch.object(router.task_planner, 'plan', return_value=[
             {'profile': 'economy', 'prompt': '단순 집계'},
@@ -84,10 +96,13 @@ class QueueTests(unittest.TestCase):
             {'profile': 'standard', 'prompt': '실험을 설계해줘.'},
             {'profile': 'economy', 'prompt': '결과를 집계해줘.'},
         ]) as planner:
-            restricted = '실험을 설계하고 결과를 집계해줘. 학습은 진행하지 않는다.'
-            task, = router.select_tasks(restricted, config, None, args(dry_run=True), 'test')
-            self.assertEqual((task.profile, task.prompt), ('standard', restricted))
-            planner.assert_called_once()
+            for restricted in (
+                '실험을 설계하고 결과를 집계해줘. 학습은 진행하지 않는다.',
+                '실험을 설계해줘. 성공하면 결과를 집계해줘.',
+            ):
+                task, = router.select_tasks(restricted, config, None, args(dry_run=True), 'test')
+                self.assertEqual((task.profile, task.prompt), ('standard', restricted))
+            self.assertEqual(planner.call_count, 2)
 
     def test_contextual_advanced_report_bypasses_qwen_and_preserves_argv(self):
         config = router.load_config()

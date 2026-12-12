@@ -1,4 +1,4 @@
-"""Parse a user-authored Task Routing section without invoking a planner."""
+"""Read user-authored stages for validating planner output and applying merge directives."""
 import re
 from collections.abc import Collection
 from dataclasses import dataclass

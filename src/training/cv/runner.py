@@ -11,7 +11,7 @@ from sklearn.metrics import accuracy_score
 from ..evaluation import save_evaluation_config
 
 
-def run_cv(baseline, output_dir: Path) -> None:
+def run_cv(baseline, output_dir: Path, *, augmentation_fn=None, before_fit=None, after_fit=None) -> None:
     """Test를 사용하지 않고 기존 5-fold로 학습·검증합니다."""
     from augmentation.config import read_augmentation
     augmentation = read_augmentation()
@@ -137,10 +137,15 @@ def run_cv(baseline, output_dir: Path) -> None:
         X_fit, y_fit = X_train, y_train
         if augmentation.enabled:
             from augmentation.training import augment_train
-            X_fit, y_fit = augment_train(train, X_train, y_train, baseline.FEATURE_CONFIG,
-                                        baseline.ACTIVE_FEATURE_NAMES, augmentation, fold, fold_output_dir)
+            augment = augmentation_fn or augment_train
+            X_fit, y_fit = augment(train, X_train, y_train, baseline.FEATURE_CONFIG,
+                                   baseline.ACTIVE_FEATURE_NAMES, augmentation, fold, fold_output_dir)
             print(f'Train 증강: 원본 {len(y_train)} + 증강 {len(y_fit)-len(y_train)} = {len(y_fit)}')
+        if before_fit is not None:
+            before_fit(fold)
         model.fit(X_fit, y_fit)
+        if after_fit is not None:
+            after_fit(fold, model)
 
         train_pred = baseline.predict_labels(model, X_train)
 

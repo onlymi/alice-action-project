@@ -12,11 +12,15 @@ from robot.joints import robot_metadata
 from ..evaluation import save_evaluation_config
 
 
-def run_final_test(baseline, output_dir: Path) -> None:
+def run_final_test(baseline, output_dir: Path, *, train_augmentation: bool = False,
+                   augmentation_fn=None, before_fit=None, after_fit=None) -> None:
     """Development 전체로 학습한 뒤 고정 Test를 평가합니다."""
     from augmentation.config import read_augmentation
-    if read_augmentation().enabled:
+    augmentation = read_augmentation()
+    if augmentation.enabled and not train_augmentation:
         raise ValueError('이번 증강 실험은 Development CV 전용입니다. test를 실행하지 마세요.')
+    if augmentation.enabled and not baseline.USE_CUSTOM_FEATURES:
+        raise ValueError('시계열 증강은 custom 동작 특징에서만 지원합니다.')
     development = baseline.read_manifest(
         baseline.SPLIT_DIR / "development.csv"
     )
@@ -44,6 +48,15 @@ def run_final_test(baseline, output_dir: Path) -> None:
             "Development와 Test가 겹칩니다."
         )
 
+    if train_augmentation:
+        from experiment.paths import episode_identity_path
+        development_ids = [episode_identity_path(path) for path in development[baseline.PATH_COLUMN]]
+        test_ids = [episode_identity_path(path) for path in test[baseline.PATH_COLUMN]]
+        if len(set(development_ids)) != len(development_ids) or len(set(test_ids)) != len(test_ids):
+            raise ValueError('Development 또는 Test에 중복 원본 에피소드가 있습니다.')
+        if set(development_ids) & set(test_ids):
+            raise ValueError('Development와 Test의 원본 에피소드가 겹칩니다.')
+
     if baseline.USE_CUSTOM_FEATURES:
         from features.opening.diagnostics import save_opening_diagnostics
         save_opening_diagnostics({"development": development, "test": test}, baseline.FEATURE_CONFIG, output_dir)
@@ -70,7 +83,19 @@ def run_final_test(baseline, output_dir: Path) -> None:
 
     development.to_csv(output_dir / "development_manifest.csv", index=False)
     # 선택한 Development 전체로 최종 학습합니다.
-    model.fit(X_dev, y_dev)
+    X_fit, y_fit = X_dev, y_dev
+    if augmentation.enabled:
+        from augmentation.training import augment_train
+        augment = augmentation_fn or augment_train
+        X_fit, y_fit = augment(
+            development, X_dev, y_dev, baseline.FEATURE_CONFIG,
+            baseline.ACTIVE_FEATURE_NAMES, augmentation, None, output_dir,
+        )
+    if before_fit is not None:
+        before_fit(None)
+    model.fit(X_fit, y_fit)
+    if after_fit is not None:
+        after_fit(None, model)
 
     # 선택한 데이터셋의 고정 Test를 평가합니다.
     prediction = baseline.predict_labels(model, X_test)

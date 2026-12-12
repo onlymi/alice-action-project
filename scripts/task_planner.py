@@ -94,12 +94,13 @@ def record(root, settings, run_id, response, elapsed, status, count, error):
         print('[Planner] CSV 기록 실패', flush=True)
 
 
-def plan(prompt, config, root, run_id, dry_run=False):
+def plan(prompt, config, root, run_id, dry_run=False, *, explicit_count=None):
     settings = config['planner']
-    # Explicit-only profiles are resolved by CX before calling the classifier.
-    profiles = [name for name in config['profiles'] if name != 'advanced']
+    profiles = [name for name in config['profiles'] if explicit_count is not None or name != 'advanced']
     routing = config.get('task_routing', {})
     max_tasks = min(20, max(1, routing.get('max_calls', 5))) if routing.get('enabled', False) else 1
+    if explicit_count is not None:
+        max_tasks = explicit_count
     started = time.monotonic()
     response = {}
     status, count, error = 'failed', None, None
@@ -122,6 +123,11 @@ def plan(prompt, config, root, run_id, dry_run=False):
                   'Do not add training, CV, test evaluation, augmentation or full feature recomputation. '
                   'The original request remains authoritative. Return only tasks with profile and prompt.\n\n'
                   + policy)
+        if explicit_count is not None:
+            system += (f'\n\nThe user supplied an explicit Task Routing section. Return exactly {explicit_count} '
+                       'tasks, one for each numbered Task, in the given order with the specified profiles. '
+                       'Use each Task line as its work scope. CX handles merging after classification. '
+                       'The full original request will accompany every stage.')
         payload = {'model': settings.get('model', 'qwen3:4b'), 'stream': False,
                    'think': settings.get('think', False), 'keep_alive': settings.get('keep_alive', '30m'),
                    'format': schema(profiles, max_tasks), 'messages': [
