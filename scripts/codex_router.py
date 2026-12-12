@@ -12,6 +12,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 import task_planner
+from codex_usage import attributed_usage, correlate_prompt
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / '.codex' / 'routing.json'
@@ -31,7 +32,7 @@ def record_usage(task, config, run_id, index, count, mode, session, usage, elaps
     if inp is not None and cached is not None and cached <= inp:
         uncached = inp - cached
         cache_hit = round(100 * cached / inp, 2) if inp else None
-    row = dict(zip(USAGE_FIELDS, [datetime.now(timezone.utc).isoformat(), run_id, index, count, mode, task.profile, profile.get('model'), profile.get('effort'), session, inp, cached, uncached, out, cache_hit, round(elapsed, 3), status, code, 'turn.completed' if usage else 'unavailable']))
+    row = dict(zip(USAGE_FIELDS, [datetime.now(timezone.utc).isoformat(), run_id, index, count, mode, task.profile, profile.get('model'), profile.get('effort'), session, inp, cached, uncached, out, cache_hit, round(elapsed, 3), status, code, usage.get('source', 'turn.completed' if usage else 'unavailable')]))
     try:
         import fcntl
         USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -238,17 +239,69 @@ def plan_tasks(prompt, config, template=None, forced=None, single=False):
     return tasks if len(tasks) > 1 else original
 
 
+def record_routing(run_id, source, raw_count, merged_count, tasks, reason, template=None, elapsed=None, *, request_type=None):
+    """Append sanitized routing metadata without changing existing CSV schemas."""
+    import fcntl
+    path = PROJECT_ROOT / 'outputs' / 'codex' / 'routing_history.csv'
+    fields = ['timestamp_utc', 'run_id', 'routing_source', 'raw_task_count',
+              'merged_task_count', 'final_call_count', 'selected_profiles',
+              'decision_reason', 'template', 'planner_seconds', 'request_type']
+    safe_template = template if template in ('commit', 'report') else ('other' if template else '')
+    row = [datetime.now(timezone.utc).isoformat(), run_id, source, raw_count, merged_count,
+           len(tasks), '|'.join(t.profile or 'default' for t in tasks), reason, safe_template, elapsed, request_type or ('template' if template else 'inline')]
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('a+', encoding='utf-8', newline='') as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX)
+            stream.seek(0)
+            header = next(csv.reader(stream), [])
+            if header not in ([], fields, fields[:-1]):
+                return
+            if header == fields[:-1]:
+                row.pop()
+            stream.seek(0, 2)
+            writer = csv.writer(stream)
+            if stream.tell() == 0:
+                writer.writerow(fields)
+            writer.writerow(row)
+    except OSError:
+        print('[Planner] 라우팅 기록 실패', flush=True)
+
+
 def select_tasks(prompt, config, template, args, run_id):
     settings = config.get('planner', {})
+    def finish(tasks, source, raw=None, merged=None, reason='', elapsed=None):
+        if not args.dry_run:
+            record_routing(run_id, source, raw, merged, tasks, reason, template, elapsed,
+                           request_type=getattr(args, 'request_type', None) or ('file' if getattr(args, 'file', None) and not template else None))
+        return tasks
     if (args.no_planner or args.profile or template or args.single
             or not settings.get('enabled', False)):
-        return plan_tasks(prompt, config, template, args.profile, args.single)
+        tasks = plan_tasks(prompt, config, template, args.profile, args.single)
+        source = 'manual' if args.profile else 'template' if template else 'keyword'
+        return finish(tasks, source, reason='direct')
     # A local model sees only the current request and routing policy, not session history.
+    started = time.monotonic()
     try:
         planned = task_planner.plan(prompt, config, PROJECT_ROOT, run_id, args.dry_run)
     except task_planner.PlannerError as error:
         print(f'[Planner] 실패 ({error}); 로컬 모델 결과 사용 안 함', flush=True)
+        message = str(error)
+        if '시간 초과' in message:
+            failure = 'planner_timeout'
+        elif '연결 실패' in message:
+            failure = 'planner_connection'
+        elif 'HTTP ' in message:
+            failure = 'planner_http'
+        elif 'JSON' in message:
+            failure = 'planner_json'
+        elif message in ('Invalid plan object', 'Invalid task count', 'Invalid task fields',
+                          'Unknown profile', 'Invalid task prompt', 'Incomplete Ollama response'):
+            failure = 'planner_invalid_response'
+        else:
+            failure = 'planner_error'
         if not settings.get('fallback_to_keyword', True):
+            finish([], 'planner', reason=failure, elapsed=round(time.monotonic()-started, 4))
             raise SystemExit('Planner 실패: 실행 중단') from error
         # Conservative fallback: do not split an uncertain request or downgrade it to Luna.
         name, reason = classify_task(prompt, config)
@@ -256,8 +309,11 @@ def select_tasks(prompt, config, template, args, run_id):
             name = 'standard'
             reason = '분류 불확실성으로 standard 사용'
         print(f'[Planner] fallback: {name or "CLI 기본값"} · {reason}', flush=True)
-        return [Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)]
+        return finish([Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)],
+                      'fallback', reason=failure, elapsed=round(time.monotonic()-started, 4))
     tasks = [Task(t['prompt'], t['profile'], 'Local planner') for t in planned]
+    raw_count = len(tasks)
+    elapsed = round(time.monotonic()-started, 4)
     routing = config.get('task_routing', {})
     if routing.get('merge_same_profile', True):
         merged = []
@@ -271,17 +327,21 @@ def select_tasks(prompt, config, template, args, run_id):
         # Preserve the original request and pick the highest proposed profile.
         ranks = {rule['profile']: i for i, rule in enumerate(config['rules'])}
         name = min((t.profile for t in tasks), key=lambda n: ranks.get(n, 999))
-        return [Task(prompt, name, 'Planner: 단일 호출 제한')]
+        return finish([Task(prompt, name, 'Planner: 단일 호출 제한')], 'planner',
+                      raw_count, len(tasks), 'call_limit', elapsed)
     if len(tasks) == 1:
         # Never replace a single task with a model-generated paraphrase.
-        return [Task(prompt, tasks[0].profile, 'Local planner')]
+        return finish([Task(prompt, tasks[0].profile, 'Local planner')], 'planner',
+                      raw_count, len(tasks), 'merged' if raw_count > len(tasks) else 'single', elapsed)
     # Do not automatically execute split requests containing explicit negatives/conditions.
     # False positives deliberately keep the request intact.
     if AMBIGUOUS.search(prompt):
         ranks = {rule['profile']: i for i, rule in enumerate(config['rules'])}
         name = min((t.profile for t in tasks), key=lambda n: ranks.get(n, 999))
-        return [Task(prompt, name, 'Planner: 제한/조건 보존')]
-    return tasks
+        return finish([Task(prompt, name, 'Planner: 제한/조건 보존')], 'planner',
+                      raw_count, len(tasks), 'constraints', elapsed)
+    return finish(tasks, 'planner', raw_count, len(tasks),
+                  'merged' if raw_count > len(tasks) else 'independent', elapsed)
 
 
 def model_overrides(task, config):
@@ -331,6 +391,8 @@ def completed_turn_usage(payload: object, *, new_session: bool) -> dict[str, int
 
 def run_exec(command, prompt, expected_session=None, require_marker=True, *, new_session=False):
     usage = {}
+    raw_usage = None
+    prompt, marker = correlate_prompt(command, prompt)
     thread_id = None
     completed = False
     failed = False
@@ -360,7 +422,8 @@ def run_exec(command, prompt, expected_session=None, require_marker=True, *, new
                 failed = True
             elif typ == 'turn.completed':
                 completed = True
-                usage = completed_turn_usage(event.get('usage'), new_session=new_session)
+                raw_usage = event.get('usage')
+                usage = completed_turn_usage(raw_usage, new_session=new_session)
             elif typ == 'item.completed':
                 item = event.get('item', {})
                 if item.get('type') == 'agent_message':
@@ -371,6 +434,8 @@ def run_exec(command, prompt, expected_session=None, require_marker=True, *, new
     ok = code == 0 and completed and not failed and bool(thread_id) and (status in (SUCCESS_MARKER, SUCCESS_WITH_WARNINGS_MARKER) if require_marker else True)
     if final:
         print(final, flush=True)
+    if marker and completed and thread_id and code == 0 and not failed:
+        usage = attributed_usage(thread_id, marker, raw_usage)
     return ok, thread_id, usage if thread_id and code == 0 and not failed else {}, code
 
 

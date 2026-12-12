@@ -151,7 +151,8 @@ class Controller:
         self.wake.set()
 
     async def classify(self, request, run_id):
-        routing_args = self.routing_args
+        routing_args = Namespace(**(vars(self.routing_args) | {
+            "request_type": "template" if request.template else "file" if request.source else "inline"}))
         def call():
             try:
                 return router.select_tasks(request.prompt, self.config, request.template, routing_args, run_id)
@@ -175,6 +176,8 @@ class Controller:
                 self.prefetch_valid = False
                 print('[Prefetch] 기존 분석 무효화')
             if not self.prefetch_valid and self.prefetch_job.done():
+                if not self.prefetch_job.cancelled():
+                    self.record_prefetch_discard(self.prefetch_job.result(), self.prefetch_request)
                 self.prefetch_job = self.prefetch_request = None
         if self.executing and head is not None and self.prefetch_job is None:
             self.prefetch_request = head
@@ -194,15 +197,18 @@ class Controller:
         except Exception as exc:
             print(f'[Prefetch] 분석 실패: {type(exc).__name__}')
             return None
-        if self.prefetch_valid and self.prefetch_request is request:
-            print(f'[Prefetch] 분석 완료: {time.monotonic()-started:.2f}s')
-        else:
-            print('[Prefetch] 무효화된 분석 결과 폐기')
+        print(f'[Prefetch] 분석 완료: {time.monotonic()-started:.2f}s')
         return run_id, tasks
+
+    def record_prefetch_discard(self, result, request):
+        if result is not None and not self.args.dry_run:
+            router.record_routing(result[0], 'prefetch', None, None, [], 'discarded',
+                                  request.template if request else None)
 
     async def take_plan(self, request):
         job = self.prefetch_job
         valid = job is not None and self.prefetch_valid and self.prefetch_request is request
+        prefetched_request = self.prefetch_request
         stamp = self.prefetch_policy
         revision = self.routing_revision
         # Detach before awaiting: no callback may replace a claimed plan.
@@ -213,7 +219,10 @@ class Controller:
             if (valid and result is not None and not self.cancelled
                     and revision == self.routing_revision and stamp == self.policy_stamp()):
                 print('[Planner] 사전 분석 결과 사용')
+                if not self.args.dry_run:
+                    router.record_routing(result[0], 'prefetch', None, None, result[1], 'used', request.template)
                 return result
+            self.record_prefetch_discard(result, prefetched_request)
         if self.cancelled:
             return uuid.uuid4().hex, []
         run_id = uuid.uuid4().hex
@@ -267,6 +276,8 @@ class Controller:
     async def execute(self, command, prompt):
         usage, thread, final = {}, None, ''
         new_session = self.new
+        raw_usage = None
+        prompt, marker = router.correlate_prompt(command, prompt)
         completed = failed = False
         self.no_session = False
         absence = False
@@ -331,7 +342,8 @@ class Controller:
                 elif typ == 'turn.completed':
                     activity = True
                     completed = True
-                    usage = router.completed_turn_usage(event.get('usage'), new_session=new_session)
+                    raw_usage = event.get('usage')
+                    usage = router.completed_turn_usage(raw_usage, new_session=new_session)
                 elif typ in ('item.started', 'item.completed'):
                     activity = True
                     item = event.get('item', {})
@@ -365,6 +377,8 @@ class Controller:
                                                cancelled=self.cancelled, thread=thread, final=final)
             if not thread or code != 0 or failed or self.cancelled:
                 usage = {}
+            elif marker and completed:
+                usage = await asyncio.to_thread(router.attributed_usage, thread, marker, raw_usage)
             return self.last_status in SUCCESS_STATUSES, thread, usage, code
         finally:
             if process.returncode is None:
@@ -384,6 +398,8 @@ class Controller:
             self.failed_plan = None
             self.session, self.new = retry.session, False
             run_id, tasks = uuid.uuid4().hex, retry.tasks
+            if not self.args.dry_run:
+                router.record_routing(run_id, 'retry', None, None, tasks[retry.index:], 'retry', request.template)
         else:
             try:
                 run_id, tasks = await self.take_plan(request)
@@ -933,6 +949,7 @@ async def main(config, args):
             await worker
             if controller.prefetch_job is not None:
                 await controller.prefetch_job
+                controller.refresh_prefetch()
     return 0
 
 

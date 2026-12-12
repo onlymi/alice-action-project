@@ -1,12 +1,36 @@
 import sys
 import unittest
 import json
+import csv
+import tempfile
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from task_status import Status, classify, line_style
 import codex_router
+import task_planner
 
 class StatusTests(unittest.TestCase):
+    def test_routing_history_preserves_plan_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(codex_router, 'PROJECT_ROOT', Path(directory)):
+                task = codex_router.Task('private request', 'balanced', 'private reason')
+                codex_router.record_routing('test-run', 'planner', 3, 1, [task], 'merged', 'commit', 0.25)
+                path = Path(directory) / 'outputs/codex/routing_history.csv'
+                with path.open() as stream:
+                    row = next(csv.DictReader(stream))
+                self.assertEqual(row['raw_task_count'], '3')
+                self.assertEqual(row['final_call_count'], '1')
+                self.assertEqual(row['selected_profiles'], 'balanced')
+                self.assertNotIn('private', path.read_text())
+
+    def test_planner_task_limit(self):
+        profiles = {'economy': {}}
+        self.assertEqual(task_planner.schema(profiles, 2)['properties']['tasks']['maxItems'], 2)
+        tasks = {'tasks': [{'profile': 'economy', 'prompt': 'a'}] * 3}
+        with self.assertRaises(task_planner.PlannerError):
+            task_planner.validate_plan(tasks, profiles, 2)
+
     def check(self, expected, **kwargs):
         base = dict(code=0, completed=True, failed=False, cancelled=False, thread='id', final='CX_TASK_STATUS: SUCCESS')
         self.assertEqual(classify(**(base | kwargs)), expected)

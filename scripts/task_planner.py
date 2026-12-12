@@ -44,20 +44,20 @@ def validate_settings(settings):
         raise ValueError('planner.keep_alive must be a duration or integer')
 
 
-def schema(profiles):
+def schema(profiles, max_tasks=20):
     return {'type': 'object', 'additionalProperties': False, 'required': ['tasks'],
-            'properties': {'tasks': {'type': 'array', 'minItems': 1, 'maxItems': 20,
+            'properties': {'tasks': {'type': 'array', 'minItems': 1, 'maxItems': max_tasks,
                 'items': {'type': 'object', 'additionalProperties': False,
                           'required': ['profile', 'prompt'], 'properties': {
                               'profile': {'type': 'string', 'enum': list(profiles)},
                               'prompt': {'type': 'string', 'minLength': 1}}}}}}
 
 
-def validate_plan(result, profiles):
+def validate_plan(result, profiles, max_tasks=20):
     if not isinstance(result, dict) or set(result) != {'tasks'}:
         raise PlannerError('Invalid plan object')
     tasks = result['tasks']
-    if not isinstance(tasks, list) or not 1 <= len(tasks) <= 20:
+    if not isinstance(tasks, list) or not 1 <= len(tasks) <= max_tasks:
         raise PlannerError('Invalid task count')
     for task in tasks:
         if not isinstance(task, dict) or set(task) != {'profile', 'prompt'}:
@@ -96,6 +96,8 @@ def record(root, settings, run_id, response, elapsed, status, count, error):
 
 def plan(prompt, config, root, run_id, dry_run=False):
     settings = config['planner']
+    routing = config.get('task_routing', {})
+    max_tasks = min(20, max(1, routing.get('max_calls', 5))) if routing.get('enabled', False) else 1
     started = time.monotonic()
     response = {}
     status, count, error = 'failed', None, None
@@ -111,13 +113,16 @@ def plan(prompt, config, root, run_id, dry_run=False):
                   'dependencies, filenames, exact formulas and all user constraints. Do not turn context, '
                   'examples, negated actions or conditions into tasks. Keep tightly coupled or ambiguous '
                   'actions together and choose the higher appropriate profile. Do not invent tasks. '
+                  'Keep implementation, verification, and documentation of the same objective together. '
+                  'Do not split checklists or constraints into tasks. '
+                  f'Use at most {max_tasks} tasks and avoid unnecessary model switches. '
                   'When unclear choose standard. Use the user language. Safe Git commits use balanced. '
                   'Do not add training, CV, test evaluation, augmentation or full feature recomputation. '
                   'The original request remains authoritative. Return only tasks with profile and prompt.\n\n'
                   + policy)
         payload = {'model': settings.get('model', 'qwen3:4b'), 'stream': False,
                    'think': settings.get('think', False), 'keep_alive': settings.get('keep_alive', '30m'),
-                   'format': schema(config['profiles']), 'messages': [
+                   'format': schema(config['profiles'], max_tasks), 'messages': [
                        {'role': 'system', 'content': system}, {'role': 'user', 'content': prompt}],
                    'options': {'temperature': settings.get('temperature', 0),
                                'num_ctx': settings.get('num_ctx', 4096), 'num_predict': 1500}}
@@ -131,7 +136,7 @@ def plan(prompt, config, root, run_id, dry_run=False):
             raise PlannerError('Invalid Ollama response')
         if response.get('done') is not True or response.get('done_reason') == 'length':
             raise PlannerError('Incomplete Ollama response')
-        tasks = validate_plan(json.loads(response['message']['content']), config['profiles'])
+        tasks = validate_plan(json.loads(response['message']['content']), config['profiles'], max_tasks)
         count, status = len(tasks), 'ok'
         return tasks
     except (OSError, ValueError, KeyError, TypeError, PlannerError) as exc:
