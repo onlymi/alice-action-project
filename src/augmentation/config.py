@@ -16,11 +16,26 @@ class AugmentationConfig:
     amplitude_rad: float = 0.005
     knot_spacing_seconds: float = 0.5
     seed: int = 42
-    method: Literal["smooth", "jittering"] = "smooth"
+    method: Literal["smooth", "jittering", "local_time_warp"] = "smooth"
+
+    warp_segments_range: tuple[int, int] | list[int] = (1, 1)
+    warp_rows_range: tuple[int, int] | list[int] = (1, 3)
+    max_gap_seconds: float | None = None
 
     def __post_init__(self):
-        if self.method not in ("smooth", "jittering"):
-            raise ValueError('augmentation.method는 smooth 또는 jittering이어야 합니다.')
+        for name in ('warp_segments_range', 'warp_rows_range'):
+            value = getattr(self, name)
+            if (not isinstance(value, (list, tuple)) or len(value) != 2
+                    or any(type(n) is not int for n in value) or not 1 <= value[0] <= value[1]):
+                raise ValueError(f'augmentation.{name}는 양의 정수 [최소, 최대]여야 합니다.')
+            object.__setattr__(self, name, tuple(value))
+        if self.method == 'local_time_warp' and self.warp_rows_range[1] > 3:
+            raise ValueError('local_time_warp의 추가 행 수는 1~3이어야 합니다.')
+        gap = self.max_gap_seconds
+        if gap is not None and (type(gap) not in (int, float) or not math.isfinite(gap) or gap <= 0):
+            raise ValueError('augmentation.max_gap_seconds는 유한한 양수 또는 null이어야 합니다.')
+        if self.method not in ("smooth", "jittering", "local_time_warp"):
+            raise ValueError('augmentation.method는 smooth, jittering 또는 local_time_warp이어야 합니다.')
         if type(self.enabled) is not bool:
             raise ValueError('augmentation.enabled는 bool이어야 합니다.')
         if type(self.save_timeseries) is not bool:

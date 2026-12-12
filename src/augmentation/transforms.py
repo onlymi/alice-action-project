@@ -1,6 +1,8 @@
 """부드러운 잡음 또는 프레임 독립 잡음. 관절별 action/state에는 동일 변형."""
 import numpy as np
 
+from .time_warp import warp_frame
+
 def smooth_noise(times, joints, config, rng):
     times = np.asarray(times, dtype=float)
     if len(times) < 2 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0):
@@ -21,7 +23,9 @@ def jitter_noise(times, joints, config, rng):
     return rng.uniform(-config.amplitude_rad, config.amplitude_rad, (len(times), joints))
 
 
-def augment_frame(frame, feature_config, config, rng):
+def augment_frame(frame, feature_config, config, rng, used_plans=None):
+    if config.method == 'local_time_warp':
+        return warp_frame(frame, feature_config, config, rng, used_plans)
     if feature_config.position_unit != 'rad':
         raise ValueError('관절 잡음 증강은 position_unit=rad 데이터에만 적용합니다.')
     result = frame.copy()

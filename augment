@@ -2,7 +2,7 @@
 set -eu
 
 usage() {
-    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering}"
+    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering|local_time_warp}"
 }
 
 case "${1:-}" in
@@ -15,7 +15,7 @@ if [ "$#" -ne 2 ]; then
 fi
 
 case "$2" in
-    smooth|jittering) ;;
+    smooth|jittering|local_time_warp) ;;
     *) usage >&2; exit 2 ;;
 esac
 

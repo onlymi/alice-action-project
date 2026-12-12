@@ -1,3 +1,5 @@
+> 현재 증강은 Fold Train으로 제한됩니다. 아래 독립 `./augment` Development 전체 생성 명령은 비활성화되어 있습니다. 학습 또는 미리보기 실행은 별도 실행 허가가 필요합니다.
+
 # 관절 시계열 잡음 증강
 
 `experiment.local.json`의 `augmentation`으로 설정합니다. 생략하면 비활성입니다.
@@ -127,3 +129,43 @@ batch-cv에서도 공통 증강 설정이 각 조합 Train에 적용됩니다.
 현재 로컬 설정은 method=jittering, amplitude_rad=0.001로 준비했습니다. 나머지 증강 사용 여부·손가락 포함·복제 수·저장 여부·seed 및 특징·모델은 기존 값을 유지했습니다. `knot_spacing_seconds`는 향후 smooth 전환을 위해 남겨두되 jittering에서는 사용하지 않는다고 실행 로그에 표시합니다. 실제 적용 method는 실행 로그, augmentation_config.json, batch/nested의 설정 스냅샷에 기록됩니다.
 
 기존 방식으로 돌아가려면 `method`를 `"smooth"`로 바꾸면 됩니다. 같은 seed라도 방식이 달라지면 다른 잡음이 생성됩니다. 같은 방식·seed·Fold·원본 순서·설정에서는 재현됩니다. CV 실행 명령은 기존과 같습니다.
+
+### Quintic Hermite Local Time Warping
+
+설정의 `augmentation`에 아래 값을 지정하면 Fold Train 증강에 적용됩니다.
+Smooth Noise는 기존처럼 `method: "smooth"`로 선택합니다.
+
+```json
+{
+  "enabled": true,
+  "method": "local_time_warp",
+  "copies_per_original": 1,
+  "warp_segments_range": [1, 2],
+  "warp_rows_range": [1, 3],
+  "seed": 42,
+  "save_timeseries": false,
+  "max_gap_seconds": null
+}
+```
+
+두 범위는 끝값을 포함합니다. 구간은 원본 인접 행 쌍 중 중복 없이 선택합니다.
+상한은 에피소드의 구간 수까지 제한되고, 하한을 충족할 수 없으면 오류가 납니다.
+`max_gap_seconds`에 양수를 지정하면 그보다 큰 원본 간격을 오류로 처리합니다.
+손가락은 항상 포함되며, CSV에 있는 좌우 Action/State 관절 위치에 공동 시간축을 적용합니다.
+그 밖의 컬럼은 삽입 구간의 왼쪽 행 값을 복사합니다.
+
+실제 초 단위 간격이 `h`인 구간에서 위치·속도·가속도를 경계조건으로 사용합니다.
+보간 좌표는 0~1이며, 중간 위치는 `k/(n+1)`에서 계산합니다.
+CSV에는 각 위치를 `h` 간격으로 배치해 에피소드가 `n×h` 늘어납니다.
+기존 특징 추출은 증강 CSV의 위치와 Timestamp를 읽습니다.
+비교용 속도·가속도·Jerk도 증강 시간축에서 직접 계산합니다.
+
+`augmentation.time_warp.plot_comparison`은 선택한 관절의 원본/증강 위치와 세 미분 그래프를 반환합니다.
+기존 미리보기에서 이 방식을 선택하면 Action/State 그래프와 구간별 진단을 저장합니다.
+진단은 삽입된 표본의 양 끝 위치 범위 초과량과 원본 대비 양 끝 행의 미분 변화량을 기록합니다.
+표본 사이의 연속 극값과 물리적 허용 여부는 별도로 판단해야 합니다.
+보간식은 원본 시간축에서 경계조건을 만족하지만, 늘어난 구간의 미분은 주변 원본 구간과 달라질 수 있습니다.
+
+복제별 난수는 기본 seed(기본값 42), 정규화한 원본 경로의 SHA-256 값, 1부터 시작하는 복제 번호로 SeedSequence를 만듭니다. Fold 번호와 처리 순서에는 의존하지 않습니다. 원본 경로가 프로젝트 밖이면 절대 경로가 식별자이므로 이동 시 결과가 달라집니다. 같은 원본의 앞선 복제본과 삽입 계획이 같으면 해당 복제본의 난수 스트림에서 재추첨하며, 가능한 계획이 부족하거나 10000회 재추첨에 실패하면 오류로 중단합니다. 앞선 복제본은 복제 수를 늘려도 바뀌지 않습니다.
+
+Fold 결과의 augmented_train_features.csv에는 episode_identity, seed_entropy, insertion_plan, duration_increase_seconds, plan_retries가 기록됩니다. insertion_plan의 original_edge는 0부터 시작하는 원본 인접 행 구간이며 inserted_rows는 추가 행 수입니다. `warp_rows_range`는 1~3 안에서 설정합니다.

@@ -66,6 +66,8 @@ def generate(
     output_root: Path,
 ) -> Path:
     """출처와 설정을 남기고, 모든 CSV가 성공한 경우에만 결과 폴더를 게시합니다."""
+    raise ValueError("증강은 Fold Train에서만 허용됩니다. CV 설정에서 증강을 선택하세요.")
+
     development = dataset.split_path / "development.csv"
     test = dataset.split_path / "test.csv"
     sources = read_sources(development, dataset, dataset.development_counts)
@@ -120,8 +122,10 @@ def generate(
             "augmented_episodes": len(sources) * applied.copies_per_original,
             "augmentation": asdict(applied),
             "feature_config": asdict(feature_config),
-            "noise_channels": ["state", "action"],
-            "shared_noise_between_channels": True,
+            **({"shared_time_axis": True} if applied.method == "local_time_warp" else {
+                "noise_channels": ["state", "action"],
+                "shared_noise_between_channels": True,
+            }),
         }
         (stage / "augmentation_config.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
@@ -136,7 +140,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("method", choices=("smooth", "jittering"), help="저장할 시계열의 잡음 방식")
+    parser.add_argument("method", choices=("smooth", "jittering", "local_time_warp"), help="저장할 시계열의 증강 방식")
     args = parser.parse_args()
     try:
         destination = generate(
