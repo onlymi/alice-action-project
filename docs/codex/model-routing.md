@@ -205,16 +205,33 @@
 | `.codex/routing.json` | 모델·Planner·Fallback 설정 |
 | `.codex/config.toml` | Codex 기본 설정 |
 | `scripts/task_planner.py` | 로컬 LLM 호출 및 응답 검증 |
+| `scripts/explicit_routing.py` | 명시적 Task Routing 검증 및 병합 |
 | `scripts/codex_router.py` | 작업 통합·실행·세션 관리 |
 | `AGENTS.md`, `docs/agent/` | 실제 작업 실행 규칙 |
 
 - Planner는 현재 요청과 분류 정책만 읽으며 직접 작업을 실행하지 않습니다.
 - Planner 설정은 `routing.json`을 기준으로 합니다.
-- 연속된 동일 모델 작업은 통합하며 최대 CLI 호출 횟수는 5회입니다.
-- 호출 제한을 초과하면 원본 요청을 단일 모델로 처리합니다.
+- Qwen이 분류한 연속 동일 Profile 작업은 설정에 따라 통합합니다. 자동 분류 계획이 호출 제한을 초과하면 원본 요청을 단일 모델로 처리합니다.
 - 템플릿, `--profile`, `--single`, `--no-planner` 사용 시 Planner를 생략합니다.
 - 단일 작업은 대화형, 다중 작업과 `--track`은 비대화형으로 실행합니다.
 - 다중 작업 실행 중 실패 또는 완료 미확인 시 후속 작업을 중단합니다.
+
+자동 모드에서 Markdown `Task Routing` 제목 아래에 번호, Profile, 작업 범위를 적으면 CX가 Python으로 읽어 Qwen 호출을 생략합니다. `## 1. Task Routing`처럼 제목에 번호를 붙여도 됩니다.
+
+```markdown
+## Task Routing
+
+- Task 1 (standard): 실험 설계
+- Task 2 (balanced): 코드 구현 및 테스트
+- Task 3 (economy): 실험 실행
+- Task 4 (economy): 결과 집계
+
+Task 3과 Task 4는 병합할 수 있다.
+```
+
+연속된 동일 Profile의 두 Task는 해당 번호로 병합을 허용하고 `task_routing.merge_same_profile`이 켜져 있을 때만 한 번에 호출합니다. 예제는 3회 호출합니다. 허용 문장을 생략하거나 대신 `병합 금지` 또는 `Task 3과 Task 4는 병합할 수 없다.`라고 쓰면 4회 호출합니다.
+
+번호는 1부터 실행 순서대로 적고 작업 범위는 각 Task 행에 적습니다. 공통 설정과 제한, 선행 작업 조건은 원 요청에 남겨 각 단계에서 참조합니다. 잘못된 번호, 미등록 Profile, 모순된 병합 지시, 호출 한도 초과는 라우팅 오류로 처리합니다. 템플릿과 직접 지정한 `--profile`이 우선하며, 명시적 Task가 여러 개면 `--single`과 함께 사용할 수 없습니다. `--dry-run`으로 호출 순서와 범위를 확인할 수 있습니다.
 
 ## 6. Ollama 설치 및 실행
 

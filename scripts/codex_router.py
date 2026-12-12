@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+import explicit_routing
 import task_planner
 from codex_usage import attributed_usage, correlate_prompt
 from task_status import diagnostic_status, error_message
@@ -320,12 +321,9 @@ def record_routing(run_id, source, raw_count, merged_count, tasks, reason, templ
 def select_tasks(prompt, config, template, args, run_id):
     settings = config.get('planner', {})
     explicit_advanced = template is None and advanced_request(prompt)
-    if (not args.profile and (template == ADVANCED_TEMPLATE or explicit_advanced)
-            and 'advanced' not in config['profiles']):
-        raise SystemExit('고급 보고서에 필요한 advanced 프로필이 설정되어 있지 않습니다.')
 
     def finish(tasks, source, raw=None, merged=None, reason='', elapsed=None):
-        if template != ADVANCED_TEMPLATE and advanced_request(prompt):
+        if reason != 'task_routing' and template != ADVANCED_TEMPLATE and advanced_request(prompt):
             for task in tasks:
                 if advanced_request(task.prompt):
                     guidance, _ = load_prompt(TEMPLATE_DIR / f'{ADVANCED_TEMPLATE}.md')
@@ -334,6 +332,35 @@ def select_tasks(prompt, config, template, args, run_id):
             record_routing(run_id, source, raw, merged, tasks, reason, template, elapsed,
                            request_type=getattr(args, 'request_type', None) or ('file' if getattr(args, 'file', None) and not template else None))
         return tasks
+    if not args.profile and not template:
+        routing = config.get('task_routing', {})
+        try:
+            explicit = explicit_routing.parse(
+                extract_routing_text(prompt), config['profiles'],
+                merge=routing.get('merge_same_profile', True))
+            if explicit is not None:
+                if explicit[0] > 1 and (args.single or not routing.get('enabled', False)):
+                    raise ValueError('여러 Task를 실행하려면 다중 호출을 활성화하세요.')
+                if len(explicit[1]) > routing.get('max_calls', 5):
+                    raise ValueError('명시적 호출 수가 task_routing.max_calls를 초과합니다.')
+        except ValueError as error:
+            finish([], 'explicit', reason='invalid_task_routing')
+            raise SystemExit(f'명시적 Task Routing 오류: {error}') from error
+        if explicit is not None:
+            raw_count, groups = explicit
+            tasks = []
+            for group in groups:
+                work = '\n'.join(f'- Task {stage.number}: {stage.work}' for stage in group)
+                scope = ('아래 Task만 번호 순서대로 수행하세요. 원 요청의 공통 설정, 제한사항과 '
+                         '선행 Task의 결과를 적용하세요. 선행 Task가 실패하면 후속 Task를 중단하세요.\n'
+                         + work)
+                if len(groups) == 1:
+                    scope = f'[원 요청 — 문맥 및 제한 확인용]\n{prompt}\n\n[현재 작업]\n{scope}'
+                tasks.append(Task(scope, group[0].profile, '명시적 Task Routing'))
+            return finish(tasks, 'explicit', raw_count, len(tasks), 'task_routing')
+    if (not args.profile and (template == ADVANCED_TEMPLATE or explicit_advanced)
+            and 'advanced' not in config['profiles']):
+        raise SystemExit('고급 보고서에 필요한 advanced 프로필이 설정되어 있지 않습니다.')
     if not args.profile and explicit_advanced:
         return finish(plan_tasks(prompt, config, single=args.single), 'explicit', reason='advanced_report')
     if (args.no_planner or args.profile or template or args.single

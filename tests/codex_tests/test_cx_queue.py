@@ -19,6 +19,76 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
+    def test_explicit_task_routing_bypasses_planner_and_preserves_scope(self):
+        config = router.load_config()
+        header = (
+            '## 1. Task Routing\n'
+            '- Task 1 (standard): 실험 설계\n'
+            '- Task 2 (balanced): 코드 구현 및 테스트\n'
+            '- Task 3 (economy): 실험 실행\n'
+            '- Task 4 (economy): 결과 집계\n'
+            '서로 다른 Profile의 작업을 병합하지 않는다.\n'
+            '이전 Task가 실패하면 후속 Task를 중단한다.\n'
+        )
+        constraints = '\n## 2. 실험 설정\nSplit Seed: 42, 43, 44\n학습하지 않는다.\n'
+        with patch.object(router.task_planner, 'plan') as planner:
+            for rule, expected in [
+                ('Task 3과 Task 4는 병합할 수 있다.\n', ['standard', 'balanced', 'economy']),
+                ('Task 3과 Task 4는 병합할 수 없다.\n', ['standard', 'balanced', 'economy', 'economy']),
+                ('', ['standard', 'balanced', 'economy', 'economy']),
+            ]:
+                prompt = header + rule + constraints
+                tasks = router.select_tasks(prompt, config, None, args(dry_run=True), 'test')
+                self.assertEqual([task.profile for task in tasks], expected)
+                self.assertNotIn('코드 구현', tasks[0].prompt)
+                self.assertEqual('Task 4:' in tasks[2].prompt, len(expected) == 3)
+                with patch.object(router, 'run_exec', side_effect=[
+                    (True, 'same-thread', {}, 0) for _ in expected
+                ]) as run, patch.object(router, 'record_usage'):
+                    self.assertEqual(router.run_sequence(tasks, config, args(), prompt, 'test'), 0)
+                self.assertEqual(run.call_count, len(expected))
+                for call, task in zip(run.call_args_list, tasks):
+                    self.assertIn(prompt, call.args[1])
+                    self.assertTrue(call.args[1].endswith(task.prompt))
+                self.assertTrue(all(call.args[2] == 'same-thread' for call in run.call_args_list[1:]))
+
+            config['task_routing']['merge_same_profile'] = False
+            permitted = header + 'Task 3과 Task 4는 병합할 수 있다.\n' + constraints
+            self.assertEqual(len(router.select_tasks(permitted, config, None, args(dry_run=True), 'test')), 4)
+            for invalid in [
+                header.replace('Task 2', 'Task 1'),
+                header.replace('(balanced)', '(unknown)'),
+                header.replace('(balanced):', 'balanced:'),
+                header + 'Task 2와 Task 3은 병합할 수 있다.\n',
+                header + 'Task 1과 Task 2는 병합할 수 있다.\n',
+                header + '병합 여부는 상황에 따라 결정한다.\n',
+                '## Task Routing\n',
+            ]:
+                with self.assertRaisesRegex(SystemExit, '명시적 Task Routing 오류'):
+                    router.select_tasks(invalid, config, None, args(dry_run=True), 'test')
+            forced, = router.select_tasks(header, config, None, args(dry_run=True, profile='economy'), 'test')
+            self.assertEqual(forced.profile, 'economy')
+            templated, = router.select_tasks(header, config, 'advanced_report', args(dry_run=True), 'test')
+            self.assertEqual(templated.profile, 'advanced')
+            planner.assert_not_called()
+
+        with patch.object(router.task_planner, 'plan', return_value=[
+            {'profile': 'economy', 'prompt': '단순 집계'},
+        ]) as planner:
+            ordinary = '저장된 결과를 집계해줘.'
+            task, = router.select_tasks(ordinary, config, None, args(dry_run=True), 'test')
+            self.assertEqual((task.profile, task.prompt), ('economy', ordinary))
+            planner.assert_called_once()
+
+        with patch.object(router.task_planner, 'plan', return_value=[
+            {'profile': 'standard', 'prompt': '실험을 설계해줘.'},
+            {'profile': 'economy', 'prompt': '결과를 집계해줘.'},
+        ]) as planner:
+            restricted = '실험을 설계하고 결과를 집계해줘. 학습은 진행하지 않는다.'
+            task, = router.select_tasks(restricted, config, None, args(dry_run=True), 'test')
+            self.assertEqual((task.profile, task.prompt), ('standard', restricted))
+            planner.assert_called_once()
+
     def test_contextual_advanced_report_bypasses_qwen_and_preserves_argv(self):
         config = router.load_config()
         prompt = ('# Advanced Research Report\n\n'
