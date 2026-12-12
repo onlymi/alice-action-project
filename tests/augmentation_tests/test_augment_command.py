@@ -34,13 +34,21 @@ class AugmentCommandTest(unittest.TestCase):
                 with self.subTest(profile=profile):
                     (project / config).touch()
                     result = subprocess.run(
-                        [command, profile, "jittering"], cwd=temporary, text=True, capture_output=True,
+                        [command, profile, "jittering", "--fold", "1"], cwd=temporary, text=True, capture_output=True,
                         env={**os.environ, "ALICE_EXPERIMENT_CONFIG": "other.json"}, check=True,
                     )
                     self.assertEqual(result.stdout.splitlines(), [
-                        str(project / config), str(project / "src"), "-m", "augmentation.generate", "jittering",
+                        str(project / config), str(project / "src"), "-m", "augmentation.generate", "jittering", "--fold", "1",
                     ])
             invalid = subprocess.run([command, "data2", "unknown"], capture_output=True)
+            development = subprocess.run([command, "data2", "local_time_warp", "--development"],
+                                         cwd=temporary, text=True, capture_output=True, check=True)
+            self.assertEqual(development.stdout.splitlines()[-4:],
+                             ["-m", "augmentation.generate", "local_time_warp", "--development"])
+            test_export = subprocess.run([command, "data2", "local_time_warp", "--test"],
+                                         cwd=temporary, text=True, capture_output=True, check=True)
+            self.assertEqual(test_export.stdout.splitlines()[-4:],
+                             ["-m", "augmentation.generate", "local_time_warp", "--test"])
             self.assertEqual(invalid.returncode, 2)
             retired = subprocess.run([command, "data1_sim", "smooth"], capture_output=True)
             self.assertEqual(retired.returncode, 2)

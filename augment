@@ -2,14 +2,14 @@
 set -eu
 
 usage() {
-    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering|local_time_warp}"
+    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering|local_time_warp} {--fold 번호|--development|--test}"
 }
 
 case "${1:-}" in
     -h|--help) usage; exit 0 ;;
 esac
 
-if [ "$#" -ne 2 ]; then
+if ! { [ "$#" -eq 4 ] && [ "$3" = "--fold" ]; } && ! { [ "$#" -eq 3 ] && { [ "$3" = "--development" ] || [ "$3" = "--test" ]; }; }; then
     usage >&2
     exit 2
 fi

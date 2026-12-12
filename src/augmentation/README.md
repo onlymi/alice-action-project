@@ -1,4 +1,4 @@
-> 현재 증강은 Fold Train으로 제한됩니다. 아래 독립 `./augment` Development 전체 생성 명령은 비활성화되어 있습니다. 학습 또는 미리보기 실행은 별도 실행 허가가 필요합니다.
+> 독립 증강은 지정한 Fold Train에 적용됩니다. 실제 데이터 증강과 학습 실행에는 별도 실행 허가가 필요합니다.
 
 # 관절 시계열 잡음 증강
 
@@ -31,13 +31,15 @@
 
 ## 학습과 분리해 증강 CSV 저장
 
-선택한 실험 설정의 `development.csv`를 기준으로 원본 에피소드별 증강본을 생성합니다.
+선택한 Fold의 `train.csv`를 기준으로 원본 에피소드별 증강본을 생성합니다. Fold Train과 Valid가 Development를 구성하고 Test와 겹치지 않는지 확인합니다.
 고정 Test 목록은 중복 확인에 사용하며 Test 시계열에는 잡음을 적용하지 않습니다.
 프로젝트 루트에서 원하는 방식을 지정합니다.
 
 ```bash
-./augment default smooth
-./augment data2 jittering
+./augment default smooth --fold 1
+./augment data2 jittering --fold 1
+./augment data2 local_time_warp --development
+./augment data2 local_time_warp --test
 ```
 
 `default`는 `experiment.local.json`을 읽습니다. `combined`, `data1`, `data2`는
@@ -49,7 +51,13 @@
 이 명령을 쓰기 위해 `enabled`나 `save_timeseries`를 바꿀 필요는 없습니다.
 `feature_config`의 관절 매핑과 작업 손 설정을 사용하며, 자동 모드는 원본에서 작업 손을 정합니다.
 
-저장 위치는 `data/augmentation/<데이터셋>/<방식>/<실행시각>/`입니다.
+`--development`는 모든 Fold Train과 전체 Development의 증강본을 각각 생성합니다.
+`--test`는 팀 공유용으로 현재 Test 원본만 증강해 별도 `test/`에 저장합니다.
+이 출력은 이 연구의 학습이나 평가에 사용하지 않습니다. Test 평가는 원본으로 수행합니다.
+출력 설정에는 `source_split: test`, `purpose: external_sharing_only`가 기록됩니다.
+Development 증강본은 최종 Development 학습용이며 Fold 검증에는 해당 Fold Train 결과만 사용합니다.
+저장 위치는 `data/augmentation/<데이터셋>/<방식>/fold_<번호>/` 및 `development/`입니다.
+동일 위치를 다시 생성하면 CSV와 기록 파일이 교체됩니다. 기존 실행시각 폴더는 유지됩니다.
 `fail/`, `success/` 아래 CSV와 `augmentation_manifest.csv`, `augmentation_config.json`을
 저장합니다. 목록에서 원본 ID·경로, 증강본 상대경로, 라벨, 복제 번호와 작업 손을 확인할 수 있습니다.
 이 명령은 특징 계산과 모델 학습·평가를 수행하지 않습니다. 저장본을 나중에 학습에 연결할 때는
