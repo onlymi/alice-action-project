@@ -12,6 +12,10 @@
     "standard": {
       "model": "gpt-6.2-sol",
       "effort": "low"
+    },
+    "advanced": {
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "low"
     }
   },
   "template_profiles": {

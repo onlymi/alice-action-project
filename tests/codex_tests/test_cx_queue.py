@@ -19,6 +19,35 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
+    def test_advanced_routing_and_template(self):
+        config = router.load_config()
+        def route(prompt, **kwargs):
+            return router.select_tasks(prompt, config, None, args(dry_run=True, **kwargs), 'test')
+
+        with patch.object(router.task_planner, 'plan', side_effect=router.task_planner.PlannerError('test')) as planner:
+            self.assertEqual(route('연구 보고서를 작성해줘')[0].profile, 'standard')
+            request = '고급 연구 보고서를 작성하고 커밋 남겨줘'
+            tasks = route(request)
+            self.assertEqual([task.profile for task in tasks], ['advanced', 'balanced'])
+            self.assertIn('Statistical Reliability and Validation', tasks[0].prompt)
+            self.assertNotIn('Statistical Reliability and Validation', tasks[1].prompt)
+            self.assertEqual(route('고급 보고서 생성해줘')[0].profile, 'advanced')
+            self.assertEqual(route(request, profile='economy')[0].profile, 'economy')
+            self.assertEqual(route('고급 연구 보고서를 작성하지 말고 연구 결과를 분석해줘')[0].profile, 'standard')
+            self.assertEqual(route('데이터 누수와 실험 결과 해석을 검토해줘. ' * 40)[0].profile, 'standard')
+            self.assertEqual(planner.call_count, 3)
+
+        with patch.object(router.task_planner, 'plan', return_value=[
+            {'profile': 'advanced', 'prompt': '고급 보고서를 작성해줘'},
+        ]):
+            self.assertEqual(route('새로운 특징을 설계해줘')[0].profile, 'standard')
+
+        for template, expected in [('advanced_report', 'advanced'), ('report', 'standard'), ('commit', 'balanced')]:
+            request = ui.file_request(template, template=True)
+            tasks = router.select_tasks(request.prompt, config, request.template, args(dry_run=True), 'test')
+            self.assertEqual(tasks[0].profile, expected)
+            self.assertEqual(tasks[0].prompt, request.prompt)
+
     def test_log_selection_survives_append_and_copies(self):
         from prompt_toolkit.buffer import Buffer
         from prompt_toolkit.document import Document
@@ -223,6 +252,8 @@ class ExecutionTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(c.prefetch_valid)
         self.assertIn('standard 고정', c.model_report())
         self.assertEqual(classify.await_count, 1)
+        c.set_model('advanced')
+        self.assertIn('advanced 고정', c.model_report())
         c.set_model('auto')
         self.assertIsNone(c.routing_args.profile)
 
@@ -243,7 +274,7 @@ class ExecutionTests(unittest.IsolatedAsyncioTestCase):
         c.execute = execute
         plans = [
             [router.Task('completed step', 'standard', 'test'),
-             router.Task('failed step', 'balanced', 'test')],
+             router.Task('failed step', 'advanced', 'test')],
             [router.Task('queued step', 'economy', 'test')],
         ]
         with patch.object(router, 'select_tasks', side_effect=plans) as planner, patch.object(router, 'record_usage'):
@@ -260,6 +291,10 @@ class ExecutionTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.wait_for(finished.wait(), 3)
                 self.assertEqual(planner.call_count, 2)
                 self.assertEqual(calls[1][0], calls[2][0])
+                self.assertEqual(calls[2][0][calls[2][0].index('-m') + 1],
+                                 c.config['profiles']['advanced']['model'])
+                effort = c.config['profiles']['advanced']['effort']
+                self.assertIn(f'model_reasoning_effort={json.dumps(effort)}', calls[2][0])
                 self.assertIn('existing', calls[2][0])
                 self.assertIn('[현재 작업]\nfailed step', calls[2][1])
                 self.assertIn('[재시도]', calls[2][1])
@@ -316,7 +351,7 @@ for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.comp
                 await asyncio.sleep(.1)
                 pipe.send_text('first\r')
                 await asyncio.wait_for(started.wait(), 3)
-                pipe.send_text('/commit\r')
+                pipe.send_text('/advanced_report\r')
                 await asyncio.sleep(.1)
                 pipe.send_text('/queue\r')
                 await asyncio.sleep(.1)
@@ -327,7 +362,7 @@ for e in [{'type':'thread.started','thread_id':'test-thread'},{'type':'item.comp
                 pipe.send_text('/exit\r')
                 await asyncio.wait_for(task, 5)
         self.assertEqual(len(seen), 2)
-        self.assertEqual((seen[1].template, seen[1].source), ('commit', 'commit.md'))
+        self.assertEqual((seen[1].template, seen[1].source), ('advanced_report', 'advanced_report.md'))
         self.assertTrue(seen[1].prompt)
 
     async def test_alt_enter_with_help_open(self):
@@ -546,14 +581,15 @@ class PrefetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_head_only_and_reuse(self):
         c = ui.Controller(router.load_config(), args())
         c.executing = True
-        c.classify = AsyncMock(return_value=['plan'])
+        plan = [router.Task('first', 'balanced', 'test')]
+        c.classify = AsyncMock(return_value=plan)
         c.enqueue('first'); c.enqueue('second')
         assert c.prefetch_job is not None
         await c.prefetch_job
         self.assertEqual(c.classify.await_count, 1)
         c.executing = False
         _, tasks = await c.take_plan(c.queue.pop())
-        self.assertEqual(tasks, ['plan'])
+        self.assertEqual(tasks, plan)
         self.assertEqual(c.classify.await_count, 1)
 
     async def test_remove_inflight(self):
@@ -596,13 +632,13 @@ class PrefetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_edit_invalidates(self):
         c = ui.Controller(router.load_config(), args())
         c.executing = True
-        c.classify = AsyncMock(side_effect=lambda req, _: [req.prompt])
+        c.classify = AsyncMock(side_effect=lambda req, _: [router.Task(req.prompt, 'balanced', 'test')])
         c.enqueue('old'); assert c.prefetch_job is not None; await c.prefetch_job
         c.queue.begin_edit(); c.refresh_prefetch()
         c.enqueue('new'); assert c.prefetch_job is not None; await c.prefetch_job
         c.executing = False
         _, tasks = await c.take_plan(c.queue.pop())
-        self.assertEqual(tasks, ['new'])
+        self.assertEqual([task.prompt for task in tasks], ['new'])
 
 class LogNavigationTests(unittest.TestCase):
     def test_scroll_preserves_input_and_unread(self):

@@ -42,7 +42,7 @@ pyproject.toml, requirements.txt는 사용자 제공본을 기준으로 기존 �
 | /queue | 별도 결과 영역에 대기 요청 표시 |
 | /model | 모델 설정, 현재·마지막 모델 요청, 첫 대기 요청 사전 분석 표시 |
 | /model auto | 설정이 활성화된 경우 Qwen 자동 라우팅으로 복귀 |
-| /model economy·balanced·standard | 세 프로필 중 하나를 이후 요청에 고정 |
+| /model economy·balanced·standard·advanced | 지정한 프로필을 이후 요청에 고정 |
 | /retry | 마지막 실패 요청의 미완료 단계부터 우선 재시도 |
 | /resize 줄 수 | 입력창 높이 수동 지정 |
 | /resize reset | 입력창 자동 높이로 복귀 |
@@ -52,6 +52,7 @@ pyproject.toml, requirements.txt는 사용자 제공본을 기준으로 기존 �
 | /load, /current | prompts/current.md 등록 |
 | /load 경로 | 프로젝트 안의 Markdown 파일 등록 |
 | /commit, /report | 각각 commit, report 템플릿 등록 |
+| /advanced_report | 고급 연구 보고서 템플릿 등록 |
 | /template 이름 | prompts/templates/의 템플릿 등록 |
 | Esc | 명령어 결과 닫기 |
 | /exit | 실행 중 작업 및 대기 요청이 없을 때 종료 |

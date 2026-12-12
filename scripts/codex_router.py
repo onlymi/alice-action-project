@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / '.codex' / 'routing.json'
 DEFAULT_PROMPT_PATH = PROJECT_ROOT / 'prompts' / 'current.md'
 TEMPLATE_DIR = PROJECT_ROOT / 'prompts' / 'templates'
+ADVANCED_TEMPLATE = 'advanced_report'
 USAGE_PATH = PROJECT_ROOT / 'outputs' / 'codex' / 'usage_history.csv'
 USAGE_FIELDS = ['timestamp_utc', 'run_id', 'task_index', 'task_count', 'mode', 'profile', 'requested_model', 'requested_effort', 'session_id', 'input_tokens', 'cached_input_tokens', 'uncached_input_tokens', 'output_tokens', 'cache_hit_pct', 'duration_seconds', 'status', 'exit_code', 'usage_source']
 
@@ -56,9 +57,17 @@ def load_config():
         profiles = config['profiles']
         if config['default'] is not None and config['default'] not in profiles:
             raise ValueError('기본 프로필이 정의되지 않았습니다.')
+        if config['default'] == 'advanced':
+            raise ValueError('advanced는 자동 기본 프로필로 사용할 수 없습니다.')
         for name, profile in profiles.items():
-            if not isinstance(profile['model'], str) or not profile['model'].strip() or profile['effort'] not in {'none', 'minimal', 'low', 'medium', 'high', 'xhigh'}:
+            effort = profile.get('reasoning_effort', profile.get('effort'))
+            if not isinstance(profile['model'], str) or not profile['model'].strip() or effort not in {'none', 'minimal', 'low', 'medium', 'high', 'xhigh'}:
                 raise ValueError(f'{name}: 모델과 유효한 추론 강도가 필요합니다.')
+            if 'effort' in profile and profile['effort'] != effort:
+                raise ValueError(f'{name}: effort와 reasoning_effort 값이 다릅니다.')
+            profile['effort'] = effort
+        if 'advanced' in profiles:
+            config.setdefault('template_profiles', {}).setdefault(ADVANCED_TEMPLATE, 'advanced')
         for rule in config['rules']:
             if rule['profile'] not in profiles or not isinstance(rule['keywords'], list):
                 raise ValueError(f'잘못된 규칙: {rule}')
@@ -134,9 +143,13 @@ def matches_keyword(prompt, keyword):
 def classify_task(prompt, config, template=None):
     text = ' '.join(extract_routing_text(prompt).casefold().split())
     floor = config.get('template_profiles', {}).get(template)
+    if floor == 'advanced':
+        return floor, f'템플릿 기본 프로필: {template}'
     # Rules are ordered from higher to lower capability. Templates set a minimum.
     for rule in config['rules']:
         name = rule['profile']
+        if name == 'advanced':
+            continue
         if name == floor:
             return name, f'템플릿 기본 프로필: {template}'
         for keyword in rule['keywords']:
@@ -170,11 +183,33 @@ AMBIGUOUS = re.compile(
     r'하지마|하지말|하지\s*않게|\bnot\b', re.I
 )
 FINAL_REQUEST = re.compile(r'(?:해|남겨|만들어|바꿔|알려)\s*(?:줘|줘요|주세요|주십시오)[.!?\s]*$')
+ADVANCED_REQUEST = re.compile(
+    r'^\s*고급\s*(?:연구\s*)?보고서(?:를|만)?\s*(?:작성|생성)'
+    r'(?:\s*해\s*(?:줘요?|주세요|주십시오)|하고|해주고|해주시고)(?=\s|[.,!?]|$)'
+)
+COMMIT_REQUEST = re.compile(r'^(?:git\s+)?커밋(?:을)?\s*(?:남겨|해)', re.I)
 
 
-def explicit_profile(text, config):
+def advanced_request(prompt):
+    text = extract_routing_text(prompt)
+    match = ADVANCED_REQUEST.match(text)
+    if not match:
+        return False
+    # Later restrictions still apply to execution. Reject a conditional clause
+    # before its separator, rather than treating the restrictions as tasks.
+    tail = re.split(r'[.!?\n]|\b(?:그리고|그다음|그 다음|이후에?|그 후에?)\b', text[match.end():], maxsplit=1)[0]
+    return not AMBIGUOUS.search(tail)
+
+
+def explicit_profile(text, config, *, advanced=False):
+    if advanced and advanced_request(text):
+        return 'advanced', '명시적 고급 보고서 요청'
+    if advanced and COMMIT_REQUEST.match(text) and 'balanced' in config['profiles']:
+        return 'balanced', 'Git 커밋'
     normalized = ' '.join(extract_routing_text(text).casefold().split())
     for rule in config['rules']:
+        if rule['profile'] == 'advanced':
+            continue
         for keyword in rule['keywords']:
             if matches_keyword(normalized, keyword):
                 return rule['profile'], keyword
@@ -195,7 +230,11 @@ def complete_clause(text, verb):
 
 
 def plan_tasks(prompt, config, template=None, forced=None, single=False):
-    name, reason = (forced, '사용자 직접 지정') if forced else classify_task(prompt, config, template)
+    advanced = not forced and not template and 'advanced' in config['profiles'] and advanced_request(prompt)
+    if advanced:
+        name, reason = 'advanced', '명시적 고급 보고서 요청'
+    else:
+        name, reason = (forced, '사용자 직접 지정') if forced else classify_task(prompt, config, template)
     original = [Task(prompt, name, reason)]
     settings = config.get('task_routing', {})
     if single or forced or template or not settings.get('enabled', False):
@@ -212,7 +251,7 @@ def plan_tasks(prompt, config, template=None, forced=None, single=False):
             break
         clause = prompt[offset:match.end('verb')].strip()
         # Both the left clause and (later) every right clause must have a rule.
-        if not explicit_profile(clause, config)[0]:
+        if not explicit_profile(clause, config, advanced=advanced)[0]:
             continue
         parts.append(complete_clause(clause, match.group('verb')))
         offset = match.end()
@@ -221,7 +260,7 @@ def plan_tasks(prompt, config, template=None, forced=None, single=False):
     parts.append(prompt[offset:].strip())
     tasks = []
     for part in parts:
-        profile, keyword = explicit_profile(part, config)
+        profile, keyword = explicit_profile(part, config, advanced=advanced)
         if profile is None or keyword is None:
             return original
         tasks.append(Task(part, profile, keyword))
@@ -246,7 +285,7 @@ def record_routing(run_id, source, raw_count, merged_count, tasks, reason, templ
     fields = ['timestamp_utc', 'run_id', 'routing_source', 'raw_task_count',
               'merged_task_count', 'final_call_count', 'selected_profiles',
               'decision_reason', 'template', 'planner_seconds', 'request_type']
-    safe_template = template if template in ('commit', 'report') else ('other' if template else '')
+    safe_template = template if template in ('commit', 'report', ADVANCED_TEMPLATE) else ('other' if template else '')
     row = [datetime.now(timezone.utc).isoformat(), run_id, source, raw_count, merged_count,
            len(tasks), '|'.join(t.profile or 'default' for t in tasks), reason, safe_template, elapsed, request_type or ('template' if template else 'inline')]
     try:
@@ -271,10 +310,17 @@ def record_routing(run_id, source, raw_count, merged_count, tasks, reason, templ
 def select_tasks(prompt, config, template, args, run_id):
     settings = config.get('planner', {})
     def finish(tasks, source, raw=None, merged=None, reason='', elapsed=None):
+        if template != ADVANCED_TEMPLATE and advanced_request(prompt):
+            for task in tasks:
+                if advanced_request(task.prompt):
+                    guidance, _ = load_prompt(TEMPLATE_DIR / f'{ADVANCED_TEMPLATE}.md')
+                    task.prompt += '\n\n[고급 보고서 작성 지침]\n' + guidance
         if not args.dry_run:
             record_routing(run_id, source, raw, merged, tasks, reason, template, elapsed,
                            request_type=getattr(args, 'request_type', None) or ('file' if getattr(args, 'file', None) and not template else None))
         return tasks
+    if not args.profile and not template and 'advanced' in config['profiles'] and advanced_request(prompt):
+        return finish(plan_tasks(prompt, config, single=args.single), 'explicit', reason='advanced_report')
     if (args.no_planner or args.profile or template or args.single
             or not settings.get('enabled', False)):
         tasks = plan_tasks(prompt, config, template, args.profile, args.single)
@@ -311,7 +357,9 @@ def select_tasks(prompt, config, template, args, run_id):
         print(f'[Planner] fallback: {name or "CLI 기본값"} · {reason}', flush=True)
         return finish([Task(prompt, name, 'Planner 실패: 보수적 단일 작업 / ' + reason)],
                       'fallback', reason=failure, elapsed=round(time.monotonic()-started, 4))
-    tasks = [Task(t['prompt'], t['profile'], 'Local planner') for t in planned]
+    tasks = [Task(t['prompt'], ('standard' if 'standard' in config['profiles'] else config['default'])
+                  if t['profile'] == 'advanced' else t['profile'],
+                  'Local planner') for t in planned]
     raw_count = len(tasks)
     elapsed = round(time.monotonic()-started, 4)
     routing = config.get('task_routing', {})
@@ -550,7 +598,7 @@ def main():
         started = time.monotonic()
         if args.track:
             ok, session, usage, code = run_exec(
-                command, prompt, args.session, require_marker=False, new_session=args.new)
+                command, tasks[0].prompt, args.session, require_marker=False, new_session=args.new)
             record_usage(tasks[0], config, run_id, 1, 1, 'tracked_single', session or args.session, usage, time.monotonic()-started, 'turn_completed' if ok else 'failed', code)
             raise SystemExit(0 if ok else 1)
         code = subprocess.run(command, cwd=PROJECT_ROOT).returncode

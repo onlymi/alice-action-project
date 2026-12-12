@@ -97,6 +97,8 @@
 
 실질적인 작업 난이도를 판단할 수 없는 경우 standard를 선택한다.
 
+명시적인 고급 보고서 요청의 `advanced` 선택은 CX가 처리한다. Planner는 economy, balanced, standard 안에서 분류하며 일반 보고서는 standard를 적용한다.
+
 ## Task Decomposition Rules
 
 - 실제 요청된 행동과 작업 대상을 함께 판단한다.

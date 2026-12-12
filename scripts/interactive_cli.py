@@ -102,9 +102,9 @@ class Controller:
         self.retry_pending = False
 
     def set_model(self, mode):
-        if mode != 'auto' and (mode not in ('economy', 'balanced', 'standard')
-                               or mode not in self.config['profiles']):
-            raise ValueError('사용법: /model auto|economy|balanced|standard')
+        if mode != 'auto' and mode not in self.config['profiles']:
+            choices = '|'.join(('auto', *self.config['profiles']))
+            raise ValueError(f'사용법: /model {choices}')
         profile = None if mode == 'auto' else mode
         no_planner = False if mode == 'auto' else self.routing_args.no_planner
         if (profile, no_planner) != (self.routing_args.profile, self.routing_args.no_planner):
@@ -800,7 +800,7 @@ async def main(config, args):
                         app.exit()
                 elif text in ('/help', '/h'):
                     result_title = '도움말'
-                    result.buffer.set_document(Document('/help /h 도움말\n/queue 대기열\n/model 모델 및 사전 분석 정보\n/model auto|economy|balanced|standard 모델 설정\n/retry 실패 요청의 미완료 단계 재시도\n/load, /current 현재 파일\n/load <경로> Markdown 파일\n/commit /report 템플릿\n/template <이름> 템플릿\n/resize <줄 수> 입력창 높이 · /resize reset 자동\n/remove N 삭제 · /clear 전체 삭제\n/stop 중단 · /continue 재개 · /exit 종료\nEnter/Tab 등록 · Alt+Enter 줄바꿈\nShift+← 수정 · Ctrl+C 취소\nF2 포커스 · F4 최신 로그 · PgUp/PgDn 로그 탐색'), bypass_readonly=True)
+                    result.buffer.set_document(Document('/help /h 도움말\n/queue 대기열\n/model 모델 및 사전 분석 정보\n/model auto|economy|balanced|standard|advanced 모델 설정\n/retry 실패 요청의 미완료 단계 재시도\n/load, /current 현재 파일\n/load <경로> Markdown 파일\n/commit /report /advanced_report 템플릿\n/template <이름> 템플릿\n/resize <줄 수> 입력창 높이 · /resize reset 자동\n/remove N 삭제 · /clear 전체 삭제\n/stop 중단 · /continue 재개 · /exit 종료\nEnter/Tab 등록 · Alt+Enter 줄바꿈\nShift+← 수정 · Ctrl+C 취소\nF2 포커스 · F4 최신 로그 · PgUp/PgDn 로그 탐색'), bypass_readonly=True)
                 elif text == '/model':
                     result_title = '모델 정보'
                     result.buffer.set_document(Document(safe_display(controller.model_report())), bypass_readonly=True)
@@ -843,8 +843,8 @@ async def main(config, args):
                         controller.paused = controller.cancelled = False
                         controller.status = '대기 중'
                         controller.wake.set()
-                elif text in ('/load', '/current', '/commit', '/report') or text.startswith(('/load ', '/template ')):
-                    if text in ('/commit', '/report'):
+                elif text in ('/load', '/current', '/commit', '/report', '/advanced_report') or text.startswith(('/load ', '/template ')):
+                    if text in ('/commit', '/report', '/advanced_report'):
                         request = file_request(text[1:], template=True)
                     elif text.startswith('/template '):
                         request = file_request(text[len('/template '):].strip(), template=True)

@@ -96,6 +96,8 @@ def record(root, settings, run_id, response, elapsed, status, count, error):
 
 def plan(prompt, config, root, run_id, dry_run=False):
     settings = config['planner']
+    # Explicit-only profiles are resolved by CX before calling the classifier.
+    profiles = [name for name in config['profiles'] if name != 'advanced']
     routing = config.get('task_routing', {})
     max_tasks = min(20, max(1, routing.get('max_calls', 5))) if routing.get('enabled', False) else 1
     started = time.monotonic()
@@ -122,7 +124,7 @@ def plan(prompt, config, root, run_id, dry_run=False):
                   + policy)
         payload = {'model': settings.get('model', 'qwen3:4b'), 'stream': False,
                    'think': settings.get('think', False), 'keep_alive': settings.get('keep_alive', '30m'),
-                   'format': schema(config['profiles'], max_tasks), 'messages': [
+                   'format': schema(profiles, max_tasks), 'messages': [
                        {'role': 'system', 'content': system}, {'role': 'user', 'content': prompt}],
                    'options': {'temperature': settings.get('temperature', 0),
                                'num_ctx': settings.get('num_ctx', 4096), 'num_predict': 1500}}
@@ -136,7 +138,7 @@ def plan(prompt, config, root, run_id, dry_run=False):
             raise PlannerError('Invalid Ollama response')
         if response.get('done') is not True or response.get('done_reason') == 'length':
             raise PlannerError('Incomplete Ollama response')
-        tasks = validate_plan(json.loads(response['message']['content']), config['profiles'], max_tasks)
+        tasks = validate_plan(json.loads(response['message']['content']), profiles, max_tasks)
         count, status = len(tasks), 'ok'
         return tasks
     except (OSError, ValueError, KeyError, TypeError, PlannerError) as exc:

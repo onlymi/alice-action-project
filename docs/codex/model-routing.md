@@ -19,6 +19,7 @@
 | `economy` | `gpt-6-luna` | Low | 단순 실행 및 가공 |
 | `balanced` | `gpt-6.1-terra` | Low | 기존 코드 이해·수정·구현 |
 | `standard` | `gpt-6.2-sol` | Low | 새로운 설계·분석·검증 |
+| `advanced` | `gpt-6.3-astra` | Low | 명시적으로 요청한 고급 연구 보고서 |
 
 ## 3. 작업별 모델 선택 기준
 
@@ -181,7 +182,11 @@
 | `--confirm` | 실행 전 사용자 확인 |
 | `--profile` | 모델 직접 지정 및 자동 분류 생략 |
 
-템플릿의 기본 프로필은 `commit: balanced(Terra Low)`, `report: standard(Sol Low)`이며, 기존 세션이 없으면 `--new`를 사용합니다.
+템플릿의 기본 프로필은 `commit: balanced`, `report: standard`, `advanced_report: advanced`입니다. 기존 세션이 없으면 `--new`를 사용합니다.
+
+`./cx -t advanced_report`는 고급 보고서 템플릿을 사용합니다. 대기열에서도 `/advanced_report`로 같은 템플릿을 등록할 수 있습니다. 모델만 고정하려면 `--profile advanced` 또는 `/model advanced`를 사용합니다. `/model auto`는 자동 분류로 복귀합니다.
+
+`고급 연구 보고서 작성해줘`처럼 명시한 요청은 CX가 직접 분류하고 템플릿 지침을 적용합니다. `고급 연구 보고서를 작성하고 커밋 남겨줘`는 `advanced`와 `balanced`를 순서대로 사용합니다. 모델을 직접 지정하면 해당 모델이 우선합니다.
 
 ## 5. 로컬 Planner 및 다중 모델 라우팅
 
