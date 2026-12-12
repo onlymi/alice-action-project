@@ -26,7 +26,10 @@ from prompt_toolkit.key_binding import KeyBindings
 
 import codex_router as router
 from task_queue import Request, TaskQueue
-from task_status import Status, MARKERS, SUCCESS_STATUSES, classify as classify_status, line_style
+from task_status import (
+    Status, MARKERS, SUCCESS_STATUSES, classify as classify_status,
+    diagnostic_status, error_message, line_style,
+)
 from prompt_toolkit.lexers import Lexer
 from prompt_toolkit.formatted_text import StyleAndTextTuples
 from prompt_toolkit.mouse_events import MouseEventType, MouseButton, MouseEvent
@@ -285,6 +288,7 @@ class Controller:
         completed = failed = False
         self.no_session = False
         absence = False
+        diagnostic = None
         activity = False
         expected = self.session
         process = await asyncio.create_subprocess_exec(
@@ -296,10 +300,11 @@ class Controller:
         stdin, stdout, stderr_stream = process.stdin, process.stdout, process.stderr
 
         async def stderr():
-            nonlocal absence
+            nonlocal absence, diagnostic
             while line := await stderr_stream.readline():
                 message = line.decode('utf-8', 'replace').rstrip()
                 absence |= no_recent_session(message)
+                diagnostic = diagnostic or diagnostic_status(message)
                 print('[Codex] ' + safe_display(message), flush=True)
 
         async def watchdog():
@@ -338,10 +343,9 @@ class Controller:
                     print(f'[Session] {thread}')
                 elif typ in ('turn.failed', 'error'):
                     failed = True
-                    message = event.get('message') or event.get('error', {})
-                    if isinstance(message, dict):
-                        message = message.get('message', '')
-                    absence |= no_recent_session(str(message))
+                    message = error_message(event)
+                    absence |= no_recent_session(message)
+                    diagnostic = diagnostic or diagnostic_status(message)
                     print('[Codex] 실행 오류: ' + safe_display(message), flush=True)
                 elif typ == 'turn.completed':
                     activity = True
@@ -368,7 +372,8 @@ class Controller:
                                 print(safe_display(output), flush=True)
                             exit_code = item.get('exit_code')
                             if isinstance(exit_code, int) and exit_code != 0:
-                                print(f'[CODE ERROR] 명령 실패 (exit={exit_code}); 원인 및 복구 여부 확인 필요')
+                                status = diagnostic_status(str(output or '')) or Status.CODE_ERROR
+                                print(f'[{status.value}] 명령 실패 (exit={exit_code}) · 원인 및 복구 여부 확인 필요')
                             print(f'[Command] 종료 · exit={exit_code if exit_code is not None else "미제공"} · {item.get("status", "unknown")}', flush=True)
                     elif kind == 'file_change' and typ == 'item.completed':
                         for change in item.get('changes', []):
@@ -376,9 +381,11 @@ class Controller:
                                 print('[File] ' + safe_display(f'{change.get("kind", "change")} {change.get("path", "")}'), flush=True)
             code = await process.wait()
             await err_task
-            self.no_session = bool(code != 0 and absence and not thread and not activity and not self.cancelled)
+            self.no_session = bool(code != 0 and absence and diagnostic is None
+                                   and not thread and not activity and not self.cancelled)
             self.last_status = classify_status(code=code, completed=completed, failed=failed,
-                                               cancelled=self.cancelled, thread=thread, final=final)
+                                               cancelled=self.cancelled, thread=thread, final=final,
+                                               diagnostic=diagnostic)
             if not thread or code != 0 or failed or self.cancelled:
                 usage = {}
             elif marker and completed:

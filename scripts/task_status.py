@@ -8,18 +8,43 @@ class Status(str, Enum):
     PLANNER_ERROR = 'PLANNER ERROR'
     CODE_ERROR = 'CODE ERROR'
     CODEX_ERROR = 'CODEX ERROR'
+    APPROVAL_ERROR = 'APPROVAL ERROR'
+    USAGE_LIMIT = 'USAGE LIMIT'
     BLOCKED = 'BLOCKED'
     PARTIAL = 'PARTIAL'
     UNVERIFIED = 'UNVERIFIED'
     CANCELLED = 'CANCELLED'
 
-COLORS = dict(zip(Status, ('#4ade80','#a3e635','#facc15','#fb923c','#f87171','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
+COLORS = dict(zip(Status, ('#4ade80','#a3e635','#facc15','#fb923c','#f87171','#e879f9','#38bdf8','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
 MARKERS = {'CX_TASK_STATUS: '+s.value.replace(' ', '_'): s for s in (Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS, Status.CODE_ERROR, Status.BLOCKED, Status.PARTIAL, Status.UNVERIFIED)}
 SUCCESS_STATUSES = frozenset((Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS))
 
-def classify(*, code, completed, failed, cancelled, thread, final):
+def diagnostic_status(message: str) -> Status | None:
+    if re.search(
+        r'\bapproval[_ -]policy\b|\bapprovals_reviewer\b|'
+        r'\b(?:approval required|user approval is required|approval request failed|'
+        r'approval denied|approval rejected|rejected by (?:policy|auto.review)|'
+        r'auto.review (?:rejected|denied)|cannot (?:ask for|request) approval)\b',
+        message, re.I,
+    ):
+        return Status.APPROVAL_ERROR
+    if re.search(
+        r'\b(?:usage[_ -]limit|rate[_ -]limit|too many requests|'
+        r'insufficient_quota|quota exceeded)\b|\b429\s+too many requests\b',
+        message, re.I,
+    ):
+        return Status.USAGE_LIMIT
+    return None
+
+
+def error_message(event: dict) -> str:
+    error = event.get('message') or event.get('error', {})
+    return str(error.get('message', '')) if isinstance(error, dict) else str(error)
+
+
+def classify(*, code, completed, failed, cancelled, thread, final, diagnostic=None):
     if cancelled: return Status.CANCELLED
-    if code != 0 or failed: return Status.CODEX_ERROR
+    if code != 0 or failed: return diagnostic or Status.CODEX_ERROR
     if not completed or not thread: return Status.UNVERIFIED
     lines = final.strip().splitlines()
     return MARKERS.get(lines[-1].strip(), Status.UNVERIFIED) if lines else Status.UNVERIFIED

@@ -9,10 +9,12 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 import task_planner
 from codex_usage import attributed_usage, correlate_prompt
+from task_status import diagnostic_status, error_message
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / '.codex' / 'routing.json'
@@ -410,8 +412,10 @@ def interactive_command(task, config, args):
 
 
 def exec_command(task, config, session, new=False):
-    # Keep configured sandbox and approvals; never bypass or elevate them.
-    command = ['codex', 'exec', '--json', *model_overrides(task, config)]
+    # stdin carries the task prompt. Headless turns cannot request manual approval.
+    # Deny escalation and leave the configured sandbox and exec rules intact.
+    command = ['codex', 'exec', '--json', '-c', 'approval_policy="never"',
+               *model_overrides(task, config)]
     if not new:
         command += ['resume', '--', session, '-'] if session else ['resume', '--last', '--', '-']
     else:
@@ -445,9 +449,11 @@ def run_exec(command, prompt, expected_session=None, require_marker=True, *, new
     completed = False
     failed = False
     final = ''
+    diagnostic = None
     # Pass via stdin to keep user prompt out of printed argv.
-    with subprocess.Popen(command, cwd=PROJECT_ROOT, stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, text=True, encoding='utf-8') as process:
+    with tempfile.TemporaryFile(mode='w+t', encoding='utf-8', errors='replace') as stderr, \
+            subprocess.Popen(command, cwd=PROJECT_ROOT, stdin=subprocess.PIPE, stderr=stderr,
+                             stdout=subprocess.PIPE, text=True, encoding='utf-8') as process:
         assert process.stdin is not None and process.stdout is not None
         try:
             process.stdin.write(prompt)
@@ -468,6 +474,10 @@ def run_exec(command, prompt, expected_session=None, require_marker=True, *, new
                     break
             elif typ in ('turn.failed', 'error'):
                 failed = True
+                message = error_message(event)
+                diagnostic = diagnostic or diagnostic_status(message)
+                if message:
+                    print('[Codex] ' + message, flush=True)
             elif typ == 'turn.completed':
                 completed = True
                 raw_usage = event.get('usage')
@@ -477,6 +487,12 @@ def run_exec(command, prompt, expected_session=None, require_marker=True, *, new
                 if item.get('type') == 'agent_message':
                     final = item.get('text', '')
         code = process.wait()
+        stderr.seek(0)
+        for line in stderr:
+            diagnostic = diagnostic or diagnostic_status(line)
+            print(line, end='', flush=True)
+    if (code != 0 or failed) and diagnostic:
+        print(f'[{diagnostic.value}] Codex 실행 실패 (exit={code})', flush=True)
     # A completed turn alone does not mean the requested task succeeded.
     status = final.strip().splitlines()[-1] if final.strip() else ''
     ok = code == 0 and completed and not failed and bool(thread_id) and (status in (SUCCESS_MARKER, SUCCESS_WITH_WARNINGS_MARKER) if require_marker else True)

@@ -577,6 +577,24 @@ class AutoSessionTests(unittest.IsolatedAsyncioTestCase):
             await c.execute([sys.executable, '-c', f'import sys; print({message!r}, file=sys.stderr); sys.exit(1)'], 'test')
             self.assertEqual(c.no_session, expected)
 
+    async def test_approval_and_usage_errors_on_resume(self):
+        for event, stderr, expected in (
+            ({'type': 'turn.failed', 'error': {'message': 'approval policy is Never'}},
+             'No previous sessions found.', ui.Status.APPROVAL_ERROR),
+            ({'type': 'error', 'message': "You've hit your usage limit."}, '',
+             ui.Status.USAGE_LIMIT),
+        ):
+            c = ui.Controller(router.load_config(), args(new=False))
+            script = (
+                f'import sys; sys.stdin.read(); print({json.dumps(event)!r}); '
+                f'print({stderr!r}, file=sys.stderr); sys.exit(1)'
+            )
+            ok, _, _, code = await c.execute([sys.executable, '-c', script], 'test')
+            self.assertFalse(ok)
+            self.assertEqual(code, 1)
+            self.assertEqual(c.last_status, expected)
+            self.assertFalse(c.no_session)
+
 class PrefetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_head_only_and_reuse(self):
         c = ui.Controller(router.load_config(), args())

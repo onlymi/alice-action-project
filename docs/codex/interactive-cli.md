@@ -87,6 +87,10 @@ SUCCESS WITH WARNINGS(연두): 구현과 필수 자동 검증을 마쳤고 선�
 PLANNER ERROR(노랑): Qwen 실패. fallback 성공 시 실행을 계속합니다.
 CODE ERROR(주황): 명령 실패 경고 또는 최종 미해결 코드 오류 보고. 중간 명령 실패는 즉시 중단하지 않습니다.
 CODEX ERROR(빨강): 프로세스 또는 오류 이벤트 실패.
+APPROVAL ERROR(자홍): 승인 정책 충돌, 승인 거절 또는 승인 요청 실패.
+USAGE LIMIT(하늘색): Codex 사용량, 요청 빈도 또는 할당량 제한.
+
+CX의 비대화형 `codex exec`는 신규 세션과 재개 세션 모두 `approval_policy="never"`를 전달합니다. 현재 샌드박스와 실행 규칙 안에서 작업하며, 권한 상승에 사용자 응답이 필요한 요청은 거절됩니다. `--approve-for-me`는 자동 검토를 켜면서 workspace-write 샌드박스를 선택하므로 CX는 이 플래그를 사용하지 않습니다. 일반 대화형 Codex는 기존 승인 설정을 따릅니다.
 BLOCKED(보라): 정보나 권한 부족. PARTIAL(황금색): 일부 완료.
 UNVERIFIED(회청색): 완료 근거 부족 또는 상태 표식 누락.
 CANCELLED(회색): 사용자 취소.

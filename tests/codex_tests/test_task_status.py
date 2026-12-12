@@ -3,10 +3,12 @@ import unittest
 import json
 import csv
 import tempfile
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
-from task_status import Status, classify, line_style
+from task_status import Status, classify, diagnostic_status, line_style
 import codex_router
 import task_planner
 
@@ -43,6 +45,30 @@ class StatusTests(unittest.TestCase):
         self.check(Status.CODEX_ERROR, code=1)
         self.check(Status.CODEX_ERROR, failed=True)
         self.check(Status.CANCELLED, code=1, cancelled=True)
+        self.check(Status.APPROVAL_ERROR, code=1, diagnostic=diagnostic_status(
+            'approval policy is Never; reject command'))
+        self.check(Status.USAGE_LIMIT, failed=True, diagnostic=diagnostic_status(
+            "You've hit your usage limit."))
+        self.check(Status.CODEX_ERROR, code=1, diagnostic=diagnostic_status('Authentication failed'))
+        self.check(Status.SUCCESS, diagnostic=diagnostic_status('approval denied'))
+
+    def test_headless_approval_override_preserves_resume_and_model(self):
+        config = {'profiles': {'standard': {'model': 'example', 'effort': 'low'}}}
+        task = codex_router.Task('request', 'standard', 'test')
+        prefix = ['codex', 'exec', '--json', '-c', 'approval_policy="never"',
+                  '-m', 'example', '-c', 'model_reasoning_effort="low"']
+        self.assertEqual(codex_router.exec_command(task, config, None, new=True), prefix + ['--', '-'])
+        self.assertEqual(codex_router.exec_command(task, config, None), prefix + ['resume', '--last', '--', '-'])
+        self.assertEqual(codex_router.exec_command(task, config, 'id'), prefix + ['resume', '--', 'id', '-'])
+
+    def test_sequence_runner_labels_approval_failure_from_stderr(self):
+        script = "import sys; sys.stdin.read(); sys.stderr.write('approval request failed\\n'); sys.exit(1)"
+        output = StringIO()
+        with redirect_stdout(output):
+            ok, _, _, code = codex_router.run_exec([sys.executable, '-c', script], 'test')
+        self.assertFalse(ok)
+        self.assertEqual(code, 1)
+        self.assertIn('[APPROVAL ERROR]', output.getvalue())
     def test_missing_completion(self):
         self.check(Status.UNVERIFIED, completed=False)
     def test_styles(self):
