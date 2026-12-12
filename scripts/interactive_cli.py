@@ -55,6 +55,10 @@ def safe_display(value, limit=3000):
     return text[:limit] + ('\n… (출력 생략)' if len(text)>limit else '')
 
 
+def separator_text(columns):
+    return '─' * max(1, columns)
+
+
 class PlannerFailure(RuntimeError):
     pass
 
@@ -628,6 +632,7 @@ class LogNavigation:
     def latest(self):
         self.follow = True
         self.unread = 0
+        self.buffer.selection_state = None
         self.buffer.cursor_position = len(self.buffer.text)
 
     def move(self, rows):
@@ -712,7 +717,7 @@ async def main(config, args):
     def status():
         last = f' | 마지막: {controller.last_status.value}' if controller.last_status else ''
         scroll = '' if nav.follow else f' | 이전 로그 · 새 로그 {nav.unread}줄'
-        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F4 최신 · /help'
+        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F4 최신 로그 · /help'
 
     def entry_height():
         size = app.output.get_size()
@@ -727,7 +732,8 @@ async def main(config, args):
     queue_window = Window(FormattedTextControl(queue_panel), height=lambda: min(len(queue_panel().splitlines()), panel_budget()), wrap_lines=False)
     result_header = Window(FormattedTextControl(lambda: result_title + ' · ESC 닫기'), height=1)
     result_top_margin = Window(FormattedTextControl(''), height=1)
-    separator = Window(FormattedTextControl('─' * 100), height=1, style='class:separator')
+    separator = Window(FormattedTextControl(lambda: separator_text(app.output.get_size().columns)),
+                       height=1, style='class:separator')
     app = Application(layout=Layout(HSplit([
         ConditionalContainer(Window(FormattedTextControl('CX Interactive — 실행 로그'), height=1),
                              filter=Condition(lambda: app.output.get_size().rows >= 6)),
@@ -886,6 +892,8 @@ async def main(config, args):
 
     @kb.add('f4', eager=True)
     def latest(event):
+        nonlocal result_title
+        result_title = ''
         nav.latest()
         app.layout.focus(entry)
 

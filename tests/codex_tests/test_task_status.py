@@ -47,6 +47,8 @@ class StatusTests(unittest.TestCase):
         self.check(Status.UNVERIFIED, completed=False)
     def test_styles(self):
         self.assertEqual(len({line_style(f'[{s.value}]') for s in Status}), len(Status))
+        self.assertEqual(line_style('[Queue] 요청 완료'), 'fg:'+ '#4ade80')
+        self.assertEqual(line_style('[Queue] 현재 요청 중단'), 'fg:'+ '#fb923c')
 
     def test_sequence_runner_accepts_warning_marker(self):
         events = [

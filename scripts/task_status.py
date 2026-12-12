@@ -25,6 +25,11 @@ def classify(*, code, completed, failed, cancelled, thread, final):
     return MARKERS.get(lines[-1].strip(), Status.UNVERIFIED) if lines else Status.UNVERIFIED
 
 def line_style(line):
+    if line.startswith('[Queue] 요청 완료'):
+        return 'fg:'+COLORS[Status.SUCCESS]
+    if line.startswith('[Queue] 현재 요청 중단'):
+        # The adjacent status line carries the precise failure category; use a clear failure color here.
+        return 'fg:'+COLORS[Status.CODE_ERROR]
     match = re.match(r'^\[([^\]]+)\]', line)
     if match:
         for status, color in COLORS.items():

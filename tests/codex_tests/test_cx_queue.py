@@ -51,6 +51,17 @@ class QueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             resize.set_height(0)
 
+    def test_separator_uses_terminal_width(self):
+        from prompt_toolkit.data_structures import Size
+        from prompt_toolkit.output import DummyOutput
+
+        class WideOutput(DummyOutput):
+            def get_size(self):
+                return Size(rows=24, columns=132)
+
+        output = WideOutput()
+        self.assertEqual(ui.separator_text(output.get_size().columns), '─' * 132)
+
     def test_file_requests_and_input_height(self):
         request = ui.file_request('commit', template=True)
         self.assertEqual((request.template, request.source), ('commit', 'commit.md'))
@@ -91,6 +102,59 @@ class QueueTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_f4_displays_latest_log_without_resuming_work(self):
+        from prompt_toolkit.application import Application, create_app_session
+        from prompt_toolkit.data_structures import Size
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+
+        class TerminalOutput(DummyOutput):
+            def get_size(self):
+                return Size(rows=12, columns=80)
+
+        apps = []
+        calls = []
+        started, release = asyncio.Event(), asyncio.Event()
+
+        def make_app(*args, **kwargs):
+            app = Application(*args, **kwargs)
+            apps.append(app)
+            return app
+
+        async def fake_run(controller, request):
+            calls.append(request.prompt)
+            print(''.join(f'log line {i:03d}\n' for i in range(50)), flush=True)
+            started.set()
+            await release.wait()
+            return True
+
+        def screen_text(app):
+            screen = app.renderer.last_rendered_screen
+            return '\n'.join(''.join(screen.data_buffer[y][x].char for x in range(80)) for y in range(12))
+
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=TerminalOutput()):
+            with patch.object(ui, 'Application', side_effect=make_app), patch.object(ui.Controller, 'run_request', fake_run):
+                task = asyncio.create_task(ui.main(router.load_config(), args()))
+                try:
+                    pipe.send_text('start\r')
+                    await asyncio.wait_for(started.wait(), 3)
+                    await asyncio.sleep(.3)
+                    pipe.send_text('\x1b[5~\x1b[5~')  # Page Up twice
+                    await asyncio.sleep(.3)
+                    self.assertNotIn('log line 049', screen_text(apps[0]))
+                    pipe.send_text('/help\r')
+                    await asyncio.sleep(.3)
+                    pipe.send_text('\x1bOS')  # F4
+                    await asyncio.sleep(.3)
+                    self.assertIn('log line 049', screen_text(apps[0]))
+                    self.assertNotIn('도움말 · ESC 닫기', screen_text(apps[0]))
+                    self.assertTrue(apps[0].layout.current_buffer.text == '')
+                    self.assertEqual(calls, ['start'])
+                finally:
+                    release.set()
+                    apps[0].exit()
+                    await asyncio.wait_for(task, 5)
+
     async def test_mouse_drag_in_entry_copies_selected_text(self):
         from prompt_toolkit.application import Application, create_app_session
         from prompt_toolkit.data_structures import Size
@@ -560,5 +624,18 @@ class LogNavigationTests(unittest.TestCase):
         self.assertTrue(nav.follow)
         self.assertEqual(nav.unread, 0)
         self.assertEqual(log.cursor_position, len(log.text))
+
+    def test_latest_clears_selection_and_follows_new_output(self):
+        from prompt_toolkit.buffer import Buffer
+        log = Buffer()
+        nav = ui.LogNavigation(log)
+        nav.append('old\n')
+        log.cursor_position = 0
+        log.start_selection()
+        nav.latest()
+        nav.append('new\n')
+        self.assertIsNone(log.selection_state)
+        self.assertEqual(log.cursor_position, len(log.text))
+        self.assertTrue(nav.follow)
 
 if __name__ == '__main__': unittest.main()
