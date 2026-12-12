@@ -186,21 +186,29 @@ AMBIGUOUS = re.compile(
 )
 FINAL_REQUEST = re.compile(r'(?:해|남겨|만들어|바꿔|알려)\s*(?:줘|줘요|주세요|주십시오)[.!?\s]*$')
 ADVANCED_REQUEST = re.compile(
-    r'^\s*고급\s*(?:연구\s*)?보고서(?:를|만)?\s*(?:작성|생성)'
-    r'(?:\s*해\s*(?:줘요?|주세요|주십시오)|하고|해주고|해주시고)(?=\s|[.,!?]|$)'
+    r'^\s*(?P<context>(?:(?:이번에는|이제|먼저)\s+)?'
+    r'(?:[^.!?\n"`“”‘’「」<>]+?(?:바탕으로|기반으로|토대로|참고해서)\s+)?)'
+    r'고급\s*(?:연구\s*)?보고서(?:를|만)?\s*(?:PDF(?:\s*형식)?로\s*)?'
+    r'(?:작성|생성)(?:\s*해\s*(?:줘요?|주세요|주십시오)|\s*부탁(?:합니다|드립니다)|'
+    r'하고|해주고|해주시고)(?=\s|[.,!?]|$)',
+    re.I,
 )
 COMMIT_REQUEST = re.compile(r'^(?:git\s+)?커밋(?:을)?\s*(?:남겨|해)', re.I)
 
 
 def advanced_request(prompt):
-    text = extract_routing_text(prompt)
-    match = ADVANCED_REQUEST.match(text)
-    if not match:
-        return False
-    # Later restrictions still apply to execution. Reject a conditional clause
-    # before its separator, rather than treating the restrictions as tasks.
-    tail = re.split(r'[.!?\n]|\b(?:그리고|그다음|그 다음|이후에?|그 후에?)\b', text[match.end():], maxsplit=1)[0]
-    return not AMBIGUOUS.search(tail)
+    for line in extract_routing_text(prompt).splitlines():
+        if re.match(r'^\s*(?:[#>]|[-*+]\s|\d+[.)]\s)', line):
+            continue
+        match = ADVANCED_REQUEST.match(line)
+        if not match or AMBIGUOUS.search(match['context']):
+            continue
+        # Restrictions in later sentences remain in the execution prompt.
+        tail = re.split(r'[.!?]|\b(?:그리고|그다음|그 다음|이후에?|그 후에?)\b',
+                        line[match.end():], maxsplit=1)[0]
+        if not AMBIGUOUS.search(tail):
+            return True
+    return False
 
 
 def explicit_profile(text, config, *, advanced=False):
@@ -311,6 +319,11 @@ def record_routing(run_id, source, raw_count, merged_count, tasks, reason, templ
 
 def select_tasks(prompt, config, template, args, run_id):
     settings = config.get('planner', {})
+    explicit_advanced = template is None and advanced_request(prompt)
+    if (not args.profile and (template == ADVANCED_TEMPLATE or explicit_advanced)
+            and 'advanced' not in config['profiles']):
+        raise SystemExit('고급 보고서에 필요한 advanced 프로필이 설정되어 있지 않습니다.')
+
     def finish(tasks, source, raw=None, merged=None, reason='', elapsed=None):
         if template != ADVANCED_TEMPLATE and advanced_request(prompt):
             for task in tasks:
@@ -321,7 +334,7 @@ def select_tasks(prompt, config, template, args, run_id):
             record_routing(run_id, source, raw, merged, tasks, reason, template, elapsed,
                            request_type=getattr(args, 'request_type', None) or ('file' if getattr(args, 'file', None) and not template else None))
         return tasks
-    if not args.profile and not template and 'advanced' in config['profiles'] and advanced_request(prompt):
+    if not args.profile and explicit_advanced:
         return finish(plan_tasks(prompt, config, single=args.single), 'explicit', reason='advanced_report')
     if (args.no_planner or args.profile or template or args.single
             or not settings.get('enabled', False)):

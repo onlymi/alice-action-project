@@ -19,6 +19,40 @@ def args(**kwargs):
 
 
 class QueueTests(unittest.TestCase):
+    def test_contextual_advanced_report_bypasses_qwen_and_preserves_argv(self):
+        config = router.load_config()
+        prompt = ('# Advanced Research Report\n\n'
+                  '현재까지 진행한 전체 연구 및 실험 결과를 바탕으로 고급 연구 보고서를 PDF로 작성해줘.')
+        profile = config['profiles']['advanced']
+        with patch.object(router.task_planner, 'plan', return_value=[
+            {'profile': 'standard', 'prompt': '보고서를 작성해줘.'},
+        ]) as planner:
+            task, = router.select_tasks(prompt, config, None, args(dry_run=True), 'test')
+            planner.assert_not_called()
+            self.assertEqual(task.profile, 'advanced')
+            self.assertIn('[고급 보고서 작성 지침]', task.prompt)
+            for session, new in [(None, True), (None, False), ('existing', False)]:
+                manual, = router.select_tasks(prompt, config, None, args(
+                    dry_run=True, profile='advanced', session=session, new=new), 'test')
+                for selected in (task, manual):
+                    interactive = args(session=session, new=new)
+                    for command in (router.exec_command(selected, config, session, new=new),
+                                    router.interactive_command(selected, config, interactive)):
+                        self.assertEqual(command[command.index('-m') + 1], profile['model'])
+                        self.assertIn(f'model_reasoning_effort={json.dumps(profile["effort"])}', command)
+                        if session:
+                            self.assertIn(session, command)
+            for ordinary in ('연구 보고서를 PDF로 작성해줘.',
+                             '> 고급 연구 보고서를 PDF로 작성해줘.\n일반 보고서로 작성해줘.',
+                             '필요하면 이를 바탕으로 고급 연구 보고서를 PDF로 작성해줘.'):
+                result, = router.select_tasks(ordinary, config, None, args(dry_run=True), 'test')
+                self.assertEqual(result.profile, 'standard')
+            self.assertEqual(planner.call_count, 3)
+            del config['profiles']['advanced']
+            with self.assertRaisesRegex(SystemExit, 'advanced 프로필'):
+                router.select_tasks(prompt, config, None, args(dry_run=True), 'test')
+            self.assertEqual(planner.call_count, 3)
+
     def test_advanced_routing_and_template(self):
         config = router.load_config()
         def route(prompt, **kwargs):
@@ -583,6 +617,8 @@ class AutoSessionTests(unittest.IsolatedAsyncioTestCase):
              'No previous sessions found.', ui.Status.APPROVAL_ERROR),
             ({'type': 'error', 'message': "You've hit your usage limit."}, '',
              ui.Status.USAGE_LIMIT),
+            ({'type': 'error', 'message': "The 'gpt-6.3-astra' model is not supported."}, '',
+             ui.Status.MODEL_ERROR),
         ):
             c = ui.Controller(router.load_config(), args(new=False))
             script = (

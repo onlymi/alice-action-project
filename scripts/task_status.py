@@ -10,12 +10,13 @@ class Status(str, Enum):
     CODEX_ERROR = 'CODEX ERROR'
     APPROVAL_ERROR = 'APPROVAL ERROR'
     USAGE_LIMIT = 'USAGE LIMIT'
+    MODEL_ERROR = 'MODEL ERROR'
     BLOCKED = 'BLOCKED'
     PARTIAL = 'PARTIAL'
     UNVERIFIED = 'UNVERIFIED'
     CANCELLED = 'CANCELLED'
 
-COLORS = dict(zip(Status, ('#4ade80','#a3e635','#facc15','#fb923c','#f87171','#e879f9','#38bdf8','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
+COLORS = dict(zip(Status, ('#4ade80','#a3e635','#facc15','#fb923c','#f87171','#e879f9','#38bdf8','#f472b6','#c084fc','#fbbf24','#94a3b8','#9ca3af')))
 MARKERS = {'CX_TASK_STATUS: '+s.value.replace(' ', '_'): s for s in (Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS, Status.CODE_ERROR, Status.BLOCKED, Status.PARTIAL, Status.UNVERIFIED)}
 SUCCESS_STATUSES = frozenset((Status.SUCCESS, Status.SUCCESS_WITH_WARNINGS))
 
@@ -34,6 +35,13 @@ def diagnostic_status(message: str) -> Status | None:
         message, re.I,
     ):
         return Status.USAGE_LIMIT
+    if re.search(
+        r'\b(?:model_not_found|unsupported_model|model_not_supported|unknown model|unsupported model)\b'
+        r'|\bmodel\b[^\n]*?\b(?:does not exist|not found|not supported|not available)\b'
+        r'|\b(?:do not|don.t) have access to (?:this|the) model\b',
+        message, re.I,
+    ):
+        return Status.MODEL_ERROR
     return None
 
 
