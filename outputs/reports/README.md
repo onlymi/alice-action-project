@@ -6,6 +6,7 @@
 
 | 생성 폴더 | 유형 | 데이터 · 실험 범위 | 보고서와 주요 내용 |
 |---|---|---|---|
+| `2026-12-12_20-27-21` | 주제별 비교 | data2 · 무증강과 Smooth Noise ×3 | [무증강·증강 비교](2026-12-12_20-27-21/data2_augmentation_comparison.md) · Development 5-fold OOF 성능과 Fold별 결과 비교 |
 | `2026-12-10_22-14-01` | **전체 종합** | data1·data2·통합 · 11.22~12.08 | [전체 실험 종합](2026-12-10_22-14-01/alice_experiment_complete_history.pdf) · 초기 비교부터 증강·중첩 CV·통합 실험까지. 대표 평가 608건, 산점도·시계열·영상 프레임·혼동행렬 |
 | `2026-12-06_14-47-26` | 데이터셋별 | data2 · 12.06 14:41~14:43 | [data2 Development CV](2026-12-06_14-47-26/alice_data2_experiment_report_20261206.pdf) · Extra Trees와 RBF SVM 비교, 클래스별 탐지와 혼동행렬 |
 | `2026-12-02_19-53-34` | 기간별 후속 | data1 · 12.02, 증강은 20:08까지 | [네 가지 후보와 증강 후속](2026-12-02_19-53-34/alice_four_candidate_followup_20261202.pdf) · 경로 효율·추종 오차 기울기·손가락 진행도 분산·손바닥 기울기 범위, Smooth/Jittering, 이전 고정 Test 1건 보완 |
