@@ -12,7 +12,7 @@ from ..opening.events import detect_opening, calculate_opening_progress, resolve
 PHASE_FEATURES = {
     "approach_tracking_error_std", "grasp_lift_thumb_finger_gap_mean",
     "lift_hand_closure_slope", "post_release_palm_angular_speed_max",
-    "transport_palm_y_velocity_mean",
+    "transport_palm_y_velocity_mean", "grasp_max_hand_closure",
 }
 HAND_SUFFIXES = ("hand_index", "hand_middle", "hand_pinky", "hand_ring", "hand_thumb_y", "hand_thumb_p")
 
@@ -30,7 +30,7 @@ def post_release_angular_speed(times, rotations, start, end):
     return float(speed[active].max())
 
 
-def phase_features(path, config, names):
+def phase_features(path, config, names, opening_start=None):
     if config.position_unit != "rad":
         raise ValueError("단계별 FK 특징은 position_unit=rad가 필요합니다.")
     measured = replace(config, opening_reference_mode="fixed", finger_joint_suffixes=HAND_SUFFIXES,
@@ -65,6 +65,16 @@ def phase_features(path, config, names):
         phases = estimate_phases(palm, closure, times)
     result = {}
     for name in names:
+        if name == "grasp_max_hand_closure":
+            grasp = np.flatnonzero(phases == "grasp")
+            if not grasp.size:
+                raise ValueError("파지 중 최대 닫힘: 파지 시작을 검출하지 못했습니다.")
+            end = times[-1] if opening_start is None else opening_start
+            mask = (np.arange(len(times)) >= grasp[0]) & (times < end)
+            if not mask.any():
+                raise ValueError("파지 중 최대 닫힘: 파지 시작부터 개방 시작까지 관측 구간이 없습니다.")
+            result[name] = float(closure[mask].max())
+            continue
         if name == "post_release_palm_angular_speed_max":
             low, high = closure.min(), closure.max()
             closed_seen = np.maximum.accumulate(closure >= low + .55 * (high - low))

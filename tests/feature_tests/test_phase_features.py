@@ -12,6 +12,26 @@ from features.motion.phases import _smooth, estimate_phases
 
 
 class PhaseFeatureAuditTest(unittest.TestCase):
+    def test_grasp_max_hand_closure_uses_six_joints_until_opening(self):
+        config = FeatureConfig(position_unit='rad', source='state')
+        times = np.arange(6, dtype=float)
+        hand = np.zeros((6, len(HAND_SUFFIXES)))
+        hand[1] = .4
+        hand[2] = .7
+        hand[3] = .9
+        hand[4] = 1.2  # opening starts here and must be excluded
+        hand[5] = 1.5
+        def get_positions(columns):
+            return hand if len(columns) == len(HAND_SUFFIXES) else np.zeros((6, 7))
+        episode = SimpleNamespace(timestamps=times, get_positions=get_positions)
+        transforms = np.tile(np.eye(4), (6, 1, 1))
+        phases = np.array(['approach', 'grasp', 'grasp', 'lift', 'lift', 'place'])
+        with patch('features.motion.phase_features.load_episode', return_value=episode), \
+             patch('features.motion.phase_features.forward_transforms', return_value=transforms), \
+             patch('features.motion.phase_features.estimate_phases', return_value=phases):
+            result = phase_features(Path('unused.csv'), config, ('grasp_max_hand_closure',), opening_start=4.)
+        self.assertAlmostEqual(result['grasp_max_hand_closure'], .9)
+
     def test_smoothing_preserves_constant_endpoints(self):
         np.testing.assert_allclose(_smooth(np.ones(30)), 1)
         # Constant closure must take the low-signal branch rather than invent a grasp.

@@ -181,7 +181,7 @@ def _extract_single_source(
             ))
         phase_names = tuple(name for name in names if name in PHASE_FEATURES)
         if phase_names:
-            features.update(phase_features(path, velocity_config, phase_names))
+            features.update(phase_features(path, velocity_config, phase_names, start_time))
         extra_names = tuple(name for name in names if name not in features)
         if extra_names:
             features.update(extended_features(

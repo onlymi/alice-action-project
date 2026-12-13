@@ -61,6 +61,25 @@ class TimeBasedPhaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'timestamp'):
             resolve_opening_config(c,q)
 
+    def test_episode_reference_uses_explicit_manual_fallback_for_unobserved_thumb(self):
+        t = np.arange(0.,6.,.1)
+        index = np.where(t < 2, 0., np.where(t < 4, 1., .2))
+        thumb = np.full_like(t, -.002)
+        q = np.column_stack([index, thumb])
+        c = self.config(
+            finger_joint_suffixes=('hand_index','hand_thumb_p'),
+            closed_at_upper={'hand_index':True,'hand_thumb_p':False},
+            closed_positions={'hand_index':1.,'hand_thumb_p':-.0043667},
+            open_positions={'hand_index':0.,'hand_thumb_p':.0001667},
+            opening_reference_mode='episode_tail', opening_reference_tail_seconds=.5,
+            opening_reference_closed_quantile=.9,
+            opening_reference_fallback_suffixes=('hand_thumb_p',),
+        )
+        resolved = resolve_opening_config(c,q,t)
+        self.assertEqual(resolved.closed_positions['hand_thumb_p'],-.0043667)
+        self.assertEqual(resolved.open_positions['hand_thumb_p'],.0001667)
+        self.assertEqual(resolved.closed_positions['hand_index'],1.)
+
     def test_last_event_requires_another_observed_closure(self):
         t = np.arange(0.,8.,.1)
         q = np.where((t<1)|((t>=3)&(t<4)),1.,0.)[:,None]

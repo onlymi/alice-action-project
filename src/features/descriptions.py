@@ -4,7 +4,7 @@ from .inputs import split_motion_feature_name
 
 
 def describe_feature(name, config):
-    phase_descriptions = {'approach_tracking_error_std': '접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad', 'grasp_lift_thumb_finger_gap_mean': '잡기·들기에서 (엄지 2관절 절댓값 평균) − (네 손가락 절댓값 평균)의 샘플 평균. 차이의 부호 유지, 엄지 평균이 작으면 음수, rad', 'lift_hand_closure_slope': '들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s', 'post_release_palm_angular_speed_max': '닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s', 'transport_palm_y_velocity_mean': 'carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s'}
+    phase_descriptions = {'approach_tracking_error_std': '접근 단계 팔 7관절 action-state L2 오차의 표준편차, rad', 'grasp_lift_thumb_finger_gap_mean': '잡기·들기에서 (엄지 2관절 절댓값 평균) − (네 손가락 절댓값 평균)의 샘플 평균. 차이의 부호 유지, 엄지 평균이 작으면 음수, rad', 'lift_hand_closure_slope': '들기 단계 여섯 손가락 관절 절댓값 평균의 시간 회귀 기울기, rad/s', 'post_release_palm_angular_speed_max': '닫힘 기반 release 후 손바닥 회전 각속력 최대, rad/s', 'transport_palm_y_velocity_mean': 'carry_right 단계 몸통 기준 손바닥 Y 속도의 평균, m/s', 'grasp_max_hand_closure': '검지·중지·약지·소지·엄지 회전·엄지 굽힘 절댓값 평균의 파지 시작부터 개방 시작 전까지 최댓값, rad'}
     if config.get('phase_segmentation_mode') == 'time_based':
         phase_descriptions['post_release_palm_angular_speed_max'] = '선택한 공통 개방 완료 후 설정 구간의 손바닥 최단 회전 각속력 최대, rad/s'
         phase_descriptions['transport_palm_y_velocity_mean'] = '초 기반 잡기 유지 종료부터 선택 개방 시작 전까지 몸통 기준 손바닥 Y 속도의 샘플 평균, m/s. 들기·수평 이송·개방 전 하강 포함'

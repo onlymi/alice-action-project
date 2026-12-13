@@ -36,13 +36,17 @@ def resolve_opening_config(config, finger_positions, timestamps=None):
         raise ValueError("종료 자세 보정 구간 전체가 에피소드 안에 있어야 합니다.")
     # 종료 전 고정 구간에서 실제 관측된 값만 사용합니다.
     end_positions = np.median(values[times >= times[-1]-tail], axis=0)
-    closed, opened = dict(config.closed_positions), dict(config.open_positions)
+    manual_closed, manual_opened = dict(config.closed_positions), dict(config.open_positions)
+    closed, opened = dict(manual_closed), dict(manual_opened)
     for i, suffix in enumerate(config.finger_joint_suffixes):
         upper = config.closed_at_upper[suffix]
         closed[suffix] = float(np.quantile(values[:, i], quantile if upper else 1-quantile))
         opened[suffix] = float(end_positions[i])
         span = closed[suffix]-opened[suffix] if upper else opened[suffix]-closed[suffix]
         if span <= 1e-6:
+            if suffix in config.opening_reference_fallback_suffixes:
+                closed[suffix], opened[suffix] = manual_closed[suffix], manual_opened[suffix]
+                continue
             raise ValueError(f"{suffix}: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.")
     return replace(config, opening_reference_mode="fixed", closed_positions=closed, open_positions=opened)
 

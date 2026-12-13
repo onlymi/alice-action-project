@@ -49,6 +49,7 @@ class FeatureConfig:
     opening_reference_mode: Literal["fixed", "episode_tail"] = "fixed"
     opening_reference_tail_seconds: float | None = None
     opening_reference_closed_quantile: float | None = None
+    opening_reference_fallback_suffixes: tuple[str, ...] = ()
     opening_event_selection: Literal["first", "last"] = "first"
 
     # 기존 단계 추정은 보존하고 저주기 입력은 실제 초 기반 방식을 선택합니다.
@@ -124,6 +125,16 @@ class FeatureConfig:
                 raise ValueError("episode_tail는 manual 보정에서만 사용할 수 있습니다.")
             if any(s not in self.closed_at_upper for s in self.finger_joint_suffixes):
                 raise ValueError("episode_tail는 모든 검출 손가락의 closed_at_upper 방향이 필요합니다.")
+        if (len(set(self.opening_reference_fallback_suffixes)) != len(self.opening_reference_fallback_suffixes)
+                or set(self.opening_reference_fallback_suffixes) - set(self.finger_joint_suffixes)):
+            raise ValueError("opening_reference_fallback_suffixes는 중복 없이 검출 손가락에서 선택하세요.")
+        for suffix in self.opening_reference_fallback_suffixes:
+            if suffix not in self.closed_at_upper or suffix not in self.closed_positions or suffix not in self.open_positions:
+                raise ValueError(f"{suffix}: episode_tail fallback에는 닫힘 방향과 수동 기준값이 필요합니다.")
+            closed, opened = self.closed_positions[suffix], self.open_positions[suffix]
+            span = closed-opened if self.closed_at_upper[suffix] else opened-closed
+            if not math.isfinite(closed) or not math.isfinite(opened) or span <= 1e-6:
+                raise ValueError(f"{suffix}: episode_tail fallback 수동 기준값의 방향·범위를 확인하세요.")
         if self.phase_segmentation_mode not in ("legacy_samples", "time_based"):
             raise ValueError("phase_segmentation_mode는 legacy_samples 또는 time_based여야 합니다.")
         for key in ("phase_smoothing_seconds", "phase_grasp_hold_seconds", "phase_transition_hold_seconds"):
