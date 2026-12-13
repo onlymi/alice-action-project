@@ -7,6 +7,7 @@ name = "alice_action_project"
 version = "0.1.0"
 description = "Episode-level dataset splitting and robot action success classification"
 requires-python = ">=3.12"
+
 # Runtime and transitive pins match requirements.txt.
 dependencies = [
     "numpy==2.5.5",
@@ -28,6 +29,10 @@ dependencies = [
     "python-dateutil==4.0.0",
     "tzdata==2026.6",
     "wittgenstein==0.3.5",
+
+    # Interactive Codex router
+    "prompt_toolkit==3.0.53",
+    "wcwidth==0.9.6",
 ]
 
 [project.scripts]
@@ -36,8 +41,9 @@ alice-scatter = "visualization.scatter:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
 [tool.pyright]
-include = ["src"]
-extraPaths = ["src"]
+include = ["src", "scripts", "tests"]
+extraPaths = ["src", "scripts"]
 venvPath = "."
 venv = ".venv"

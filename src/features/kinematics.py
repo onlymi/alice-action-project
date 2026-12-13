@@ -214,3 +214,28 @@ def sample_window(timestamps: NDArray, positions: NDArray,
     end_time = min(float(times[-1]), end_time)
     selected = np.r_[start_time, times[(times > start_time) & (times < end_time)], end_time]
     return selected, np.column_stack([np.interp(selected, times, column) for column in values.T])
+
+
+def window_segments(times, positions, start, end):
+    """관찰 구간과 겹치는 구간의 속도와 겹침 시간을 반환합니다."""
+    times, positions = validate_time_positions(times, positions)
+    if not np.isfinite([start, end]).all() or end <= start:
+        raise ValueError("관찰 구간은 유한하고 길이가 양수여야 합니다.")
+    if start < times[0] - 1e-9 or end > times[-1] + 1e-9:
+        raise ValueError("요청한 관찰 구간 전체가 에피소드 안에 있어야 합니다.")
+    weights = np.maximum(0, np.minimum(times[1:], end) - np.maximum(times[:-1], start))
+    active = weights > 0
+    if not active.any():
+        raise ValueError("관찰 구간에 시간 간격이 없습니다.")
+    return calculate_joint_velocity(times, positions)[active], weights[active]
+
+
+def absolute_acceleration(times, positions, start, end):
+    """관찰 구간에 완전히 포함된 기록 간격의 중점 속도를 차분합니다."""
+    inside = (times[:-1] >= start - 1e-9) & (times[1:] <= end + 1e-9)
+    midpoint = ((times[:-1] + times[1:]) / 2)[inside]
+    if len(midpoint) < 2:
+        raise ValueError("가속도 계산에는 관찰 구간 안에 온전한 시간 간격이 2개 이상 필요합니다.")
+    velocity = calculate_joint_velocity(times, positions)[inside]
+    dt = np.diff(midpoint)
+    return np.abs(np.diff(velocity, axis=0) / dt[:, None]), dt

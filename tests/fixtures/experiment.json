@@ -1,0 +1,4 @@
+{
+  "model": {"name": "lda", "parameters": {}},
+  "feature_names": ["post_opening_arm_speed"]
+}

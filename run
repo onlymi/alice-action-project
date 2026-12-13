@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    echo "사용법: ./run {default|combined|data1|data2} {cv|batch-cv|nested-cv|test|saved-test} [옵션]"
+}
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+esac
+
+case "${2:-}" in
+    cv|batch-cv|nested-cv|test|saved-test) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+. "$root/scripts/run_profile.sh"
+run_profile training "$@"

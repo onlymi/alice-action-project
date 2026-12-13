@@ -6,20 +6,21 @@
 
 프로젝트 루트에서 기존 가상환경을 사용합니다. 원본은 데이터셋별로 보관하며, 설정·분할·결과도 서로 분리합니다.
 
-| 항목 | data1 | data2 |
-|---|---|---|
-| 원본 | `data/raw/data1/` | `data/raw/data2/` |
-| 개인 설정 | `experiment.local.json` | `experiment.data2.local.json` |
-| 공유 템플릿 | `experiment.example.json` | `experiment.data2.example.json` |
-| 분할 목록 | `data/splits/` | `data/splits_data2/` |
-| 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` |
-| Development / Test | 40 / 8 | 35 / 8 |
-| 5-fold Train / Valid | 32 / 8 | 28 / 7 |
+| 항목 | data1 | data2 | 통합 |
+|---|---|---|---|
+| 실험 입력 | `data/raw/data1_sim/` | `data/raw/data2/` | `data/raw/combine/` |
+| 개인 설정 | `experiment.data1.local.json` | `experiment.data2.local.json` | `experiment.local.json` |
+| 공유 템플릿 | `experiment.data1.example.json` | `experiment.data2.example.json` | `experiment.example.json` |
+| 분할 목록 | `data/splits_data1_sim/` | `data/splits_data2/` | `data/splits_combined/` |
+| 결과 루트 | `outputs/data1/baseline/` | `outputs/data2/baseline/` | `outputs/combined_data/baseline/` |
+| Development / Test | 40 / 8 | 35 / 8 | 75 / 16 |
+| 5-fold Train / Valid | 32 / 8 | 28 / 7 | 60 / 15 |
 
 개인 파일이 없는 환경에서만 템플릿을 복사합니다. 기존 파일은 덮어쓰지 않습니다.
 
 ```bash
 cp -n experiment.example.json experiment.local.json
+cp -n experiment.data1.example.json experiment.data1.local.json
 cp -n experiment.data2.example.json experiment.data2.local.json
 ```
 
@@ -29,11 +30,30 @@ cp -n experiment.data2.example.json experiment.data2.local.json
 
 ```bash
 export ALICE_EXPERIMENT_CONFIG=experiment.local.json
+# data1 단독 설정을 사용할 때
+export ALICE_EXPERIMENT_CONFIG=experiment.data1.local.json
 # data2를 사용할 때
 export ALICE_EXPERIMENT_CONFIG=experiment.data2.local.json
 ```
 
-파일은 자동 병합되지 않습니다. 환경변수에 지정한 파일 하나를 읽으며, 파일이 없으면 오류입니다. 설정을 편집하거나 환경변수를 바꾼 뒤 새 Python 프로세스를 실행하세요. `unset ALICE_EXPERIMENT_CONFIG`는 기본 data1 local 선택으로 돌아갑니다. [data2 준비 사항](data2_guide.md)을 확인한 뒤 새 데이터에 맞는 특징을 선택하세요.
+파일은 자동 병합되지 않습니다. 환경변수에 지정한 파일 하나를 읽으며, 파일이 없으면 오류입니다. 설정을 편집하거나 환경변수를 바꾼 뒤 새 Python 프로세스를 실행하세요. `unset ALICE_EXPERIMENT_CONFIG`는 기본 통합 local 선택으로 돌아갑니다. [data2 준비 사항](data2_guide.md)을 확인한 뒤 새 데이터에 맞는 특징을 선택하세요.
+
+data1 실험도 data2와 같은 CSV 열 이름을 사용하며, 변환본과 그 분할 목록을 읽습니다.
+
+프로젝트 루트에서 `./run <프로필> <실행 방식>`으로도 실행할 수 있습니다.
+`default`는 `experiment.local.json`을 읽고, `combined`, `data1`, `data2`는
+각각 `experiment.<프로필>.local.json`을 읽습니다.
+
+```bash
+./run data2 cv
+./run combined batch-cv
+./run combined nested-cv
+./run combined test
+./run combined saved-test --model-file /path/to/model.joblib
+```
+
+`cv`는 Development 교차검증, `test`는 새 모델로 고정 Test 평가,
+`saved-test`는 이미 저장한 모델로 Test 평가를 실행합니다. 기존 옵션은 뒤에 그대로 붙입니다.
 
 ## 2. 입력과 계산 기준 설정
 
@@ -241,6 +261,17 @@ Fold 모델을 고르거나 합치지 않습니다. 이 명령은 현재 증강�
 
 자신이 생성한 신뢰하는 joblib을 사용합니다. 저장된 특징 순서·FeatureConfig·scaler·모델로 예측하며, 기본 Test는 선택 데이터셋의 `split_dir/test.csv`입니다. 다른 목록은 `--test-manifest`로 지정합니다. 클래스별 Test 개수는 해당 데이터셋 설정을 따르고, 학습 manifest가 있으면 평가 목록과 중복도 확인합니다.
 
+결과 폴더의 `evaluation_config.json`을 열면 실행 모드(`protocol`), 평가 분할
+(`evaluation_split`), 모델 출처(`model_source`), 실제 목록 파일(`manifest_path`)을 확인할 수 있습니다.
+
+| 실행 | 결과 폴더 | 평가 분할 | 모델 출처 |
+|---|---|---|---|
+| `cv` | `cv_실행시각/` | `development_oof` | `fold_refit` · Fold마다 새로 학습 |
+| `nested-cv` | `nested_cv/실행시각/` | `development_oof` · 바깥 Fold | `outer_fold_refit` · 안쪽에서 선택하고 바깥 Train으로 학습 |
+| `test` | `test_실행시각/` | `fixed_test` | `development_refit` · 현재 설정으로 Development 전체 학습 |
+| `saved-test` | 모델 옆 `saved_test_실행시각/` | `fixed_test` 또는 별도 목록 사용 시 `provided_test` | `saved_model` · 기존 `model.joblib` 사용 |
+
+배치 CV는 각 후보 폴더에 일반 CV와 같은 평가 정보를 기록합니다.
 모델 옆 `saved_test_실행시각/`에 `test_metrics.csv`, `test_predictions.csv`, `test_features.csv`, `evaluation_config.json`을 저장하며 원본 모델 SHA-256도 기록합니다. data2를 평가할 때는 data2 환경변수를 선택하고 data2에서 학습한 모델을 지정하세요.
 
 이미 본 Test 결과를 기준으로 특징·파라미터를 고른 뒤 같은 Test 점수를 독립 최종 성능으로 보고하지 않습니다. 개선 비교는 Development에서 진행하고, 추가 독립 데이터가 없다면 기존 Test 결과와 후속 CV를 구분해 기록합니다. 결과 PDF는 `outputs/reports/날짜_시간/`에 보관합니다.

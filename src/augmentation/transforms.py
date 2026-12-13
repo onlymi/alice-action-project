@@ -1,6 +1,8 @@
 """부드러운 잡음 또는 프레임 독립 잡음. 관절별 action/state에는 동일 변형."""
 import numpy as np
 
+from .time_warp import warp_frame
+
 def smooth_noise(times, joints, config, rng):
     times = np.asarray(times, dtype=float)
     if len(times) < 2 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0):
@@ -21,7 +23,9 @@ def jitter_noise(times, joints, config, rng):
     return rng.uniform(-config.amplitude_rad, config.amplitude_rad, (len(times), joints))
 
 
-def augment_frame(frame, feature_config, config, rng):
+def augment_frame(frame, feature_config, config, rng, used_plans=None):
+    if config.method == 'local_time_warp':
+        return warp_frame(frame, feature_config, config, rng, used_plans)
     if feature_config.position_unit != 'rad':
         raise ValueError('관절 잡음 증강은 position_unit=rad 데이터에만 적용합니다.')
     result = frame.copy()
@@ -31,13 +35,19 @@ def augment_frame(frame, feature_config, config, rng):
     if config.include_fingers:
         suffixes += feature_config.finger_joint_suffixes
     noise_function = jitter_noise if config.method == "jittering" else smooth_noise
-    noise = noise_function(frame[feature_config.timestamp_column].to_numpy() *
-                         feature_config.timestamp_scale_to_seconds, len(suffixes), config, rng)
+    timestamp = feature_config.timestamp_column
+    if timestamp not in frame:
+        raise ValueError(f'증강에 필요한 시간 컬럼이 없습니다: {timestamp}')
+    times = frame[timestamp].to_numpy(dtype=float) * feature_config.timestamp_scale_to_seconds
+    noise = noise_function(times, len(suffixes), config, rng)
     for j, suffix in enumerate(suffixes):
         for source in ('action', 'state'):
             canonical = f'{source}.{feature_config.side}_{suffix}'
             column = feature_config.column_mapping.get(canonical, canonical)
             if column not in result:
                 raise ValueError(f'증강에 필요한 컬럼이 없습니다: {column}')
-            result[column] = frame[column].to_numpy() + noise[:, j]
+            values = frame[column].to_numpy(dtype=float)
+            if not np.isfinite(values).all():
+                raise ValueError(f'증강 관절값에 NaN 또는 무한대가 있습니다: {column}')
+            result[column] = values + noise[:, j]
     return result

@@ -9,14 +9,18 @@ data/
 │   │   ├── fail/       # episode_000001.csv 등
 │   │   ├── success/
 │   │   └── video/      # 기존 영상 파일 배치 유지
-│   └── data2/
+│   ├── data1_sim/      # data1 실험에 사용하는 공통 열 형식 CSV
+│   ├── data2/
 │       ├── fail/
 │       ├── success/    # episode_000003.csv 등
 │       └── video/
 │           ├── fail/
 │           └── success/
-├── splits/             # data1 분할 목록
-└── splits_data2/       # data2 분할 목록
+│   └── combine/        # 소스 이름을 붙인 통합 CSV 복사본
+├── splits_data1/       # data1 분할 목록
+├── splits_data1_sim/   # sim 컬럼 형식으로 변환한 data1 분할 목록
+├── splits_data2/       # data2 분할 목록
+└── splits_combined/    # data1 변환본과 data2의 통합 분할 목록
 ```
 
 - data1: CSV 48개·영상 48개. Development 40개, Test 8개.
@@ -48,12 +52,13 @@ data2의 컬럼 이름과 순서로 재배치한 CSV가 있습니다. 왼손·�
 
 ```bash
 .venv/bin/python scripts/export_sim_format.py
-ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/train_baseline.py cv
+./run data1 cv
 ```
 
 변환은 기존 data1 분할의 구성 그대로 복사한 목록을 `data/splits_data1_sim/`에
-저장합니다. 변환본의 실험 결과는 `outputs/data1/data1_sim/baseline/`에 저장됩니다. 로컬 설정이
-없는 환경에서는 `experiment.data1_sim.example.json`을 복사해 모델·특징을 선택하세요.
+저장합니다. `data1` 프로필은 이 변환본을 사용하며, 실험 결과는
+`outputs/data1/baseline/`에 저장합니다. 로컬 설정이 없는 환경에서는
+`experiment.data1.example.json`을 `experiment.data1.local.json`에 복사해 모델과 특징을 선택하세요.
 변환본과 data2는 `column_mapping_file`로 같은 `config/sim_column_mapping.json`을
 읽습니다. 작업 손·개방 보정·실험 후보는 각 데이터셋의 JSON에서 관리합니다.
 
@@ -63,18 +68,22 @@ ALICE_EXPERIMENT_CONFIG=experiment.data1_sim.local.json .venv/bin/python src/tra
 Development의 75개 에피소드로 학습합니다. CV는 각 데이터셋의 같은 번호
 Fold를 합쳐 Train 60개 / Valid 15개로 비교합니다. 기존 단독 평가와
 같은 에피소드를 비교할 수 있도록 각 에피소드의 분할 소속을 보존합니다.
-통합 분할 목록은 `data/combined_splits/`에 저장됩니다.
+통합 분할 목록은 `data/splits_combined/`에 저장되며 입력은
+`data/raw/combine/{fail,success}/`의 `data1_episode_000001.csv`,
+`data2_episode_000011.csv` 형식 파일입니다. 통합 분할 스크립트는
+`splits_data1/`과 `splits_data2/`의 분할 소속을 읽어 복사본 경로로 연결합니다.
+data1 복사본의 컬럼 형식은 data1_sim 변환본과 같아야 합니다.
 
 ```bash
 .venv/bin/python scripts/prepare_combined_split.py
-cp -n experiment.combined.example.json experiment.combined.local.json
-ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py cv
-ALICE_EXPERIMENT_CONFIG=experiment.combined.local.json .venv/bin/python src/train_baseline.py test
+cp -n experiment.example.json experiment.local.json
+ALICE_EXPERIMENT_CONFIG=experiment.local.json .venv/bin/python src/train_baseline.py cv
+ALICE_EXPERIMENT_CONFIG=experiment.local.json .venv/bin/python src/train_baseline.py test
 ```
 
-통합 설정의 첫 비교는 RBF SVM과 양팔의 팔·손목 state 통계 56개를 사용합니다.
-data1 변환본과 data2에서 공통으로 읽을 수 있는 관절을 쓰며, 작업 손이나
-개방 기준 하나를 두 데이터셋에 공통으로 적용할 필요가 없습니다.
+기본 통합 설정은 RBF SVM과 에피소드별 작업 손의 팔·손목 state 통계 28개를 사용합니다.
+작업 손은 양손에서 검지·중지·약지·소지의 state 표준편차를 각각 계산하여 평균이 큰 쪽으로 정합니다.
+통계 입력 열에는 좌우 대신 `working`을 사용해 에피소드마다 손이 달라도 같은 순서로 학습합니다.
 결과는 `outputs/combined_data/baseline/`에 저장됩니다. Test 결과는 전체 지표와
 `test_metrics_by_dataset.csv`의 데이터셋별 지표를 함께 확인합니다.
 이미 실험 선택에 사용한 Test가 있다면 통합 결과도 기존 기준 비교용으로 해석합니다.

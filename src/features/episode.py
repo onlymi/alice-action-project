@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Sequence
 
@@ -8,6 +8,7 @@ import pandas as pd
 from .config import FeatureConfig
 from experiment.paths import resolve_episode_path
 from robot.joints import validate_joint_positions
+from working_hand import select_working_hand
 
 
 def read_joint_frame(path: Path, config: FeatureConfig) -> pd.DataFrame:
@@ -21,6 +22,18 @@ def read_joint_frame(path: Path, config: FeatureConfig) -> pd.DataFrame:
             raise ValueError(f'{path}: 컬럼 매핑이 기존 컬럼과 충돌합니다: {canonical}')
         rename[original] = canonical
     return df.rename(columns=rename)
+
+def resolve_episode_hand(path: Path, config: FeatureConfig, *, frame: pd.DataFrame | None = None) -> FeatureConfig:
+    """고정 손 설정을 보존하고 자동 설정은 원본 state에서 판정합니다."""
+    if config.hand != "auto":
+        return config
+    if frame is None:
+        frame = read_joint_frame(path, config)
+    try:
+        selection = select_working_hand(frame)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+    return replace(config, hand=selection.hand)
 
 
 @dataclass(frozen=True)

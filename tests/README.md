@@ -1,20 +1,34 @@
 # 테스트
 
-| 파일 | 역할 |
+| 패키지 | 검증 범위 |
 |---|---|
-| `test_pairwise_scatter.py` | 저장된 그룹의 특징 선택·순서, 모든 특징 쌍의 누락 없는 페이지 배치, 고정된 PDF·미리보기 파일 수를 검사합니다. |
-| `test_package_entrypoints.py` | 기존 실행 파일·패키지 명령·설치된 CLI의 호환성과 작업 디렉터리에 독립적인 프로젝트 경로를 검사합니다. |
-| `test_batch_cv.py` | 특징 그룹 × 모델 조합 실행, 실패 후 계속 실행 및 요약, 설정 복구, 통계 특징 대체, ν-SVM의 linear·RBF 커널 학습을 검사합니다. |
-| `test_extended_features.py` | 임시 CSV 합성 데이터로 추가 특징 계산과 오류 처리를 검사하는 unittest 테스트입니다. 일정 속도·단계 시간, 기존 호출 호환성, 선택한 특징만 계산하는 동작, 상태 컬럼 누락, 정지 기준 누락, 관찰 구간 부족, 개방 되돌림·손가락 완료 시차, 알 수 없는 특징 이름을 검사합니다. |
-| `test_robot_joints.py` | 문서와 URDF의 관절 수, 좌우 비대칭 범위, mimic·고정·연속 관절 처리, 전체 CSV 별칭, 단위·범위 검사, 끝점 기준과 CSV 로더 연결을 검사합니다. |
-| `test_models.py` | 일곱 모델의 학습·예측·저장 후 재로딩, 파라미터 설정, 정규화기 분리, 잘못된 설정, 새 모델 등록 및 결정트리·KNN 파라미터 적용, K-means의 Train 라벨 대응·동률·빈 군집·복제·예측 중 학습 상태 보존을 검사합니다. |
-| `README.md` | 테스트 구성과 실행 방법을 설명합니다. |
+| `feature_tests/` | 특징 계산과 입력 순서, 개방 경계·자동 단계, 손바닥과 엄지, 작업 손 선택 |
+| `augmentation_tests/` | 잡음 범위·재현성, 원본 보존, 증강 CSV와 재추출 특징, 원본에서 선택한 작업 손 유지 |
+| `training_tests/` | Fold Train 전용 전처리·증강, OOF 원본 여부, 중첩 CV 분할, 저장 모델의 Test 평가와 학습 데이터 중복 검사 |
+| `comparison_tests/` | 배치 후보 비교·오류 복구, OOF 변경 비교, 통계 특징 개수와 보고서의 계산 조건 |
+| `experiment_tests/` | 실험 설정 검사, 데이터 경로와 에피소드 식별자 |
+| `integration_tests/` | 합성 데이터의 분할부터 CV·고정 Test·저장 모델 평가까지, CLI 호환성 |
+| `model_tests/` | 분류기 등록·설정, 학습·예측·저장 후 재로딩, K-means 라벨 대응 |
+| `robot_tests/` | URDF 관절 사양, CSV 대응과 관절 범위 검사 |
+| `visualization_tests/` | 입력 선택, 산점도 페이지 구성, K-means 표시와 결과 파일 |
 
-프로젝트 루트에서 실행합니다.
+프로젝트 루트에서 전체를 실행합니다.
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-합성 데이터 테스트는 계산 동작을 검증하며 실제 데이터의 분류 성능을 평가하지 않습니다.
-`__pycache__/`는 Python이 자동 생성한 실행 캐시입니다.
+특정 패키지만 실행하려면 Python 모듈 경로를 지정합니다.
+
+```sh
+.venv/bin/python -m unittest discover -s tests/training_tests -t . -v
+.venv/bin/python -m unittest tests.feature_tests.test_working_hand -v
+```
+
+테스트 프로세스는 `fixtures/experiment.json`을 사용합니다. 명령별 설정을 검증하는 테스트는 임시 설정을 따로 지정합니다. 학습과 평가 로직을 검증할 때는 합성 데이터와 임시 결과 폴더를 사용합니다.
+
+정적 타입 검사는 프로젝트 루트에서 실행합니다. `pyproject.toml`이 `src/`, `scripts/`, `tests/`를 검사 대상으로 지정합니다.
+
+```sh
+npx --yes pyright@1.1.414
+```

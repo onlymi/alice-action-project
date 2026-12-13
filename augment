@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    echo "사용법: ./augment {default|combined|data1|data2} {smooth|jittering|local_time_warp} {--fold 번호|--development|--test}"
+}
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+esac
+
+if ! { [ "$#" -eq 4 ] && [ "$3" = "--fold" ]; } && ! { [ "$#" -eq 3 ] && { [ "$3" = "--development" ] || [ "$3" = "--test" ]; }; }; then
+    usage >&2
+    exit 2
+fi
+
+case "$2" in
+    smooth|jittering|local_time_warp) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+. "$root/scripts/run_profile.sh"
+run_profile augmentation.generate "$@"

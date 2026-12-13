@@ -1,8 +1,72 @@
 # alice-action-project
 
-소스는 역할별 패키지로 분리되어 있습니다. 새 학습 명령은 `.venv/bin/python -m training cv`이며 기존 `src/train_baseline.py` 명령도 유지합니다. [소스 구조와 실행 방법](src/README.md)을 참고하세요.
+## 실험 실행
 
-실험 설정은 **`experiment.local.json`**에서 변경합니다. 이 파일은 Git에서 제외되어 설정 변경마다 커밋할 필요가 없습니다. [로컬 실험 설정 사용법](docs/experiment_guide.md)을 참고하세요. 전체 문서는 [문서 안내](docs/README.md)에서 확인할 수 있습니다.
+프로젝트 루트에서 `./run <프로필> <실행 방식>`을 사용합니다. 기존
+`src/train_baseline.py` 명령과 옵션도 사용할 수 있습니다.
+
+| 프로필 | 로컬 설정 | 입력 CSV |
+|---|---|---|
+| `default` | `experiment.local.json` | 기본 통합 설정 |
+| `data1` | `experiment.data1.local.json` | `data/raw/data1_sim/` |
+| `data2` | `experiment.data2.local.json` | `data/raw/data2/` |
+| `combined` | `experiment.combined.local.json` | `data/raw/combine/` |
+
+data1 실험은 data2와 같은 열 이름을 쓰는 변환 CSV와 `data/splits_data1_sim/`을 사용합니다.
+data1 로컬 파일이 없다면 `experiment.data1.example.json`을 `experiment.data1.local.json`에
+복사하고 모델과 특징을 고릅니다. [로컬 설정과 분할 안내](docs/experiment_guide.md)를 참고하세요.
+
+```bash
+./run data1 cv
+./run data2 cv
+./run combined batch-cv
+./run combined nested-cv
+./run combined test
+./run combined saved-test --model-file 경로/model.joblib
+```
+
+`cv`는 Development 교차검증입니다. `test`는 Development 전체로 학습한 새 모델을 고정 Test에서
+평가하고, `saved-test`는 저장 모델을 Test에서 평가합니다.
+
+## Data1 전체 조합 실험
+
+`src/training/full_factorial/`은 Data1의 특징 그룹 3개, 고정 모델 2개,
+증강 조건 10개와 분할 Seed 42·43·44의 전체 조합을 실행합니다. 증강 조건은
+증강 없는 기준 1개와 Jittering·Smooth·Local Time Warp 각각의 복제 수 1·3·5입니다.
+Seed별 60개, 전체 180개 조건이며 CV는 5-Fold입니다. Seed 42는 기존 분할을 사용하고,
+나머지는 별도 분할을 사용합니다.
+
+증강과 학습되는 전처리는 각 Fold의 Train 또는 최종 Development에서만 적용하며,
+Valid와 Test는 원본을 사용합니다. 선택된 특징값이 원본과 같은 증강 복제본도 학습에
+포함하고 `feature_unchanged`로 기록합니다. 완료 결과와 캐시는 입력 및 결과의 무결성을
+확인한 뒤 재사용하며, 일치하지 않으면 중단합니다. 모든 조건의 CV가 완료된 뒤 Test를
+진행합니다. 기존 `cv`와 `test` 명령은 별도로 유지됩니다.
+
+설정, 개별·배치 실행 순서와 명령은 [Data1 전체 조합 설계](docs/analysis/data1_full_factorial_design.md)를
+참고하세요. 명령은 실제 특징 계산·증강·학습·평가를 수행하므로 실행에는 별도 명시적 허가가
+필요합니다. 결과와 로그는 `outputs/data1/full_factorial/`에 저장되며, 종합 및 Seed별
+보고서는 그 아래 `reports/`에 있습니다. 기존 결과의 완료 상태와 평가상 제약은 보고서를 확인하세요.
+
+## CX 작업 라우팅
+
+명시적 `Task Routing`을 포함한 자동 분류는 Qwen Planner를 사용합니다. CX는 명시된
+작업 수와 Profile 순서를 분류 결과와 대조하고, 허용된 인접 동일 Profile 작업을 병합합니다.
+각 단계에 원 요청과 해당 작업 범위를 전달하며, 명시적 분류가 실패하거나 일치하지 않으면
+실행을 중단합니다. 상세 설정과 사용법은 [모델 라우팅 안내](docs/codex/model-routing.md)를
+참고하세요.
+
+## 증강 CSV 저장
+
+```bash
+./augment combined smooth
+./augment data2 jittering
+```
+
+`./augment`는 선택한 프로필의 Development 원본을 증강해
+`data/augmentation/<데이터셋>/<방식>/<실행시각>/`에 CSV와 출처 목록을 저장합니다.
+잡음 크기와 복제 수는 로컬 JSON의 `augmentation`에서 설정합니다.
+[증강 설정과 저장 형식](src/augmentation/README.md)을 참고하세요.
+
 ### 추가 동작 특징 선택
 
 실제 특징 선택은 `experiment.local.json`의 `feature_names`에서 합니다. 아래는 사용 가능한 특징 이름의 예시입니다. 개방 시작 전 → 시작 시점 → 개방 중 → 완료 시점 → 완료 후 순서이며, 전후 전체·작업 단계 특징은 마지막에 모았습니다.
@@ -177,7 +241,7 @@ CSV에 `stage` 같은 단계 주석 컬럼을 추가하고 다음과 같이 설�
 # features/config.py의 FEATURE_CONFIG에 추가
 stage_column="stage",
 stage_names=("approach", "grasp", "lift", "release"),
-# config.py의 FEATURE_NAMES에는 원하는 항목 추가
+# 사용할 특징은 로컬 JSON의 feature_names에서 선택
 # "stage_duration_s__approach",  # 접근 단계의 총 소요 시간(초)
 # "stage_duration_s__grasp",     # 잡기 단계의 총 소요 시간(초)
 # "stage_duration_s__lift",      # 들기 단계의 총 소요 시간(초)
@@ -441,7 +505,7 @@ python3.14 -m venv .venv
 ## Train 전용 부드러운 잡음 증강
 
 설정과 미리보기·CV 실행 방법은 [증강 사용법](src/augmentation/README.md)을 참고하세요.
-원본 시계열을 변형해 특징을 재계산하며, Valid·Test는 증강하지 않습니다. 증강 활성화 시 Test 실행은 차단합니다.
+원본 시계열을 변형해 특징을 재계산하며, Valid·Test는 증강하지 않습니다. 기존 `test` 진입점은 증강 활성화 시 실행을 차단합니다. 위 Data1 전체 조합 전용 경로는 Development 학습 데이터에만 증강을 적용해 Test를 평가합니다.
 
 ## 개방 순간의 높이·공간 이동 속력·손가락 진행속도
 

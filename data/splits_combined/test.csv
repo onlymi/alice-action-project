@@ -1,0 +1,17 @@
+episode_id,path,label,dataset
+data1/fail/episode_000010.csv,data/raw/combine/fail/data1_episode_000010.csv,0,data1
+data1/fail/episode_000015.csv,data/raw/combine/fail/data1_episode_000015.csv,0,data1
+data1/fail/episode_000018.csv,data/raw/combine/fail/data1_episode_000018.csv,0,data1
+data1/fail/episode_000048.csv,data/raw/combine/fail/data1_episode_000048.csv,0,data1
+data1/success/episode_000026.csv,data/raw/combine/success/data1_episode_000026.csv,1,data1
+data1/success/episode_000030.csv,data/raw/combine/success/data1_episode_000030.csv,1,data1
+data1/success/episode_000034.csv,data/raw/combine/success/data1_episode_000034.csv,1,data1
+data1/success/episode_000047.csv,data/raw/combine/success/data1_episode_000047.csv,1,data1
+data2/fail/episode_000016.csv,data/raw/combine/fail/data2_episode_000016.csv,0,data2
+data2/fail/episode_000025.csv,data/raw/combine/fail/data2_episode_000025.csv,0,data2
+data2/fail/episode_000026.csv,data/raw/combine/fail/data2_episode_000026.csv,0,data2
+data2/fail/episode_000038.csv,data/raw/combine/fail/data2_episode_000038.csv,0,data2
+data2/success/episode_000012.csv,data/raw/combine/success/data2_episode_000012.csv,1,data2
+data2/success/episode_000015.csv,data/raw/combine/success/data2_episode_000015.csv,1,data2
+data2/success/episode_000021.csv,data/raw/combine/success/data2_episode_000021.csv,1,data2
+data2/success/episode_000030.csv,data/raw/combine/success/data2_episode_000030.csv,1,data2

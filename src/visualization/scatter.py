@@ -109,6 +109,7 @@ def make_plot(df, path, title, config, x, y, annotate='all', highlight_errors=Fa
     canvas = FigureCanvasAgg(fig)
     canvas.draw()
     renderer = canvas.get_renderer()
+    axes_bounds = ax.get_window_extent(renderer)
     occupied = []
     for _, row in df.iterrows():
         if annotate == 'none' or (annotate == 'errors' and not row.misclassified):
@@ -128,13 +129,13 @@ def make_plot(df, path, title, config, x, y, annotate='all', highlight_errors=Fa
                 note.update_positions(renderer)
                 # Text bounds only: leader lines must not reserve large empty areas.
                 box = Text.get_window_extent(note, renderer).expanded(1.05, 1.15)
-                if ax.bbox.contains(box.x0, box.y0) and ax.bbox.contains(box.x1, box.y1) and not any(box.overlaps(other) for other in occupied):
+                if axes_bounds.contains(box.x0, box.y0) and axes_bounds.contains(box.x1, box.y1) and not any(box.overlaps(other) for other in occupied):
                     found = True
                     break
             if found:
                 break
         occupied.append(box)
-    fig.savefig(path, dpi=180)
+    fig.savefig(str(path), dpi=180)
     plt.close(fig)
 
 

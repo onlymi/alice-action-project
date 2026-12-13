@@ -3,8 +3,12 @@
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.utils.multiclass import check_classification_targets
-from sklearn.utils.validation import check_is_fitted, validate_data
+from sklearn.utils import validation
+from sklearn.utils.validation import check_is_fitted
 from wittgenstein import RIPPER
+
+# 일부 편집기 스텁이 최신 sklearn의 공개 입력 검사 함수를 아직 선언하지 않습니다.
+validate_data = getattr(validation, "validate_data")
 
 
 class RipperClassifier(ClassifierMixin, BaseEstimator):
