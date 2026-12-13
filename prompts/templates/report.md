@@ -18,3 +18,4 @@
 - 필요한 경우 docs/agent/evaluation.md를 참조합니다.
 - 저장된 실험 결과만 사용합니다.
 - 새로운 학습, CV, Test, 특징 재계산은 수행하지 않습니다.
+- 보고서 폴더 이름 형식은 'YYYY-MM-DD_hh-mm-ss'를 따릅니다.

@@ -17,7 +17,7 @@ def rollout_path(thread):
 
 
 def correlate_prompt(command, prompt):
-    if command[:2] != ['codex', 'exec']:
+    if command[:2] not in (['codex', 'exec'], ['codex', 'app-server']):
         return prompt, None
     marker = f'CX execution reference: {uuid4().hex}'
     return f'{prompt}\n\n[{marker}]', marker

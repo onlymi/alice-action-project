@@ -410,11 +410,11 @@ class ExecutionTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.wait_for(finished.wait(), 3)
                 self.assertEqual(planner.call_count, 2)
                 self.assertEqual(calls[1][0], calls[2][0])
-                self.assertEqual(calls[2][0][calls[2][0].index('-m') + 1],
+                self.assertEqual(calls[2][0].model,
                                  c.config['profiles']['advanced']['model'])
                 effort = c.config['profiles']['advanced']['effort']
-                self.assertIn(f'model_reasoning_effort={json.dumps(effort)}', calls[2][0])
-                self.assertIn('existing', calls[2][0])
+                self.assertEqual(calls[2][0].effort, effort)
+                self.assertEqual(calls[2][0].session, 'existing')
                 self.assertIn('[현재 작업]\nfailed step', calls[2][1])
                 self.assertIn('[재시도]', calls[2][1])
                 self.assertIn('[현재 작업]\nqueued step', calls[3][1])
@@ -583,7 +583,9 @@ for event in events: print(json.dumps(event), flush=True)
         with patch.object(router,'select_tasks',return_value=[router.Task('a','standard','test'),router.Task('b','balanced','test')]), patch.object(router,'record_usage') as log:
             self.assertTrue(await c.run_request(Request('a then b')))
             self.assertEqual(log.call_count,2)
-        self.assertIn('gpt-6.2-sol',calls[0]); self.assertIn('gpt-6.1-terra',calls[1]); self.assertIn('session-a',calls[1])
+        self.assertEqual(calls[0].model, 'gpt-6.2-sol')
+        self.assertEqual(calls[1].model, 'gpt-6.1-terra')
+        self.assertEqual(calls[1].session, 'session-a')
 
     async def test_tab_and_shift_left_input(self):
         from prompt_toolkit.application import create_app_session
@@ -688,7 +690,9 @@ class AutoSessionTests(unittest.IsolatedAsyncioTestCase):
         c.execute = execute
         with patch.object(router, 'select_tasks', return_value=[router.Task('a','balanced','test')]), patch.object(router,'record_usage'):
             self.assertTrue(await c.run_request(Request('a')))
-        self.assertIn('--last', calls[0]); self.assertNotIn('resume', calls[1])
+        self.assertIsNone(calls[0].session)
+        self.assertFalse(calls[0].new)
+        self.assertTrue(calls[1].new)
 
     async def test_diagnostics(self):
         c = ui.Controller(router.load_config(), args(new=False))

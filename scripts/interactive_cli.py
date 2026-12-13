@@ -1,4 +1,4 @@
-"""Project-local queue UI; Codex calls remain sequential and noninteractive."""
+"""Project-local queue UI; Codex turns run sequentially with in-terminal approvals."""
 import asyncio
 import hashlib
 import json
@@ -25,6 +25,7 @@ from prompt_toolkit.filters import Condition
 from prompt_toolkit.key_binding import KeyBindings
 
 import codex_router as router
+from codex_app_server import AppServer, Turn
 from task_queue import Request, TaskQueue
 from task_status import (
     Status, MARKERS, SUCCESS_STATUSES, classify as classify_status,
@@ -73,6 +74,7 @@ class RetryPlan:
     index: int
     session: str | None
     had_warnings: bool = False
+    writer_conflict: bool = False
 
 
 class Controller:
@@ -88,6 +90,9 @@ class Controller:
         self.cancelled = False
         self.closing = False
         self.process = None
+        self.server = None
+        self.approvals = {}
+        self.approval_number = 0
         self.status = '대기 중'
         self.last_status = None
         self.prefetch_enabled = config.get('queue', {}).get('prefetch_planning', True)
@@ -103,6 +108,8 @@ class Controller:
         self.last_model: str | None = None
         self.failed_plan: RetryPlan | None = None
         self.retry_pending = False
+        self.fork_pending = False
+        self.conflicted_session = None
 
     def set_model(self, mode):
         if mode != 'auto' and mode not in self.config['profiles']:
@@ -145,14 +152,17 @@ class Controller:
                 f'Qwen Planner: {planner.get("model", "설정값 없음")} · {state}\n'
                 f'첫 대기 요청 사전 분석: {prefetch}')
 
-    def schedule_retry(self):
+    def schedule_retry(self, *, fork=False):
         if self.active or self.retry_pending or self.queue.editing is not None:
             raise ValueError('현재 요청 또는 대기열 수정을 먼저 마치세요.')
         if self.failed_plan is None:
             raise ValueError('재시도할 실행 계획이 없습니다.')
         if not self.failed_plan.session:
             raise ValueError('실패한 요청의 세션을 확인할 수 없어 재시도할 수 없습니다.')
+        if fork and not self.failed_plan.writer_conflict:
+            raise ValueError('세션 쓰기 충돌로 중단된 실행만 /fork로 이어갈 수 있습니다.')
         self.retry_pending = True
+        self.fork_pending = fork
         self.paused = False
         self.prefetch_valid = False
         self.wake.set()
@@ -252,8 +262,29 @@ class Controller:
         if self.queue.editing:
             print(' (마지막 요청 수정 중: 실행 보류)')
 
+    def pending_approvals(self):
+        return {
+            number: approval for number, approval in self.approvals.items()
+            if self.server is not None and self.server.pending.get(approval.request_id) is approval
+        }
+
+    def show_approval(self, approval):
+        self.approvals = self.pending_approvals()
+        self.approval_number += 1
+        self.approvals[self.approval_number] = approval
+        print(f'[승인 대기] #{self.approval_number} · /approval에서 내용 확인', flush=True)
+
+    def decide_approval(self, number, accept):
+        approval = self.pending_approvals().get(number)
+        if approval is None or self.cancelled or self.server.stdin.is_closing():
+            raise ValueError('해당 번호의 승인 요청이 없습니다. /approval')
+        self.server.send(approval.response(accept))
+        self.server.pending.pop(approval.request_id)
+        del self.approvals[number]
+        print(f'[승인] #{number} {"승인" if accept else "거절"} 응답 전송', flush=True)
+
     def interrupt(self):
-        self.retry_pending = False
+        self.retry_pending = self.fork_pending = False
         self.paused = True
         self.cancelled = True
         self.status = '일시 중단'
@@ -284,13 +315,18 @@ class Controller:
         usage, thread, final = {}, None, ''
         new_session = self.new
         raw_usage = None
+        turn = command if isinstance(command, Turn) else None
+        if turn:
+            command = ['codex', 'app-server']
         prompt, marker = router.correlate_prompt(command, prompt)
         completed = failed = False
         self.no_session = False
+        self.conflicted_session = None
+        writer_conflict = False
         absence = False
         diagnostic = None
         activity = False
-        expected = self.session
+        expected = None if turn and turn.fork else self.session
         process = await asyncio.create_subprocess_exec(
             *command, cwd=router.PROJECT_ROOT, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -300,10 +336,11 @@ class Controller:
         stdin, stdout, stderr_stream = process.stdin, process.stdout, process.stderr
 
         async def stderr():
-            nonlocal absence, diagnostic
+            nonlocal absence, diagnostic, writer_conflict
             while line := await stderr_stream.readline():
                 message = line.decode('utf-8', 'replace').rstrip()
                 absence |= no_recent_session(message)
+                writer_conflict |= bool(re.search(r'thread-store conflict: thread .* already has an active writer', message))
                 diagnostic = diagnostic or diagnostic_status(message)
                 print('[Codex] ' + safe_display(message), flush=True)
 
@@ -316,7 +353,7 @@ class Controller:
 
         err_task = asyncio.create_task(stderr())
         watch_task = asyncio.create_task(watchdog())
-        try:
+        async def exec_events():
             try:
                 stdin.write(prompt.encode('utf-8'))
                 await stdin.drain()
@@ -329,8 +366,16 @@ class Controller:
                     event = json.loads(line)
                 except ValueError:
                     continue
-                if not isinstance(event, dict):
-                    continue
+                if isinstance(event, dict):
+                    yield event
+
+        try:
+            if turn:
+                self.server = AppServer(stdin, stdout)
+                events = self.server.events(turn, prompt, self.show_approval)
+            else:
+                events = exec_events()
+            async for event in events:
                 typ = event.get('type')
                 if typ == 'thread.started':
                     thread = event.get('thread_id')
@@ -344,6 +389,7 @@ class Controller:
                 elif typ in ('turn.failed', 'error'):
                     failed = True
                     message = error_message(event)
+                    writer_conflict |= bool(re.search(r'thread-store conflict: thread .* already has an active writer', message))
                     absence |= no_recent_session(message)
                     diagnostic = diagnostic or diagnostic_status(message)
                     print('[Codex] 실행 오류: ' + safe_display(message), flush=True)
@@ -379,9 +425,23 @@ class Controller:
                         for change in item.get('changes', []):
                             if isinstance(change, dict):
                                 print('[File] ' + safe_display(f'{change.get("kind", "change")} {change.get("path", "")}'), flush=True)
+            if turn:
+                self.server.pending.clear()
+                stdin.close()
+                try:
+                    await asyncio.wait_for(process.wait(), 3)
+                except asyncio.TimeoutError:
+                    await self.terminate(process)
             code = await process.wait()
+            if turn and failed and code == 0:
+                code = 1
             await err_task
-            self.no_session = bool(code != 0 and absence and diagnostic is None
+            if (self.server and self.server.resume_session and writer_conflict
+                    and not thread and not activity and not self.cancelled):
+                self.conflicted_session = self.server.resume_session
+                print(f'[Session] 쓰기 충돌 · {self.conflicted_session}')
+                print('[Session] 기존 세션을 닫은 뒤 /retry로 재개하거나, /fork로 저장된 대화에서 새 세션을 시작하세요.')
+            self.no_session = bool(code != 0 and absence and not writer_conflict and diagnostic is None
                                    and not thread and not activity and not self.cancelled)
             self.last_status = classify_status(code=code, completed=completed, failed=failed,
                                                cancelled=self.cancelled, thread=thread, final=final,
@@ -398,13 +458,15 @@ class Controller:
                 if not task.done():
                     task.cancel()
             await asyncio.gather(watch_task, err_task, return_exceptions=True)
-            self.process = None
+            self.process = self.server = None
+            self.approvals.clear()
 
     async def run_request(self, request):
         self.status = 'Planner 분류 중'
         self.last_status = None
         retry = self.failed_plan if self.retry_pending else None
-        self.retry_pending = False
+        fork = self.fork_pending and retry is not None
+        self.retry_pending = self.fork_pending = False
         if retry is not None:
             self.failed_plan = None
             self.session, self.new = retry.session, False
@@ -452,11 +514,13 @@ class Controller:
                 'CX_TASK_STATUS: BLOCKED (정보/권한 부족), CX_TASK_STATUS: PARTIAL (일부 완료), '
                 'CX_TASK_STATUS: UNVERIFIED (근거 부족). 중간 오류를 해결했다면 SUCCESS 가능.\n\n'
                 f'[원 요청]\n{request.prompt}\n\n[현재 작업]\n{task.prompt}')
-            command = router.exec_command(task, self.config, self.session, new=self.new)
+            command = Turn(str(router.PROJECT_ROOT), self.session, self.new,
+                           profile.get('model'), profile.get('effort'), fork=fork and index == start)
             self.current_model = self.last_model = self.describe_model(task)
             if retry is not None and index == start:
                 instruction += ('\n\n[재시도] 기존 세션에서 이 단계의 진행 내역과 현재 상태를 확인한 뒤 '
                                 '미완료 부분만 이어서 처리하세요. 이미 완료된 변경이나 작업은 반복하지 마세요.')
+            self.conflicted_session = None
             started = time.monotonic()
             try:
                 ok, thread, usage, code = await self.execute(command, instruction)
@@ -465,7 +529,7 @@ class Controller:
                     print('[Session] 기존 세션 없음 → 새 세션 생성', flush=True)
                     self.new = True
                     ok, thread, usage, code = await self.execute(
-                        router.exec_command(task, self.config, None, new=True), instruction)
+                        Turn(command.cwd, None, True, command.model, command.effort), instruction)
             except Exception:
                 self.failed_plan = RetryPlan(request, tasks, index, self.session, had_warnings)
                 raise
@@ -485,7 +549,10 @@ class Controller:
             router.record_usage(task, self.config, run_id, i, len(tasks), 'queue', thread or self.session,
                                 usage, time.monotonic()-started, 'reported_success' if ok else self.last_status.value.lower().replace(' ', '_'), code)
             if not ok:
-                self.failed_plan = RetryPlan(request, tasks, index, self.session, had_warnings)
+                self.failed_plan = RetryPlan(
+                    request, tasks, index, self.conflicted_session or self.session,
+                    had_warnings, writer_conflict=bool(self.conflicted_session),
+                )
                 return False
         if had_warnings:
             self.last_status = Status.SUCCESS_WITH_WARNINGS
@@ -724,7 +791,8 @@ async def main(config, args):
     def status():
         last = f' | 마지막: {controller.last_status.value}' if controller.last_status else ''
         scroll = '' if nav.follow else f' | 이전 로그 · 새 로그 {nav.unread}줄'
-        return f'{controller.status}{last} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F4 최신 로그 · /help'
+        approval = ' | 승인 대기 · /approval' if controller.pending_approvals() else ''
+        return f'{controller.status}{last}{approval} | 대기 {len(controller.queue)}{scroll} | PgUp/PgDn · F4 최신 로그 · /help'
 
     def entry_height():
         size = app.output.get_size()
@@ -795,7 +863,20 @@ async def main(config, args):
         if not text:
             return
         try:
-            if controller.queue.editing is not None:
+            approval_command = re.fullmatch(r'/(approve|deny) ([0-9]+)', text)
+            if text == '/approval':
+                result_title = '승인 요청'
+                details = '\n\n'.join(
+                    f'#{number} · /approve {number} · /deny {number}\n{safe_display(approval.describe(), limit=sys.maxsize)}'
+                    for number, approval in controller.pending_approvals().items()
+                ) or '대기 중인 승인 요청이 없습니다.'
+                result.buffer.set_document(Document(details), bypass_readonly=True)
+            elif approval_command:
+                action, number = approval_command.groups()
+                controller.decide_approval(int(number), action == 'approve')
+                if result_title == '승인 요청':
+                    result_title = ''
+            elif controller.queue.editing is not None:
                 controller.enqueue(text)
             else:
                 if text not in ('/help', '/h', '/queue', '/model'):
@@ -807,7 +888,7 @@ async def main(config, args):
                         app.exit()
                 elif text in ('/help', '/h'):
                     result_title = '도움말'
-                    result.buffer.set_document(Document('/help /h 도움말\n/queue 대기열\n/model 모델 및 사전 분석 정보\n/model auto|economy|balanced|standard|advanced 모델 설정\n/retry 실패 요청의 미완료 단계 재시도\n/load, /current 현재 파일\n/load <경로> Markdown 파일\n/commit /report /advanced_report 템플릿\n/template <이름> 템플릿\n/resize <줄 수> 입력창 높이 · /resize reset 자동\n/remove N 삭제 · /clear 전체 삭제\n/stop 중단 · /continue 재개 · /exit 종료\nEnter/Tab 등록 · Alt+Enter 줄바꿈\nShift+← 수정 · Ctrl+C 취소\nF2 포커스 · F4 최신 로그 · PgUp/PgDn 로그 탐색'), bypass_readonly=True)
+                    result.buffer.set_document(Document('/help /h 도움말\n/queue 대기열\n/model 모델 및 사전 분석 정보\n/model auto|economy|balanced|standard|advanced 모델 설정\n/approval 승인 요청 상세\n/approve N 1회 승인 · /deny N 거절\n/retry 실패 요청의 미완료 단계 재시도\n/fork 쓰기 충돌 시 저장된 대화에서 새 세션으로 재시도\n/load, /current 현재 파일\n/load <경로> Markdown 파일\n/commit /report /advanced_report 템플릿\n/template <이름> 템플릿\n/resize <줄 수> 입력창 높이 · /resize reset 자동\n/remove N 삭제 · /clear 전체 삭제\n/stop 중단 · /continue 재개 · /exit 종료\nEnter/Tab 등록 · Alt+Enter 줄바꿈\nShift+← 수정 · Ctrl+C 취소\nF2 포커스 · F4 최신 로그 · PgUp/PgDn 로그 탐색'), bypass_readonly=True)
                 elif text == '/model':
                     result_title = '모델 정보'
                     result.buffer.set_document(Document(safe_display(controller.model_report())), bypass_readonly=True)
@@ -815,9 +896,10 @@ async def main(config, args):
                     mode = text.split(maxsplit=1)[1]
                     controller.set_model(mode)
                     print(f'[Model] 이후 요청 설정: {mode}')
-                elif text == '/retry':
-                    controller.schedule_retry()
-                    print('[Queue] 미완료 요청 우선 재시도')
+                elif text in ('/retry', '/fork'):
+                    fork = text == '/fork'
+                    controller.schedule_retry(fork=fork)
+                    print('[Queue] 저장된 대화에서 새 세션으로 재시도' if fork else '[Queue] 미완료 요청 우선 재시도')
                 elif text.startswith('/resize '):
                     value = text[len('/resize '):].strip()
                     if value == 'reset':
