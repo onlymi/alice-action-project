@@ -20,8 +20,8 @@ from sklearn.preprocessing import StandardScaler
 
 from models import ModelConfig, available_models, create_model, model_metadata, register_model
 import models.registry as registry
-from models.kmeans import KMeansClassifier
-from models.ripper import RipperClassifier
+from models.clustering.kmeans import KMeansClassifier
+from models.classification.ripper import RipperClassifier
 
 
 class ModelsTest(unittest.TestCase):
@@ -129,7 +129,7 @@ class ModelsTest(unittest.TestCase):
 
     def test_kmeans_ties_and_empty_clusters(self):
         X = np.arange(8).reshape(4, 2)
-        with patch('models.kmeans.KMeans') as estimator:
+        with patch('models.clustering.kmeans.KMeans') as estimator:
             estimator.return_value.fit_predict.return_value = np.array([0, 0, 0, 0])
             model = KMeansClassifier(n_clusters=2).fit(X, [0, 1, 1, 1])
             np.testing.assert_array_equal(model.cluster_classes_, [1, 1])

@@ -286,8 +286,8 @@ outputs/data1/baseline/
 
 ### 모델 선택
 
-`src/models/config.py`의 `MODEL_CONFIG.name`을 `lda`, `linear_svm`, `nu_svm`, `rbf_svm`, `decision_tree`, `knn`, `kmeans`, `logistic_regression`, `random_forest`, `extra_trees`, `gaussian_nb`, `gradient_boosting`, `ripper` 중 하나로 설정합니다.
-`parameters`로 해당 모델의 하이퍼파라미터를 지정할 수 있습니다. 특징 선택은 기존 `FEATURE_NAMES`를 사용합니다.
+선택한 실험 JSON의 `model.name`에 모델 이름을 지정합니다. `parameters`로 해당 모델의 하이퍼파라미터를 지정하고 `feature_names`로 특징을 선택합니다.
+모델 구현은 `src/models/classification/`과 `src/models/clustering/`에서 관리하며, 군집 기반 모델 이름은 `kmeans`, `gmm`, `hierarchical`입니다.
 
 ```sh
 .venv/bin/python src/train_baseline.py cv --model linear_svm

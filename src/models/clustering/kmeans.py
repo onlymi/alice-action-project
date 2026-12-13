@@ -8,6 +8,11 @@ from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 
+def create_kmeans_estimator(n_clusters=2, n_init=10, max_iter=300, tol=1e-4, random_state=42):
+    return KMeans(n_clusters=n_clusters, n_init=n_init, max_iter=max_iter,
+                  tol=tol, random_state=random_state)
+
+
 class KMeansClassifier(ClassifierMixin, BaseEstimator):
     """군집 중심과 군집→클래스 대응을 모두 fit()의 데이터에서만 학습합니다.
 
@@ -35,7 +40,7 @@ class KMeansClassifier(ClassifierMixin, BaseEstimator):
             "n_clusters": self.n_clusters, "n_init": self.n_init,
             "max_iter": self.max_iter, "tol": self.tol, "random_state": self.random_state,
         }
-        self.kmeans_ = KMeans(**parameters)
+        self.kmeans_ = create_kmeans_estimator(**parameters)
         clusters = self.kmeans_.fit_predict(X)
         self.cluster_class_counts_ = np.zeros((self.n_clusters, len(self.classes_)), dtype=int)
         self.cluster_classes_ = np.empty(self.n_clusters, dtype=self.classes_.dtype)

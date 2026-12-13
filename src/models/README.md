@@ -7,18 +7,32 @@
 모델 선택·생성을 학습 코드에서 분리합니다. 모든 모델은 `StandardScaler → 분류기` 파이프라인을 반환합니다.
 정규화와 분류기는 각 Fold의 Train에서만 학습하며 Valid·Test에는 학습된 변환만 적용합니다.
 
+## 군집 기반 분류 모델
+
+개인 실험 JSON의 `model`에서 `kmeans`, `gmm`, `hierarchical` 중 하나를 선택합니다.
+예를 들어 GMM은 `"model": {"name": "gmm", "parameters": {"n_clusters": 2, "random_state": 42}}`입니다.
+계층적 군집은 `"model": {"name": "hierarchical", "parameters": {"n_clusters": 2}}`로 선택합니다.
+프로젝트 루트에서 `./run data2 cv` 또는 `./run data2 test`를 실행하면 선택한 하나만 사용합니다.
+
+세 모델은 Train 군집의 다수 라벨을 사용합니다. 동률이나 빈 군집은 Train 전체 다수 라벨을 우선합니다.
+GMM은 새 입력의 군집을 예측합니다. Ward 계층적 군집은 새 입력을 표준화된 Train 공간에서
+가장 가까운 학습 샘플의 군집에 배정합니다. 계층적 군집의 원래 병합 트리를 새 입력으로 다시 만들지는 않습니다.
+GMM 기본 설정은 full 공분산과 `n_init=10`이며, `n_clusters`와 `random_state`를 지정할 수 있습니다.
+계층적 군집은 Ward 연결이며 `n_clusters`를 지정할 수 있습니다.
+`src/cluster_features.py`는 별도 비지도 탐색 명령입니다. JSON의 모델 이름 하나를 선택하며,
+군집 수와 seed는 이 명령의 `--n-clusters`, `--seed`를 사용합니다.
+
 ## 파일별 역할
 
 | 파일 | 역할 |
 |---|---|
 | `config.py` | `MODEL_CONFIG`에서 모델 이름과 파라미터를 선택합니다. `ModelConfig`가 설정 구조입니다. |
-| `lda.py` | 기존 LDA 생성 함수. 기본 solver=lsqr, shrinkage=auto입니다. |
-| `knn.py` | 가까운 학습 표본의 라벨로 예측하는 KNN 분류기를 생성합니다. |
-| `kmeans.py` | K-means 군집 중심과 Train 라벨 대응을 학습하는 분류 어댑터입니다. |
-| `tree.py` | 최대 깊이와 리프 최소 표본 수를 설정한 결정트리를 생성합니다. |
-| `svm.py` | LinearSVC, NuSVC, RBF SVC 생성 함수와 모델별 기본값을 정의합니다. |
-| `logistic_regression.py`, `random_forest.py`, `extra_trees.py`, `gaussian_nb.py`, `gradient_boosting.py` | 각 분류기의 생성 함수와 기본값을 정의합니다. |
-| `ripper.py` | wittgenstein RIPPER를 공통 학습 파이프라인에 연결합니다. |
+| `classification/` | LDA, KNN, SVM, 결정트리, 로지스틱 회귀, 랜덤 포레스트, Extra Trees, Gaussian NB, Gradient Boosting 및 RIPPER 구현입니다. |
+| `clustering/kmeans.py` | K-means 군집 중심과 Train 라벨 대응을 학습하는 분류 어댑터입니다. |
+| `clustering/gmm.py` | GMM 생성과 군집 학습·예측을 담당합니다. |
+| `clustering/hierarchical.py` | Ward 군집 생성과 최근접 Train 샘플을 통한 새 입력 배정을 담당합니다. |
+| `clustering/common.py` | 군집별 Train 라벨 대응과 비지도 특징 군집화를 담당합니다. |
+| 루트 `ripper.py` | 이전 모듈 경로로 저장된 모델을 읽기 위한 호환 경로입니다. |
 | `registry.py` | 이름과 생성 함수를 등록하고, 공통 파이프라인과 모델 설정 기록을 생성합니다. |
 | `__init__.py` | 외부에서 사용할 설정·생성·등록 함수를 제공합니다. |
 | `README.md` | 모델 의미, 실행 및 확장 방법을 설명합니다. |
@@ -37,6 +51,7 @@
 | `extra_trees` | ExtraTreesClassifier | 무작위 분할을 사용하는 트리 앙상블. `random_state=42` |
 | `gaussian_nb` | GaussianNB | 가우시안 나이브 베이즈 |
 | `gradient_boosting` | GradientBoostingClassifier | 트리를 순차적으로 학습하는 그래디언트 부스팅. `random_state=42` |
+| `kmeans`, `gmm`, `hierarchical` | 군집 기반 분류기 | Train 군집의 다수 라벨로 분류합니다. |
 | `ripper` | RipperClassifier | wittgenstein RIPPER 규칙 기반 이진 분류. 기본 `pos_class=0`으로 실패를 설명하는 규칙을 학습합니다. |
 
 위 모델 키는 단독 실행의 `--model`과 배치 설정의 `batch.models.<별칭>.name`에서 사용할 수 있습니다.

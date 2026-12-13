@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from models.kmeans import KMeansClassifier
+from models.clustering.kmeans import KMeansClassifier
 
 
 def save_kmeans_visualization(model, X_train, y_train, train_manifest,

@@ -8,17 +8,18 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .config import ModelConfig, require_model_config
-from .lda import create_lda
-from .knn import create_knn
-from .kmeans import create_kmeans
-from .ripper import RipperClassifier
-from .svm import create_linear_svm, create_nu_svm, create_rbf_svm
-from .tree import create_decision_tree
-from .logistic_regression import create_logistic_regression
-from .random_forest import create_random_forest
-from .extra_trees import create_extra_trees
-from .gaussian_nb import create_gaussian_nb
-from .gradient_boosting import create_gradient_boosting
+from .classification.lda import create_lda
+from .classification.knn import create_knn
+from .clustering.kmeans import create_kmeans
+from .clustering import create_gmm, create_hierarchical
+from .classification.ripper import RipperClassifier
+from .classification.svm import create_linear_svm, create_nu_svm, create_rbf_svm
+from .classification.tree import create_decision_tree
+from .classification.logistic_regression import create_logistic_regression
+from .classification.random_forest import create_random_forest
+from .classification.extra_trees import create_extra_trees
+from .classification.gaussian_nb import create_gaussian_nb
+from .classification.gradient_boosting import create_gradient_boosting
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,8 @@ register_model("decision_tree", create_decision_tree, "결정트리 (DecisionTre
 
 register_model("knn", create_knn, "KNN 최근접 이웃 분류")
 register_model("kmeans", create_kmeans, "K-means 군집 + Train 다수 라벨 분류")
+register_model("gmm", create_gmm, "GMM 군집 + Train 다수 라벨 분류")
+register_model("hierarchical", create_hierarchical, "Ward 계층적 군집 + Train 다수 라벨 분류")
 register_model("logistic_regression", create_logistic_regression, "Logistic Regression")
 register_model("random_forest", create_random_forest, "Random Forest")
 register_model("extra_trees", create_extra_trees, "Extra Trees")
