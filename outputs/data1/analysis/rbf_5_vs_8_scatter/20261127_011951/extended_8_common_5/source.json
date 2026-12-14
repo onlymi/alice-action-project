@@ -1,0 +1,28 @@
+{
+  "input_csv": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/custom/8_features/rbf_svm/cv_20261127_005851_942790/oof_predictions.csv",
+  "feature_config": {},
+  "feature_groups": null,
+  "model_metadata": null,
+  "available_features": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "thumb_initial_opening_duration_s",
+    "thumb_opening_max_reversal",
+    "thumb_completion_delay_s"
+  ],
+  "selected_features": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed"
+  ],
+  "pair_count": 10,
+  "page_count_per_pdf": 2,
+  "pairs_per_page": 6,
+  "point_count": 40,
+  "oof_error_count": 7
+}

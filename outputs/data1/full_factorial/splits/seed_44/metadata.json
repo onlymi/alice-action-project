@@ -1,0 +1,306 @@
+{
+  "seed": 44,
+  "n_splits": 5,
+  "labels": {
+    "success": 1,
+    "fail": 0
+  },
+  "expected_counts": {
+    "success": 27,
+    "fail": 21
+  },
+  "test_counts": {
+    "success": 4,
+    "fail": 4
+  },
+  "source_files": [
+    {
+      "episode_id": "data1/success/episode_000002.csv",
+      "path": "data/raw/data1_sim/success/episode_000002.csv",
+      "label": 1,
+      "sha256": "42628f26e97290f262d22fef580bcb6d87713cf591a4e5f6e30bd74a22662d5a"
+    },
+    {
+      "episode_id": "data1/success/episode_000009.csv",
+      "path": "data/raw/data1_sim/success/episode_000009.csv",
+      "label": 1,
+      "sha256": "933c33da9068eafd7223b64b6f3e3cedc6018c4019116ece71c6539a80988770"
+    },
+    {
+      "episode_id": "data1/success/episode_000014.csv",
+      "path": "data/raw/data1_sim/success/episode_000014.csv",
+      "label": 1,
+      "sha256": "09d4b65efc05645d67a55e0130151356c0da5b1dd20feba2da647b2a593cdd50"
+    },
+    {
+      "episode_id": "data1/success/episode_000016.csv",
+      "path": "data/raw/data1_sim/success/episode_000016.csv",
+      "label": 1,
+      "sha256": "c988c1cc3157d02728e4a4c90528a6c724df3da118bb0f90569b7a36606a18e2"
+    },
+    {
+      "episode_id": "data1/success/episode_000017.csv",
+      "path": "data/raw/data1_sim/success/episode_000017.csv",
+      "label": 1,
+      "sha256": "573b8d0ff895969cfb4da98a53167fe22cf61f2623b09bd0ed0f23868dcf1662"
+    },
+    {
+      "episode_id": "data1/success/episode_000020.csv",
+      "path": "data/raw/data1_sim/success/episode_000020.csv",
+      "label": 1,
+      "sha256": "bed2d2b57d782bd5f1e5e9b822013cda8bc8e1ef67ab4cc9b58d1d7428c441d9"
+    },
+    {
+      "episode_id": "data1/success/episode_000022.csv",
+      "path": "data/raw/data1_sim/success/episode_000022.csv",
+      "label": 1,
+      "sha256": "3e7afab36415ebb09e4fe4cab95f97ca6eda38e2538f2487f1bd67a3edbbc7d5"
+    },
+    {
+      "episode_id": "data1/success/episode_000023.csv",
+      "path": "data/raw/data1_sim/success/episode_000023.csv",
+      "label": 1,
+      "sha256": "3eb5321280f9428506cea0c2ebcd979c82a619985cfeafa90d87b229fcc088aa"
+    },
+    {
+      "episode_id": "data1/success/episode_000024.csv",
+      "path": "data/raw/data1_sim/success/episode_000024.csv",
+      "label": 1,
+      "sha256": "fd2252235237a35e3d4caf53519208a89e8819ca7bc581a174ab9850e97e1ccd"
+    },
+    {
+      "episode_id": "data1/success/episode_000026.csv",
+      "path": "data/raw/data1_sim/success/episode_000026.csv",
+      "label": 1,
+      "sha256": "ffac68737c48d6b5e293a4f3be03c6a91a64d2610fddba41a019e6003cafbde3"
+    },
+    {
+      "episode_id": "data1/success/episode_000027.csv",
+      "path": "data/raw/data1_sim/success/episode_000027.csv",
+      "label": 1,
+      "sha256": "f51db271c32a160ce4a8a8a94695d1ee6d84798ab27e7867f3b7054fdb1a9b08"
+    },
+    {
+      "episode_id": "data1/success/episode_000029.csv",
+      "path": "data/raw/data1_sim/success/episode_000029.csv",
+      "label": 1,
+      "sha256": "62dd8ff37ab4b5fd24c8eba8bc444a8b721a1e9587b71d51f9cfe3d2d069b92e"
+    },
+    {
+      "episode_id": "data1/success/episode_000030.csv",
+      "path": "data/raw/data1_sim/success/episode_000030.csv",
+      "label": 1,
+      "sha256": "018c6474dddac507080ff70d3075eccfd42d00f97c487feef168dd9a00ce857f"
+    },
+    {
+      "episode_id": "data1/success/episode_000031.csv",
+      "path": "data/raw/data1_sim/success/episode_000031.csv",
+      "label": 1,
+      "sha256": "51f78bc0797aad0ae26fb9878a6dca8b574e3d6d33023de230372f78e23e6d5a"
+    },
+    {
+      "episode_id": "data1/success/episode_000032.csv",
+      "path": "data/raw/data1_sim/success/episode_000032.csv",
+      "label": 1,
+      "sha256": "0dc1380f351bebc7ef156627452ca73f0ea339355c39e16114453cb9316a550a"
+    },
+    {
+      "episode_id": "data1/success/episode_000033.csv",
+      "path": "data/raw/data1_sim/success/episode_000033.csv",
+      "label": 1,
+      "sha256": "aa68a7d61d26f4e3027fdb03e2534be6f70d1c94c90420c61bf93464015ad694"
+    },
+    {
+      "episode_id": "data1/success/episode_000034.csv",
+      "path": "data/raw/data1_sim/success/episode_000034.csv",
+      "label": 1,
+      "sha256": "82b6fc7a5c7a8ad6b63fa1f23c42954e8a32594cd56cdd61186fab3804154126"
+    },
+    {
+      "episode_id": "data1/success/episode_000036.csv",
+      "path": "data/raw/data1_sim/success/episode_000036.csv",
+      "label": 1,
+      "sha256": "8ee4751fc9f0a41d1f05c7684b52670031bf0b53e6086acd46d07c229db86cf9"
+    },
+    {
+      "episode_id": "data1/success/episode_000037.csv",
+      "path": "data/raw/data1_sim/success/episode_000037.csv",
+      "label": 1,
+      "sha256": "783f9af3647ec61db11d2e0bb0c6488ace53e1d4311ef51ada654e3f3ccb8a75"
+    },
+    {
+      "episode_id": "data1/success/episode_000038.csv",
+      "path": "data/raw/data1_sim/success/episode_000038.csv",
+      "label": 1,
+      "sha256": "5a726853a7690d15d9ee145c46a2f898c6e7be73f3377d40b8d37f32aab9730d"
+    },
+    {
+      "episode_id": "data1/success/episode_000039.csv",
+      "path": "data/raw/data1_sim/success/episode_000039.csv",
+      "label": 1,
+      "sha256": "66f4f4e52cf9ed4cbf475c367357a9aa380f25439d7dd5d56343f398f55fec9b"
+    },
+    {
+      "episode_id": "data1/success/episode_000040.csv",
+      "path": "data/raw/data1_sim/success/episode_000040.csv",
+      "label": 1,
+      "sha256": "58978cd7342a39b047a4ee6baf3a2b4511731330a4036092e3e0a97a7a285779"
+    },
+    {
+      "episode_id": "data1/success/episode_000041.csv",
+      "path": "data/raw/data1_sim/success/episode_000041.csv",
+      "label": 1,
+      "sha256": "78de37d3ce90a1918873409770dcfdf8a8161608c3768a02a24571829310e7db"
+    },
+    {
+      "episode_id": "data1/success/episode_000042.csv",
+      "path": "data/raw/data1_sim/success/episode_000042.csv",
+      "label": 1,
+      "sha256": "9307977f4f61a5cdf3cf682382004604e9914e6b11aa143d3f6013b7cca0ebff"
+    },
+    {
+      "episode_id": "data1/success/episode_000043.csv",
+      "path": "data/raw/data1_sim/success/episode_000043.csv",
+      "label": 1,
+      "sha256": "f62473c9cffb3f889a03ccf944d618ba631e306e85f90888090dc5bc9ec12908"
+    },
+    {
+      "episode_id": "data1/success/episode_000046.csv",
+      "path": "data/raw/data1_sim/success/episode_000046.csv",
+      "label": 1,
+      "sha256": "e17a376ddf281b6a612e89b8579f19be9a831b396cc3ef3ed26f04d810aea0ed"
+    },
+    {
+      "episode_id": "data1/success/episode_000047.csv",
+      "path": "data/raw/data1_sim/success/episode_000047.csv",
+      "label": 1,
+      "sha256": "8b581a344005a39200959688a3b781800271144c0fd5d0b0c6fb4822b4f903a3"
+    },
+    {
+      "episode_id": "data1/fail/episode_000001.csv",
+      "path": "data/raw/data1_sim/fail/episode_000001.csv",
+      "label": 0,
+      "sha256": "75821ef7d5c04c230fe5fdc0d61f0f265f456ec87307b49bea542d523b1c9929"
+    },
+    {
+      "episode_id": "data1/fail/episode_000003.csv",
+      "path": "data/raw/data1_sim/fail/episode_000003.csv",
+      "label": 0,
+      "sha256": "e0f3a367662159dc7c03933656cdb0bfaba8b223b5089d1852c3337794b29c17"
+    },
+    {
+      "episode_id": "data1/fail/episode_000004.csv",
+      "path": "data/raw/data1_sim/fail/episode_000004.csv",
+      "label": 0,
+      "sha256": "855eda6a4aac1434b86324ba5a8d463fbf2129edfc1198ca3d7da5835d323345"
+    },
+    {
+      "episode_id": "data1/fail/episode_000005.csv",
+      "path": "data/raw/data1_sim/fail/episode_000005.csv",
+      "label": 0,
+      "sha256": "6b65906b58ef0280f0ae619cb96960f93173be294633c5e4a16067484180e92a"
+    },
+    {
+      "episode_id": "data1/fail/episode_000006.csv",
+      "path": "data/raw/data1_sim/fail/episode_000006.csv",
+      "label": 0,
+      "sha256": "79eaf7c70ad0a679b6cddc883ec1dadbade0f2192603c4a10c328b681ae57777"
+    },
+    {
+      "episode_id": "data1/fail/episode_000007.csv",
+      "path": "data/raw/data1_sim/fail/episode_000007.csv",
+      "label": 0,
+      "sha256": "ac0c0d657efc6667b79c33e1cc6d2cfbb4279fce40087c64b7e92fa9bd26141e"
+    },
+    {
+      "episode_id": "data1/fail/episode_000008.csv",
+      "path": "data/raw/data1_sim/fail/episode_000008.csv",
+      "label": 0,
+      "sha256": "c3a8de8aa6e2e5aef9ebc584c5dab0ac8fd5476d5ed0f86af36ad0fd05e1b4bc"
+    },
+    {
+      "episode_id": "data1/fail/episode_000010.csv",
+      "path": "data/raw/data1_sim/fail/episode_000010.csv",
+      "label": 0,
+      "sha256": "580045bf01cd56d33ecbf9de78c31e5c2bb8f8bf84bd9d17dfa39bfb20e53105"
+    },
+    {
+      "episode_id": "data1/fail/episode_000011.csv",
+      "path": "data/raw/data1_sim/fail/episode_000011.csv",
+      "label": 0,
+      "sha256": "7e48c63305ef6763b3c2cb5f373f20f262d20b3b7117d26eb72f7303355ab595"
+    },
+    {
+      "episode_id": "data1/fail/episode_000012.csv",
+      "path": "data/raw/data1_sim/fail/episode_000012.csv",
+      "label": 0,
+      "sha256": "d40f5fa3e1a6f1aac941a3b95d9f272c2bf286c90afeea0d854a4f1596eddb4b"
+    },
+    {
+      "episode_id": "data1/fail/episode_000013.csv",
+      "path": "data/raw/data1_sim/fail/episode_000013.csv",
+      "label": 0,
+      "sha256": "9543f4dd9e3430547b94bab44c89c591d438bcde11301e3d3f2ca5f2bf0ebf26"
+    },
+    {
+      "episode_id": "data1/fail/episode_000015.csv",
+      "path": "data/raw/data1_sim/fail/episode_000015.csv",
+      "label": 0,
+      "sha256": "86531f253a5899e5420428d83e4ce8c1c32a4b54b68eb1dd55643cf65a06bfb7"
+    },
+    {
+      "episode_id": "data1/fail/episode_000018.csv",
+      "path": "data/raw/data1_sim/fail/episode_000018.csv",
+      "label": 0,
+      "sha256": "7ea87aa87f9f07e501729a25b4da47af3ec0c0d71a7757dfebb2d74df286a554"
+    },
+    {
+      "episode_id": "data1/fail/episode_000019.csv",
+      "path": "data/raw/data1_sim/fail/episode_000019.csv",
+      "label": 0,
+      "sha256": "6fc422e3ab5b19e3a9b0d13eedb9bc27662c6039faddea5e3582022a94c96a8d"
+    },
+    {
+      "episode_id": "data1/fail/episode_000021.csv",
+      "path": "data/raw/data1_sim/fail/episode_000021.csv",
+      "label": 0,
+      "sha256": "b3ebc6fbb2e8cf6dba1fd754178c04d4f4b23d687f779bbbfa952aaecaf94ea2"
+    },
+    {
+      "episode_id": "data1/fail/episode_000025.csv",
+      "path": "data/raw/data1_sim/fail/episode_000025.csv",
+      "label": 0,
+      "sha256": "58fee79a500ea3f272b59c4fd33b31c0ce787b521913aacb23526e63551e85d8"
+    },
+    {
+      "episode_id": "data1/fail/episode_000028.csv",
+      "path": "data/raw/data1_sim/fail/episode_000028.csv",
+      "label": 0,
+      "sha256": "5981e84d7da9c4fb9d5d1286ef4025c37502dd59998ef4ee2321c84ab650564b"
+    },
+    {
+      "episode_id": "data1/fail/episode_000035.csv",
+      "path": "data/raw/data1_sim/fail/episode_000035.csv",
+      "label": 0,
+      "sha256": "8d58d2ce86e9f2665bd04bbb1fe2f22e2f0dff597b73dfd19317fd4e4b5f4a50"
+    },
+    {
+      "episode_id": "data1/fail/episode_000044.csv",
+      "path": "data/raw/data1_sim/fail/episode_000044.csv",
+      "label": 0,
+      "sha256": "18b70615a35e653733c601f51ad6af09f4252fcf5dfd57e8cfdb7f26d671afc7"
+    },
+    {
+      "episode_id": "data1/fail/episode_000045.csv",
+      "path": "data/raw/data1_sim/fail/episode_000045.csv",
+      "label": 0,
+      "sha256": "f57cfa2c899fc8a3a8fdc4a5758dcbe570f71d89c045b941969c2e2c556d4153"
+    },
+    {
+      "episode_id": "data1/fail/episode_000048.csv",
+      "path": "data/raw/data1_sim/fail/episode_000048.csv",
+      "label": 0,
+      "sha256": "e4d53886135fc2f36b13bb41685e368074bf3422befc762b458f904e9a26be86"
+    }
+  ]
+}

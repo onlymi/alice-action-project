@@ -1,0 +1,51 @@
+{
+  "status": "blocked",
+  "reason": "At least two nonconstant, distinct behavioral features are required.",
+  "feature_audit": {
+    "approach_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "approach_palm_speed_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_vertical_velocity_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_vertical_acceleration_std": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_horizontal_speed_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_straightness": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "placement_vertical_velocity_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "retreat_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "retreat_path_length": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    }
+  },
+  "domain_exclusions": {}
+}

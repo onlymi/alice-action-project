@@ -1,0 +1,9 @@
+path,label,tracking_error_mae
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000019.csv,0,0.0127563448
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000028.csv,0,0.018930480374999992
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000035.csv,0,0.015729768944444444
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000002.csv,1,0.00780639549999999
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000017.csv,1,0.030763083437499988
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000038.csv,1,0.011507862500000007
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000041.csv,1,0.014609627113636371
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000043.csv,1,0.023903745437500006

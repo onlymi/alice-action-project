@@ -1,0 +1,18 @@
+{
+  "name": "knn",
+  "description": "KNN 최근접 이웃 분류",
+  "requested_parameters": {},
+  "estimator_class": "KNeighborsClassifier",
+  "resolved_parameters": {
+    "algorithm": "auto",
+    "leaf_size": 30,
+    "metric": "minkowski",
+    "metric_params": null,
+    "n_jobs": null,
+    "n_neighbors": 5,
+    "p": 2,
+    "weights": "uniform"
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

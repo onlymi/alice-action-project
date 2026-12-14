@@ -1,0 +1,23 @@
+{
+  "name": "ripper",
+  "description": "RIPPER 규칙 기반 이진 분류",
+  "requested_parameters": {},
+  "estimator_class": "RipperClassifier",
+  "resolved_parameters": {
+    "alpha": 1.0,
+    "dl_allowance": 64,
+    "k": 2,
+    "max_rule_conds": null,
+    "max_rules": null,
+    "max_total_conds": null,
+    "min_rule_samples": null,
+    "min_ruleset_samples": null,
+    "n_discretize_bins": 10,
+    "pos_class": 0,
+    "prune_size": 0.33,
+    "random_state": 42,
+    "verbosity": 0
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

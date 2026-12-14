@@ -18,9 +18,12 @@ dist/
 # 전체 원본을 제외하고 data/splits_*/의 분할 목록은 추적합니다.
 /data/raw/
 /data/augmentation/
+/reference/
 
 # 학습 결과
-/outputs/
+# 실험 결과는 추적하고 개인 실행 기록과 잠금 파일은 제외합니다.
+/outputs/**/*.lock
+/outputs/**/.lock
 /checkpoints/
 /runs/
 *.pth

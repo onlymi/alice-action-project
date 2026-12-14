@@ -1,0 +1,361 @@
+{
+  "feature_groups": {
+    "A_pre_post_speeds_tracking_error_5": {
+      "features": [
+        "state__pre_opening_arm_speed",
+        "state__pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "state__post_opening_wrist_speed",
+        "state__post_opening_arm_speed"
+      ],
+      "augmentation_enabled": false
+    },
+    "B_pre_post_speeds_tracking_error_finger_progress_rates_10": {
+      "features": [
+        "state__pre_opening_arm_speed",
+        "state__pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "state__post_opening_wrist_speed",
+        "state__post_opening_arm_speed",
+        "state__opening_mean_finger_progress_rate__hand_index",
+        "state__opening_mean_finger_progress_rate__hand_middle",
+        "state__opening_mean_finger_progress_rate__hand_pinky",
+        "state__opening_mean_finger_progress_rate__hand_ring",
+        "state__opening_mean_finger_progress_rate__hand_thumb_p"
+      ],
+      "augmentation_enabled": false
+    },
+    "C_pre_post_speeds_tracking_error_finger_progress_rates_post_roll_11": {
+      "features": [
+        "state__pre_opening_arm_speed",
+        "state__pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "state__post_opening_wrist_speed",
+        "state__post_opening_arm_speed",
+        "state__opening_mean_finger_progress_rate__hand_index",
+        "state__opening_mean_finger_progress_rate__hand_middle",
+        "state__opening_mean_finger_progress_rate__hand_pinky",
+        "state__opening_mean_finger_progress_rate__hand_ring",
+        "state__opening_mean_finger_progress_rate__hand_thumb_p",
+        "state__post_opening_wrist_angle_change__wr_r"
+      ],
+      "augmentation_enabled": false
+    },
+    "D_pre_post_speeds_tracking_error_finger_progress_rates_post_yaw_11": {
+      "features": [
+        "state__pre_opening_arm_speed",
+        "state__pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "state__post_opening_wrist_speed",
+        "state__post_opening_arm_speed",
+        "state__opening_mean_finger_progress_rate__hand_index",
+        "state__opening_mean_finger_progress_rate__hand_middle",
+        "state__opening_mean_finger_progress_rate__hand_pinky",
+        "state__opening_mean_finger_progress_rate__hand_ring",
+        "state__opening_mean_finger_progress_rate__hand_thumb_p",
+        "state__post_opening_wrist_angle_change__wr_y"
+      ],
+      "augmentation_enabled": false
+    },
+    "E_pre_post_speeds_tracking_error_phase_motion_10": {
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean"
+      ],
+      "augmentation_enabled": false
+    },
+    "F_phase_tracking_grip_closure_palm_motion_5": {
+      "features": [
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean"
+      ],
+      "augmentation_enabled": false
+    }
+  },
+  "models": {
+    "rbf_svm": {
+      "name": "rbf_svm",
+      "parameters": {}
+    },
+    "decision_tree": {
+      "name": "decision_tree",
+      "parameters": {}
+    },
+    "extra_trees": {
+      "name": "extra_trees",
+      "parameters": {}
+    },
+    "nu_svm_rbf": {
+      "name": "nu_svm",
+      "parameters": {
+        "kernel": "rbf"
+      }
+    },
+    "knn_3": {
+      "name": "knn",
+      "parameters": {
+        "n_neighbors": 3
+      }
+    },
+    "logistic_regression_l2": {
+      "name": "logistic_regression",
+      "parameters": {
+        "C": 1.0,
+        "solver": "lbfgs",
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "class_weight": null
+      }
+    }
+  },
+  "inner_splits": 4,
+  "selection_metric": "balanced_accuracy",
+  "seed": 42,
+  "feature_config": {
+    "hand": "left",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_p"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_pinky": true,
+      "hand_ring": true,
+      "hand_thumb_y": true,
+      "hand_thumb_p": true
+    },
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2.0,
+    "post_opening_window_seconds": 1.0,
+    "post_release_window_seconds": 0.4,
+    "pre_opening_low_wrist_height_threshold_m": -0.23,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+    "post_opening_peak_window_seconds": 0.7,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
+    "post_velocity_group": "arm",
+    "still_speed_threshold": 0.01,
+    "stage_column": "stage",
+    "stage_names": [
+      "approach",
+      "grasp",
+      "lift",
+      "release"
+    ],
+    "closed_positions": {
+      "hand_index": 1.5432607,
+      "hand_middle": 1.5707963,
+      "hand_pinky": 1.5707963,
+      "hand_ring": 1.5707963,
+      "hand_thumb_p": 0.9540282
+    },
+    "open_positions": {
+      "hand_index": 9.362675e-08,
+      "hand_middle": 0.0,
+      "hand_pinky": 0.0,
+      "hand_ring": 0.0,
+      "hand_thumb_p": 0.0
+    }
+  },
+  "augmentation": {
+    "enabled": false,
+    "save_timeseries": false,
+    "include_fingers": true,
+    "copies_per_original": 3,
+    "amplitude_rad": 0.05,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42
+  },
+  "split_dir": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/splits",
+  "model_metadata": {
+    "rbf_svm": {
+      "name": "rbf_svm",
+      "description": "RBF 커널 C-SVM (SVC)",
+      "requested_parameters": {},
+      "estimator_class": "SVC",
+      "resolved_parameters": {
+        "C": 1.0,
+        "break_ties": false,
+        "cache_size": 200,
+        "class_weight": null,
+        "coef0": 0.0,
+        "decision_function_shape": "ovr",
+        "degree": 3,
+        "gamma": "scale",
+        "kernel": "rbf",
+        "max_iter": -1,
+        "probability": "deprecated",
+        "random_state": 42,
+        "shrinking": true,
+        "tol": 0.001,
+        "verbose": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "decision_tree": {
+      "name": "decision_tree",
+      "description": "결정트리 (DecisionTreeClassifier)",
+      "requested_parameters": {},
+      "estimator_class": "DecisionTreeClassifier",
+      "resolved_parameters": {
+        "ccp_alpha": 0.01,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 3,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "extra_trees": {
+      "name": "extra_trees",
+      "description": "Extra Trees",
+      "requested_parameters": {},
+      "estimator_class": "ExtraTreesClassifier",
+      "resolved_parameters": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": null,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "nu_svm_rbf": {
+      "name": "nu_svm",
+      "description": "ν-SVM (NuSVC, 기본 RBF 커널)",
+      "requested_parameters": {
+        "kernel": "rbf"
+      },
+      "estimator_class": "NuSVC",
+      "resolved_parameters": {
+        "break_ties": false,
+        "cache_size": 200,
+        "class_weight": null,
+        "coef0": 0.0,
+        "decision_function_shape": "ovr",
+        "degree": 3,
+        "gamma": "scale",
+        "kernel": "rbf",
+        "max_iter": -1,
+        "nu": 0.5,
+        "probability": "deprecated",
+        "random_state": 42,
+        "shrinking": true,
+        "tol": 0.001,
+        "verbose": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "knn_3": {
+      "name": "knn",
+      "description": "KNN 최근접 이웃 분류",
+      "requested_parameters": {
+        "n_neighbors": 3
+      },
+      "estimator_class": "KNeighborsClassifier",
+      "resolved_parameters": {
+        "algorithm": "auto",
+        "leaf_size": 30,
+        "metric": "minkowski",
+        "metric_params": null,
+        "n_jobs": null,
+        "n_neighbors": 3,
+        "p": 2,
+        "weights": "uniform"
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "logistic_regression_l2": {
+      "name": "logistic_regression",
+      "description": "Logistic Regression",
+      "requested_parameters": {
+        "C": 1.0,
+        "solver": "lbfgs",
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "class_weight": null
+      },
+      "estimator_class": "LogisticRegression",
+      "resolved_parameters": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    }
+  }
+}

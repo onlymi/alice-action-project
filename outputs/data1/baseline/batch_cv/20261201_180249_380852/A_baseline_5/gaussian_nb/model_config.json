@@ -1,0 +1,12 @@
+{
+  "name": "gaussian_nb",
+  "description": "Gaussian Naive Bayes",
+  "requested_parameters": {},
+  "estimator_class": "GaussianNB",
+  "resolved_parameters": {
+    "priors": null,
+    "var_smoothing": 1e-09
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

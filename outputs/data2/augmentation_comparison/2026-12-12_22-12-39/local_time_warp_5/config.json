@@ -1,0 +1,158 @@
+{
+  "dataset": {
+    "name": "data2",
+    "raw_dir": "data/raw/data2",
+    "split_dir": "data/splits_data2",
+    "output_root": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/data2/augmentation_comparison/2026-12-12_22-12-39/local_time_warp_5",
+    "expected_counts": {
+      "success": 17,
+      "fail": 26
+    },
+    "test_counts": {
+      "success": 4,
+      "fail": 4
+    },
+    "n_splits": 5,
+    "seed": 42
+  },
+  "model": {
+    "name": "rbf_svm",
+    "parameters": {}
+  },
+  "feature_names": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean"
+  ],
+  "feature_config": {
+    "hand": "right",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "statistics_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p",
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_ring",
+      "hand_pinky"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_ring": true,
+      "hand_pinky": true,
+      "hand_thumb_p": false
+    },
+    "opening_reference_mode": "episode_tail",
+    "opening_reference_tail_seconds": 0.5,
+    "opening_reference_closed_quantile": 0.9,
+    "opening_event_selection": "last",
+    "phase_segmentation_mode": "time_based",
+    "phase_smoothing_seconds": 0.2,
+    "phase_grasp_hold_seconds": 0.2,
+    "phase_transition_hold_seconds": 0.1,
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2,
+    "post_opening_window_seconds": 1,
+    "post_release_window_seconds": 0.4,
+    "pre_opening_low_wrist_height_threshold_m": -0.22,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.01,
+    "post_opening_peak_window_seconds": 0.2,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
+    "palm_tilt_axis": "z",
+    "palm_motion_speed_threshold_m_s": 0.01,
+    "palm_motion_hold_seconds": 0.2,
+    "palm_path_min_travel_m": 0.001,
+    "post_velocity_group": "wrist",
+    "still_speed_threshold": 0.01,
+    "stage_column": "stage",
+    "stage_names": [
+      "approach",
+      "grasp",
+      "lift",
+      "release"
+    ],
+    "closed_positions": {
+      "hand_index": 0.5532833,
+      "hand_middle": 0.6063667,
+      "hand_ring": 0.5992,
+      "hand_pinky": 1.09635,
+      "hand_thumb_p": -0.0043667
+    },
+    "open_positions": {
+      "hand_index": 0.0321,
+      "hand_middle": 0.0081667,
+      "hand_ring": 0.0055,
+      "hand_pinky": -0.0001,
+      "hand_thumb_p": 0.0001667
+    }
+  },
+  "augmentation": {
+    "enabled": true,
+    "method": "local_time_warp",
+    "save_timeseries": false,
+    "include_fingers": false,
+    "copies_per_original": 5,
+    "amplitude_rad": 0.005,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42,
+    "warp_segments_range": [
+      1,
+      1
+    ],
+    "warp_rows_range": [
+      1,
+      3
+    ]
+  },
+  "batch": {
+    "feature_groups": {},
+    "models": {}
+  },
+  "nested_cv": {
+    "inner_splits": 4,
+    "selection_metric": "balanced_accuracy",
+    "seed": 42,
+    "feature_groups": {},
+    "models": {}
+  },
+  "scatter": {
+    "group": null,
+    "model": null
+  },
+  "oof_reference_csv": null,
+  "column_mapping_file": "config/sim_column_mapping.json"
+}

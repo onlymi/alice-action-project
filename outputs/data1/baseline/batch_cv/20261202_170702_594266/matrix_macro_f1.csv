@@ -1,0 +1,8 @@
+feature_group,rbf_svm,decision_tree,extra_trees,nu_svm_rbf,knn_3,logistic_regression_l2
+A_speeds_tracking_phase_motion_10,0.7840 ± 0.1634,0.6622 ± 0.2348,0.8179 ± 0.1174,0.8213 ± 0.1146,0.8425 ± 0.1124,0.7365 ± 0.1684
+B_speeds_tracking_phase_motion_plus_start_palm_tilt_11,0.7578 ± 0.1799,0.6892 ± 0.1967,0.8179 ± 0.1174,0.7611 ± 0.1795,0.8425 ± 0.1124,0.6799 ± 0.2062
+C_speeds_tracking_phase_motion_plus_palm_tilt_change_11,0.7840 ± 0.1634,0.6876 ± 0.2678,0.8425 ± 0.1124,0.8213 ± 0.1146,0.8197 ± 0.1466,0.7103 ± 0.1758
+D_speeds_tracking_phase_motion_plus_palm_vertical_velocity_11,0.7840 ± 0.1634,0.6622 ± 0.2348,0.8179 ± 0.1174,0.8213 ± 0.1146,0.7857 ± 0.1859,0.7103 ± 0.1758
+E_speeds_tracking_phase_motion_plus_post_palm_horizontal_displacement_11,0.8213 ± 0.1146,0.6622 ± 0.2348,0.8425 ± 0.1124,0.8213 ± 0.1146,0.8086 ± 0.1663,0.7103 ± 0.1758
+F_speeds_tracking_phase_motion_plus_finger_midpoint_spread_11,0.7865 ± 0.2063,0.6622 ± 0.2348,0.8679 ± 0.1334,0.8205 ± 0.1715,0.8451 ± 0.1676,0.7951 ± 0.1457
+G_speeds_tracking_phase_motion_plus_palm_motion_onset_delay_11,실패,실패,실패,실패,실패,실패

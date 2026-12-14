@@ -1,0 +1,1959 @@
+[
+  {
+    "time": "2026-11-26 02:47:31",
+    "sort": "20261126024731480073",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/4_features/linear_svm/cv_20261126_024731_480073",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/4_features/linear_svm/cv_20261126_024731_480073",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "linear_svm",
+          "description": "Linear SVM (LinearSVC)",
+          "requested_parameters": {
+            "C": 1.0
+          },
+          "estimator_class": "LinearSVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 20000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "linear_svm",
+        "variant": "linear_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6854219948849105,
+          "macro_f1": 0.6875,
+          "failure_recall": 0.5882352941176471
+        },
+        "fold_mean": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6950000000000001,
+          "macro_f1": 0.6798701298701298,
+          "failure_recall": 0.6
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814576,
+          "balanced_accuracy": 0.09603240193925291,
+          "macro_f1": 0.0834333464047327,
+          "failure_recall": 0.25276251480171835
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.8,
+          "macro_f1": 0.75,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.75,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            10,
+            7
+          ],
+          [
+            5,
+            18
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A01"
+  },
+  {
+    "time": "2026-11-26 02:48:03",
+    "sort": "20261126024803217064",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/4_features/lda/cv_20261126_024803_217064",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/4_features/lda/cv_20261126_024803_217064",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "lda",
+          "description": "LDA 선형 판별 분석",
+          "requested_parameters": {},
+          "estimator_class": "LinearDiscriminantAnalysis",
+          "resolved_parameters": {
+            "covariance_estimator": null,
+            "n_components": null,
+            "priors": null,
+            "shrinkage": "auto",
+            "solver": "lsqr",
+            "store_covariance": false,
+            "tol": 0.0001
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "lda",
+        "variant": "lda",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7148337595907929,
+          "macro_f1": 0.7163120567375887,
+          "failure_recall": 0.6470588235294118
+        },
+        "fold_mean": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7150000000000001,
+          "macro_f1": 0.7041125541125541,
+          "failure_recall": 0.65
+        },
+        "fold_std": {
+          "accuracy": 0.10458250331675945,
+          "balanced_accuracy": 0.11462499242699599,
+          "macro_f1": 0.11462893660557776,
+          "failure_recall": 0.25276251480171835
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8333333333333333,
+          "macro_f1": 0.8545454545454545,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.875,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            11,
+            6
+          ],
+          [
+            5,
+            18
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A02"
+  },
+  {
+    "time": "2026-11-26 02:49:07",
+    "sort": "20261126024907925563",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/4_features/rbf_svm/cv_20261126_024907_925563",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/4_features/rbf_svm/cv_20261126_024907_925563",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7583120204603581,
+          "macro_f1": 0.7630019749835418,
+          "failure_recall": 0.6470588235294118
+        },
+        "fold_mean": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7733333333333333,
+          "macro_f1": 0.7500577200577201,
+          "failure_recall": 0.6666666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.16298006013006622,
+          "balanced_accuracy": 0.17828270309321156,
+          "macro_f1": 0.19176528509690394,
+          "failure_recall": 0.35843021946010944
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.75,
+          0.875,
+          0.625
+        ],
+        "confusion": [
+          [
+            11,
+            6
+          ],
+          [
+            3,
+            20
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A03"
+  },
+  {
+    "time": "2026-11-26 02:51:44",
+    "sort": "20261126025144779382",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/linear_svm/cv_20261126_025144_779382",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/linear_svm/cv_20261126_025144_779382",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "post_opening_mean_abs_acceleration"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "linear_svm",
+          "description": "Linear SVM (LinearSVC)",
+          "requested_parameters": {},
+          "estimator_class": "LinearSVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 20000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "linear_svm",
+        "variant": "linear_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6854219948849105,
+          "macro_f1": 0.6875,
+          "failure_recall": 0.5882352941176471
+        },
+        "fold_mean": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6950000000000001,
+          "macro_f1": 0.6798701298701298,
+          "failure_recall": 0.6
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814576,
+          "balanced_accuracy": 0.09603240193925291,
+          "macro_f1": 0.0834333464047327,
+          "failure_recall": 0.25276251480171835
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.8,
+          "macro_f1": 0.75,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.75,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            10,
+            7
+          ],
+          [
+            5,
+            18
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A04"
+  },
+  {
+    "time": "2026-11-26 02:52:03",
+    "sort": "20261126025203097193",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/lda/cv_20261126_025203_097193",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/lda/cv_20261126_025203_097193",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "post_opening_mean_abs_acceleration"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "lda",
+          "description": "LDA 선형 판별 분석",
+          "requested_parameters": {},
+          "estimator_class": "LinearDiscriminantAnalysis",
+          "resolved_parameters": {
+            "covariance_estimator": null,
+            "n_components": null,
+            "priors": null,
+            "shrinkage": "auto",
+            "solver": "lsqr",
+            "store_covariance": false,
+            "tol": 0.0001
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "lda",
+        "variant": "lda",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7225063938618925,
+          "macro_f1": 0.7206349206349206,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7283333333333333,
+          "macro_f1": 0.7138095238095239,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.05590169943749474,
+          "balanced_accuracy": 0.0639009650422694,
+          "macro_f1": 0.05346285293538805,
+          "failure_recall": 0.18257418583505539
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.625,
+          "macro_f1": 0.6190476190476191,
+          "failure_recall": 0.5
+        },
+        "fold_max": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.8,
+          "macro_f1": 0.75,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            6,
+            17
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A05"
+  },
+  {
+    "time": "2026-11-26 02:52:13",
+    "sort": "20261126025213715525",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025213_715525",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025213_715525",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "post_opening_mean_abs_acceleration"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7212276214833759,
+          "macro_f1": 0.7252747252747254,
+          "failure_recall": 0.5294117647058824
+        },
+        "fold_mean": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.735,
+          "macro_f1": 0.7176334776334776,
+          "failure_recall": 0.55
+        },
+        "fold_std": {
+          "accuracy": 0.125,
+          "balanced_accuracy": 0.13924399049470282,
+          "macro_f1": 0.15047033422289027,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.875,
+          0.875,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            9,
+            8
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A06"
+  },
+  {
+    "time": "2026-11-26 02:53:55",
+    "sort": "20261126025355512512",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/1_features/rbf_svm/cv_20261126_025355_512512",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/1_features/rbf_svm/cv_20261126_025355_512512",
+        "features": [
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.65,
+          "balanced_accuracy": 0.6419437340153453,
+          "macro_f1": 0.6419437340153453,
+          "failure_recall": 0.5882352941176471
+        },
+        "fold_mean": {
+          "accuracy": 0.65,
+          "balanced_accuracy": 0.6366666666666667,
+          "macro_f1": 0.6356709956709957,
+          "failure_recall": 0.5833333333333333
+        },
+        "fold_std": {
+          "accuracy": 0.13693063937629152,
+          "balanced_accuracy": 0.1302508263995963,
+          "macro_f1": 0.1390121414849064,
+          "failure_recall": 0.16666666666666666
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.4666666666666667,
+          "macro_f1": 0.4666666666666667,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8333333333333333,
+          "macro_f1": 0.8545454545454545,
+          "failure_recall": 0.75
+        },
+        "fold_accuracy": [
+          0.5,
+          0.625,
+          0.875,
+          0.625,
+          0.625
+        ],
+        "confusion": [
+          [
+            10,
+            7
+          ],
+          [
+            7,
+            16
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A07"
+  },
+  {
+    "time": "2026-11-26 02:54:06",
+    "sort": "20261126025406753659",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/1_features/lda/cv_20261126_025406_753659",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/1_features/lda/cv_20261126_025406_753659",
+        "features": [
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "lda",
+          "description": "LDA 선형 판별 분석",
+          "requested_parameters": {},
+          "estimator_class": "LinearDiscriminantAnalysis",
+          "resolved_parameters": {
+            "covariance_estimator": null,
+            "n_components": null,
+            "priors": null,
+            "shrinkage": "auto",
+            "solver": "lsqr",
+            "store_covariance": false,
+            "tol": 0.0001
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "lda",
+        "variant": "lda",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36507936507936506,
+          "failure_recall": 0.0
+        },
+        "fold_mean": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3641025641025641,
+          "failure_recall": 0.0
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814577,
+          "balanced_accuracy": 0.0,
+          "macro_f1": 0.028088336282316235,
+          "failure_recall": 0.0
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "failure_recall": 0.0
+        },
+        "fold_max": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.38461538461538464,
+          "failure_recall": 0.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.625,
+          0.625,
+          0.5,
+          0.5
+        ],
+        "confusion": [
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            23
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A08"
+  },
+  {
+    "time": "2026-11-26 02:54:13",
+    "sort": "20261126025413545417",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/1_features/linear_svm/cv_20261126_025413_545417",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/1_features/linear_svm/cv_20261126_025413_545417",
+        "features": [
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "linear_svm",
+          "description": "Linear SVM (LinearSVC)",
+          "requested_parameters": {},
+          "estimator_class": "LinearSVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 20000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "linear_svm",
+        "variant": "linear_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36507936507936506,
+          "failure_recall": 0.0
+        },
+        "fold_mean": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3641025641025641,
+          "failure_recall": 0.0
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814577,
+          "balanced_accuracy": 0.0,
+          "macro_f1": 0.028088336282316235,
+          "failure_recall": 0.0
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "failure_recall": 0.0
+        },
+        "fold_max": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.38461538461538464,
+          "failure_recall": 0.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.625,
+          0.625,
+          0.5,
+          0.5
+        ],
+        "confusion": [
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            23
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A09"
+  },
+  {
+    "time": "2026-11-26 02:54:55",
+    "sort": "20261126025455723651",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/lda/cv_20261126_025455_723651",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/lda/cv_20261126_025455_723651",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "lda",
+          "description": "LDA 선형 판별 분석",
+          "requested_parameters": {},
+          "estimator_class": "LinearDiscriminantAnalysis",
+          "resolved_parameters": {
+            "covariance_estimator": null,
+            "n_components": null,
+            "priors": null,
+            "shrinkage": "auto",
+            "solver": "lsqr",
+            "store_covariance": false,
+            "tol": 0.0001
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "lda",
+        "variant": "lda",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7148337595907929,
+          "macro_f1": 0.7163120567375887,
+          "failure_recall": 0.6470588235294118
+        },
+        "fold_mean": {
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.7150000000000001,
+          "macro_f1": 0.7041125541125541,
+          "failure_recall": 0.65
+        },
+        "fold_std": {
+          "accuracy": 0.10458250331675945,
+          "balanced_accuracy": 0.11462499242699599,
+          "macro_f1": 0.11462893660557776,
+          "failure_recall": 0.25276251480171835
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8333333333333333,
+          "macro_f1": 0.8545454545454545,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.875,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            11,
+            6
+          ],
+          [
+            5,
+            18
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A10"
+  },
+  {
+    "time": "2026-11-26 02:55:05",
+    "sort": "20261126025505066034",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/linear_svm/cv_20261126_025505_066034",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/linear_svm/cv_20261126_025505_066034",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "linear_svm",
+          "description": "Linear SVM (LinearSVC)",
+          "requested_parameters": {},
+          "estimator_class": "LinearSVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "class_weight": null,
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 20000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "linear_svm",
+        "variant": "linear_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6854219948849105,
+          "macro_f1": 0.6875,
+          "failure_recall": 0.5882352941176471
+        },
+        "fold_mean": {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.6950000000000001,
+          "macro_f1": 0.6798701298701298,
+          "failure_recall": 0.6
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814576,
+          "balanced_accuracy": 0.09603240193925291,
+          "macro_f1": 0.0834333464047327,
+          "failure_recall": 0.25276251480171835
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.8,
+          "macro_f1": 0.75,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.75,
+          0.75,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            10,
+            7
+          ],
+          [
+            5,
+            18
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A11"
+  },
+  {
+    "time": "2026-11-26 02:55:15",
+    "sort": "20261126025515716535",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.809462915601023,
+          "macro_f1": 0.8156682027649769,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.8183333333333334,
+          "macro_f1": 0.8086002886002888,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.14252192813739223,
+          "balanced_accuracy": 0.16649991658322905,
+          "macro_f1": 0.16628666786906326,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A12"
+  },
+  {
+    "time": "2026-11-26 03:06:12",
+    "sort": "20261126030612555990",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/4_features/rbf_svm/cv_20261126_030612_555990",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/4_features/rbf_svm/cv_20261126_030612_555990",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.8,
+          "balanced_accuracy": 0.7723785166240409,
+          "macro_f1": 0.7802197802197802,
+          "failure_recall": 0.5882352941176471
+        },
+        "fold_mean": {
+          "accuracy": 0.8,
+          "balanced_accuracy": 0.7883333333333333,
+          "macro_f1": 0.7758152958152958,
+          "failure_recall": 0.6166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.11180339887498948,
+          "balanced_accuracy": 0.1056724498943157,
+          "macro_f1": 0.13102427675090222,
+          "failure_recall": 0.2738612787525831
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.625,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.875,
+          0.875,
+          0.875,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            10,
+            7
+          ],
+          [
+            1,
+            22
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13"
+      }
+    ],
+    "id": "A13"
+  }
+]

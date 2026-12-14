@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "save_timeseries": false,
+  "include_fingers": true,
+  "copies_per_original": 1,
+  "amplitude_rad": 0.3,
+  "knot_spacing_seconds": 0.5,
+  "seed": 42
+}

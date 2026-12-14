@@ -1,0 +1,2110 @@
+[
+  {
+    "time": "2026-11-26 02:55:15",
+    "sort": "20261126025515716535",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {},
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 1.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.809462915601023,
+          "macro_f1": 0.8156682027649769,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.8183333333333334,
+          "macro_f1": 0.8086002886002888,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.14252192813739223,
+          "balanced_accuracy": 0.16649991658322905,
+          "macro_f1": 0.16628666786906326,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.8438,
+          0.875,
+          0.875,
+          0.9062
+        ],
+        "train_mean_accuracy": 0.875,
+        "changed_predictions": 0,
+        "changes": []
+      }
+    ],
+    "id": "H01"
+  },
+  {
+    "time": "2026-11-26 03:22:04",
+    "sort": "20261126032204373269",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032204_373269",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032204_373269",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 0.1,
+            "gamma": "scale",
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 0.1,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36507936507936506,
+          "failure_recall": 0.0
+        },
+        "fold_mean": {
+          "accuracy": 0.575,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3641025641025641,
+          "failure_recall": 0.0
+        },
+        "fold_std": {
+          "accuracy": 0.06846531968814577,
+          "balanced_accuracy": 0.0,
+          "macro_f1": 0.028088336282316235,
+          "failure_recall": 0.0
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "failure_recall": 0.0
+        },
+        "fold_max": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.38461538461538464,
+          "failure_recall": 0.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.625,
+          0.625,
+          0.5,
+          0.5
+        ],
+        "confusion": [
+          [
+            0,
+            17
+          ],
+          [
+            0,
+            23
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.5625,
+          0.5625,
+          0.5625,
+          0.5938,
+          0.5938
+        ],
+        "train_mean_accuracy": 0.57502,
+        "changed_predictions": 14,
+        "changes": [
+          {
+            "episode": "F-000001",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000003",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000004",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000005",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000006",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000007",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000008",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000011",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000012",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000013",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000019",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000021",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000002",
+            "label": 1,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000020",
+            "label": 1,
+            "old_prediction": 0,
+            "prediction": 1
+          }
+        ]
+      }
+    ],
+    "id": "H02"
+  },
+  {
+    "time": "2026-11-26 03:22:19",
+    "sort": "20261126032219519175",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032219_519175",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032219_519175",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 10,
+            "gamma": "scale",
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 10,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.675,
+          "balanced_accuracy": 0.6713554987212276,
+          "macro_f1": 0.6698412698412699,
+          "failure_recall": 0.6470588235294118
+        },
+        "fold_mean": {
+          "accuracy": 0.675,
+          "balanced_accuracy": 0.6883333333333334,
+          "macro_f1": 0.6603463203463203,
+          "failure_recall": 0.6666666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.18957188610128875,
+          "balanced_accuracy": 0.20527758983602884,
+          "macro_f1": 0.1986449683373686,
+          "failure_recall": 0.35843021946010944
+        },
+        "fold_min": {
+          "accuracy": 0.375,
+          "balanced_accuracy": 0.3666666666666667,
+          "macro_f1": 0.36507936507936506,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.375,
+          0.75,
+          0.875,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            11,
+            6
+          ],
+          [
+            7,
+            16
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.9688,
+          0.9688,
+          1.0,
+          0.9688,
+          1.0
+        ],
+        "train_mean_accuracy": 0.9812799999999999,
+        "changed_predictions": 6,
+        "changes": [
+          {
+            "episode": "F-000003",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000016",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000022",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000027",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000038",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000043",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          }
+        ]
+      }
+    ],
+    "id": "H03"
+  },
+  {
+    "time": "2026-11-26 03:24:15",
+    "sort": "20261126032415978117",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032415_978117",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032415_978117",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 0.3,
+            "gamma": "scale",
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 0.3,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5664961636828645,
+          "macro_f1": 0.5157384987893463,
+          "failure_recall": 0.17647058823529413
+        },
+        "fold_mean": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5716666666666667,
+          "macro_f1": 0.5023776223776225,
+          "failure_recall": 0.18333333333333332
+        },
+        "fold_std": {
+          "accuracy": 0.08838834764831845,
+          "balanced_accuracy": 0.07444237144709097,
+          "macro_f1": 0.1386903683893346,
+          "failure_recall": 0.1707825127659933
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3333333333333333,
+          "failure_recall": 0.0
+        },
+        "fold_max": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.6666666666666666,
+          "macro_f1": 0.6666666666666667,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_accuracy": [
+          0.625,
+          0.75,
+          0.625,
+          0.625,
+          0.5
+        ],
+        "confusion": [
+          [
+            3,
+            14
+          ],
+          [
+            1,
+            22
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.8125,
+          0.6875,
+          0.6562,
+          0.6875,
+          0.8125
+        ],
+        "train_mean_accuracy": 0.73124,
+        "changed_predictions": 10,
+        "changes": [
+          {
+            "episode": "F-000001",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000003",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000007",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000008",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000011",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000012",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000013",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000019",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000021",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000002",
+            "label": 1,
+            "old_prediction": 0,
+            "prediction": 1
+          }
+        ]
+      }
+    ],
+    "id": "H04"
+  },
+  {
+    "time": "2026-11-26 03:24:23",
+    "sort": "20261126032423146113",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032423_146113",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032423_146113",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 3,
+            "gamma": "scale",
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 3,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.809462915601023,
+          "macro_f1": 0.8156682027649769,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.8183333333333334,
+          "macro_f1": 0.8086002886002888,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.14252192813739223,
+          "balanced_accuracy": 0.16649991658322905,
+          "macro_f1": 0.16628666786906326,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.9062,
+          0.9375,
+          0.8438,
+          0.9062
+        ],
+        "train_mean_accuracy": 0.89374,
+        "changed_predictions": 0,
+        "changes": []
+      }
+    ],
+    "id": "H05"
+  },
+  {
+    "time": "2026-11-26 03:25:47",
+    "sort": "20261126032547639369",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032547_639369",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032547_639369",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": "scale",
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.809462915601023,
+          "macro_f1": 0.8156682027649769,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.8183333333333334,
+          "macro_f1": 0.8086002886002888,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.14252192813739223,
+          "balanced_accuracy": 0.16649991658322905,
+          "macro_f1": 0.16628666786906326,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.8438,
+          0.875,
+          0.875,
+          0.9062
+        ],
+        "train_mean_accuracy": 0.875,
+        "changed_predictions": 0,
+        "changes": []
+      }
+    ],
+    "id": "H06"
+  },
+  {
+    "time": "2026-11-26 03:26:41",
+    "sort": "20261126032641843370",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032641_843370",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032641_843370",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": 0.05,
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": 0.05,
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7212276214833759,
+          "macro_f1": 0.7252747252747254,
+          "failure_recall": 0.5294117647058824
+        },
+        "fold_mean": {
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.735,
+          "macro_f1": 0.7176334776334776,
+          "failure_recall": 0.55
+        },
+        "fold_std": {
+          "accuracy": 0.125,
+          "balanced_accuracy": 0.13924399049470282,
+          "macro_f1": 0.15047033422289027,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.875,
+          0.875,
+          0.75,
+          0.625
+        ],
+        "confusion": [
+          [
+            9,
+            8
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.75,
+          0.8125,
+          0.8125,
+          0.8438
+        ],
+        "train_mean_accuracy": 0.8187599999999999,
+        "changed_predictions": 3,
+        "changes": [
+          {
+            "episode": "F-000011",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000012",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "F-000013",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          }
+        ]
+      }
+    ],
+    "id": "H07"
+  },
+  {
+    "time": "2026-11-26 03:26:56",
+    "sort": "20261126032656356695",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032656_356695",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032656_356695",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": 0.2,
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": 0.2,
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.809462915601023,
+          "macro_f1": 0.8156682027649769,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.825,
+          "balanced_accuracy": 0.8183333333333334,
+          "macro_f1": 0.8086002886002888,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.14252192813739223,
+          "balanced_accuracy": 0.16649991658322905,
+          "macro_f1": 0.16628666786906326,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          1.0,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.8438,
+          0.875,
+          0.875,
+          0.9062
+        ],
+        "train_mean_accuracy": 0.875,
+        "changed_predictions": 0,
+        "changes": []
+      }
+    ],
+    "id": "H08"
+  },
+  {
+    "time": "2026-11-26 03:27:28",
+    "sort": "20261126032728961626",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032728_961626",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032728_961626",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": 0.8,
+            "class_weight": null
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": null,
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": 0.8,
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7583120204603581,
+          "macro_f1": 0.7630019749835418,
+          "failure_recall": 0.6470588235294118
+        },
+        "fold_mean": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7633333333333333,
+          "macro_f1": 0.7512698412698413,
+          "failure_recall": 0.6666666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.18540496217739158,
+          "balanced_accuracy": 0.19593082679580795,
+          "macro_f1": 0.20300681315649646,
+          "failure_recall": 0.35843021946010944
+        },
+        "fold_min": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.4666666666666667,
+          "failure_recall": 0.25
+        },
+        "fold_max": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.75,
+          1.0,
+          0.875,
+          0.75,
+          0.5
+        ],
+        "confusion": [
+          [
+            11,
+            6
+          ],
+          [
+            3,
+            20
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "train_mean_accuracy": 1.0,
+        "changed_predictions": 4,
+        "changes": [
+          {
+            "episode": "F-000003",
+            "label": 0,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000002",
+            "label": 1,
+            "old_prediction": 0,
+            "prediction": 1
+          },
+          {
+            "episode": "S-000027",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000046",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          }
+        ]
+      }
+    ],
+    "id": "H09"
+  },
+  {
+    "time": "2026-11-26 03:29:46",
+    "sort": "20261126032946633349",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032946_633349",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_032946_633349",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": "scale",
+            "class_weight": "balanced"
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": "balanced",
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.8,
+          "balanced_accuracy": 0.7877237851662404,
+          "macro_f1": 0.7916666666666667,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.8,
+          "balanced_accuracy": 0.7983333333333333,
+          "macro_f1": 0.7832034632034632,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.11180339887498948,
+          "balanced_accuracy": 0.14366241293006635,
+          "macro_f1": 0.1368352549002896,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.875,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            3,
+            20
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.875,
+          0.9062,
+          0.9062,
+          0.8438,
+          0.9062
+        ],
+        "train_mean_accuracy": 0.88748,
+        "changed_predictions": 1,
+        "changes": [
+          {
+            "episode": "S-000022",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          }
+        ]
+      }
+    ],
+    "id": "H10"
+  },
+  {
+    "time": "2026-11-26 03:37:19",
+    "sort": "20261126033719628274",
+    "kind": "single",
+    "directory": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_033719_628274",
+    "evaluations": [
+      {
+        "path": "outputs/baseline/custom/5_features/rbf_svm/cv_20261126_033719_628274",
+        "features": [
+          "post_opening_wrist_speed",
+          "post_opening_arm_speed",
+          "pre_opening_arm_speed",
+          "pre_opening_mean_finger_speed",
+          "tracking_error_mae"
+        ],
+        "feature_config": {
+          "hand": "left",
+          "source": "state",
+          "timestamp_column": "timestamp",
+          "timestamp_scale_to_seconds": 1.0,
+          "position_unit": "rad",
+          "finger_joint_suffixes": [
+            "hand_index",
+            "hand_middle",
+            "hand_pinky",
+            "hand_ring",
+            "hand_thumb_p"
+          ],
+          "wrist_joint_suffixes": [
+            "wr_y",
+            "wr_p",
+            "wr_r"
+          ],
+          "arm_joint_suffixes": [
+            "sh_p",
+            "sh_r",
+            "sh_y",
+            "el_p"
+          ],
+          "validate_urdf_limits": false,
+          "finger_mapping_confirmed": false,
+          "joint_limit_tolerance_rad": 1e-06,
+          "opening_calibration": "manual",
+          "closed_at_upper": {
+            "hand_index": true,
+            "hand_middle": true,
+            "hand_pinky": true,
+            "hand_ring": true,
+            "hand_thumb_y": true,
+            "hand_thumb_p": true
+          },
+          "opening_start_ratio": 0.1,
+          "opening_complete_ratio": 0.9,
+          "opening_hold_seconds": 0.1,
+          "pre_opening_window_seconds": 2.0,
+          "post_opening_window_seconds": 1.0,
+          "post_velocity_group": "arm",
+          "still_speed_threshold": null,
+          "stage_column": null,
+          "stage_names": [],
+          "closed_positions": {
+            "hand_index": 1.5432607,
+            "hand_middle": 1.5707963,
+            "hand_pinky": 1.5707963,
+            "hand_ring": 1.5707963,
+            "hand_thumb_p": 0.9540282
+          },
+          "open_positions": {
+            "hand_index": 9.362675e-08,
+            "hand_middle": 0.0,
+            "hand_pinky": 0.0,
+            "hand_ring": 0.0,
+            "hand_thumb_p": 0.0
+          }
+        },
+        "model_meta": {
+          "name": "rbf_svm",
+          "description": "RBF 커널 C-SVM (SVC)",
+          "requested_parameters": {
+            "C": 2.0,
+            "gamma": "scale",
+            "class_weight": {
+              "0": 2,
+              "1": 1
+            }
+          },
+          "estimator_class": "SVC",
+          "resolved_parameters": {
+            "C": 2.0,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": {
+              "0": 2,
+              "1": 1
+            },
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": "deprecated",
+            "random_state": 42,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "preprocessing": "StandardScaler",
+          "sklearn_version": "1.9.1"
+        },
+        "model": "rbf_svm",
+        "variant": "rbf_svm",
+        "group": "single",
+        "oof": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7659846547314578,
+          "macro_f1": 0.7678916827852997,
+          "failure_recall": 0.7058823529411765
+        },
+        "fold_mean": {
+          "accuracy": 0.775,
+          "balanced_accuracy": 0.7783333333333333,
+          "macro_f1": 0.7586002886002887,
+          "failure_recall": 0.7166666666666666
+        },
+        "fold_std": {
+          "accuracy": 0.10458250331675945,
+          "balanced_accuracy": 0.13249737942901196,
+          "macro_f1": 0.12738246341640688,
+          "failure_recall": 0.29814239699997197
+        },
+        "fold_min": {
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        "fold_max": {
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        "fold_accuracy": [
+          0.625,
+          0.75,
+          0.875,
+          0.875,
+          0.75
+        ],
+        "confusion": [
+          [
+            12,
+            5
+          ],
+          [
+            4,
+            19
+          ]
+        ],
+        "split_signature": "385141508e0c6ecb9d50e61bd5d8a00e6c7fe19825d2c1e58a6ed871c7833d13",
+        "train_fold_accuracy": [
+          0.9062,
+          0.875,
+          0.9375,
+          0.875,
+          0.9375
+        ],
+        "train_mean_accuracy": 0.90624,
+        "changed_predictions": 2,
+        "changes": [
+          {
+            "episode": "S-000016",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          },
+          {
+            "episode": "S-000022",
+            "label": 1,
+            "old_prediction": 1,
+            "prediction": 0
+          }
+        ]
+      }
+    ],
+    "id": "H11"
+  }
+]

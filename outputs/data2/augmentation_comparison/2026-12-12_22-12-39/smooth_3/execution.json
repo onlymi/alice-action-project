@@ -1,0 +1,8 @@
+{
+  "condition": "smooth_3",
+  "exit_code": 0,
+  "elapsed_seconds": 24.39,
+  "result_folders": [
+    "custom/10_features/rbf_svm/cv_20261212_221241_542796"
+  ]
+}

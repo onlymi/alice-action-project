@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "copies_per_original": 1,
+  "amplitude_rad": 0.005,
+  "knot_spacing_seconds": 0.3,
+  "seed": 42
+}

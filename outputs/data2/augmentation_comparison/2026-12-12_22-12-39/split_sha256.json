@@ -1,0 +1,13 @@
+{
+  "data/splits_data2/development.csv": "f71529fd9af7c57089ebb537c455ac206b4badbadd6dc18178a700d38ccc128e",
+  "data/splits_data2/fold_1/train.csv": "5f7b12194e17f5b90e8bf36ab17a6745663107f4a1ccbb566e4c0ed2039832ac",
+  "data/splits_data2/fold_1/valid.csv": "ec0cc1109046a726c0b05a2dd455bc2aaa2f84460705c0046aabe984214449bc",
+  "data/splits_data2/fold_2/train.csv": "b47f39accbfde241a369ef92b7ae24ce5b15d0662d7f0d4358ffd3a946bd836e",
+  "data/splits_data2/fold_2/valid.csv": "19aee1f77ddf831e894d747b700d6b670fcd8eab2c1289e83bcf7d67be7f8922",
+  "data/splits_data2/fold_3/train.csv": "63946ba43e143863e4d7629f0c272a5703f95c4d4a129429ecae74933cb00808",
+  "data/splits_data2/fold_3/valid.csv": "37d438f6062ae9848ac4ec3e70984dca6ac3f518dc85605c89e3a519cbfc50cf",
+  "data/splits_data2/fold_4/train.csv": "09af17ed98d39efaaaa3f00fc1c5b18740995578c3826f42fab59e199507342b",
+  "data/splits_data2/fold_4/valid.csv": "3b5180a491679bbca08b28f7474804b05604abb4cb4dec836da6edbc6b1b0091",
+  "data/splits_data2/fold_5/train.csv": "ea0c9417d316f7e035b6c13c4ff75efe88d963375a33f74b4d7cc8899cb0c03b",
+  "data/splits_data2/fold_5/valid.csv": "db2b9017b068a84f313f2824cf1f11e4e2750e9857577bdc02d72089aa271e8b"
+}

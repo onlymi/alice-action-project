@@ -1,0 +1,8 @@
+{
+  "protocol": "cv",
+  "evaluation_split": "development_oof",
+  "model_source": "fold_refit",
+  "manifest_path": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/data1/full_factorial/splits/seed_44/development.csv",
+  "evaluated_episodes": 40,
+  "dataset": "data1"
+}

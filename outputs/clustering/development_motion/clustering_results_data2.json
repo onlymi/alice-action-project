@@ -1,0 +1,85 @@
+{
+  "status": "blocked",
+  "verification": "exploratory",
+  "reason": "At least two nonconstant, distinct behavioral features are required.",
+  "feature_audit": {
+    "approach_duration": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": 8.055853920515574,
+      "maximum": 18.904403866809883,
+      "extreme_count_3iqr": 0
+    },
+    "approach_palm_speed_mean": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": 0.024947388651669757,
+      "maximum": 0.09622919939769542,
+      "extreme_count_3iqr": 2
+    },
+    "lift_duration": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": 0.1067235859124871,
+      "maximum": 7.41138560687433,
+      "extreme_count_3iqr": 1
+    },
+    "lift_vertical_velocity_mean": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": -0.015943914589982504,
+      "maximum": 0.09653468449827055,
+      "extreme_count_3iqr": 1
+    },
+    "lift_vertical_acceleration_std": {
+      "missing_fraction": 0.3142857142857143,
+      "status": "excess_missing",
+      "minimum": 0.08786086767049567,
+      "maximum": 0.2938541297052172,
+      "extreme_count_3iqr": 0
+    },
+    "transport_duration": {
+      "missing_fraction": 0.6285714285714286,
+      "status": "excess_missing",
+      "minimum": 0.10604453870625541,
+      "maximum": 2.9882604055496245,
+      "extreme_count_3iqr": 1
+    },
+    "transport_horizontal_speed_mean": {
+      "missing_fraction": 0.6285714285714286,
+      "status": "excess_missing",
+      "minimum": 0.01619129709086928,
+      "maximum": 0.1049044293489887,
+      "extreme_count_3iqr": 0
+    },
+    "transport_straightness": {
+      "missing_fraction": 0.6285714285714286,
+      "status": "excess_missing",
+      "minimum": 0.8958424011652353,
+      "maximum": 1.0,
+      "extreme_count_3iqr": 0
+    },
+    "placement_vertical_velocity_mean": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": -0.05738738025927601,
+      "maximum": -0.0002806013969621162,
+      "extreme_count_3iqr": 1
+    },
+    "retreat_duration": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": 3.287380699893955,
+      "maximum": 8.163265306122451,
+      "extreme_count_3iqr": 1
+    },
+    "retreat_path_length": {
+      "missing_fraction": 0.2857142857142857,
+      "status": "excess_missing",
+      "minimum": 0.04553257607299999,
+      "maximum": 0.3600173512152675,
+      "extreme_count_3iqr": 1
+    }
+  },
+  "domain_exclusions": {}
+}

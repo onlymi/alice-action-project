@@ -1,0 +1,36 @@
+path,status,error,thumb_closed,thumb_open,opening_status,opening_start_s,opening_complete_s
+data/raw/data2/fail/episode_000011.csv,success,,0.21896000000000002,0.0001,completed,24.06015037593985,24.59720730397422
+data/raw/data2/fail/episode_000013.csv,failed,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0012700000000000016,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000014.csv,failed,episode_000014.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.07149000000000005,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000017.csv,failed,episode_000017.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.03955,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000018.csv,failed,episode_000018.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.002729999999999981,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000019.csv,failed,episode_000019.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.13734000000000057,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000022.csv,success,,0.15598000000000012,0.0001,completed,17.40064446831364,18.045112781954888
+data/raw/data2/fail/episode_000023.csv,failed,episode_000023.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.014960000000000048,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000029.csv,failed,episode_000029.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.05804000000000007,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000034.csv,success,,0.0665,0.0001,completed,11.558854718981973,13.785790031813361
+data/raw/data2/fail/episode_000035.csv,failed,episode_000035.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0008,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000037.csv,failed,episode_000037.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0003,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000040.csv,failed,episode_000040.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0087,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000041.csv,failed,episode_000041.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.009680000000000069,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000042.csv,success,,0.00034000000000000057,0.0001,completed,12.61930010604454,13.679745493107106
+data/raw/data2/fail/episode_000045.csv,success,,0.0003,0.0001,completed,12.93743372216331,13.997879109225876
+data/raw/data2/fail/episode_000046.csv,failed,episode_000046.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.060379999999999934,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000047.csv,success,,0.005770000000000036,0.0001,completed,16.755037115588546,17.497348886532343
+data/raw/data2/fail/episode_000050.csv,failed,episode_000050.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.10632000000000065,0.0001,start_not_found,,
+data/raw/data2/fail/episode_000051.csv,success,,0.62129,0.0001,completed,15.164369034994698,16.118769883351007
+data/raw/data2/fail/episode_000053.csv,success,,0.5721499999999999,0.0001,completed,14.194236926360727,15.154749199573107
+data/raw/data2/fail/episode_000055.csv,failed,episode_000055.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.45462,0.0001,start_not_found,,
+data/raw/data2/success/episode_000003.csv,failed,episode_000003.csv: 손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.,0.03382000000000054,0.0001,completed,18.904403866809883,19.763694951664878
+data/raw/data2/success/episode_000004.csv,failed,episode_000004.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0003,0.0001,start_not_found,,
+data/raw/data2/success/episode_000006.csv,failed,episode_000006.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.01923000000000001,0.0001,start_not_found,,
+data/raw/data2/success/episode_000007.csv,failed,episode_000007.csv: 손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.,0.001450000000000017,0.0001,completed,11.063372717508056,15.252416756176155
+data/raw/data2/success/episode_000009.csv,failed,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.04423999999999998,0.0001,start_not_found,,
+data/raw/data2/success/episode_000024.csv,success,,0.16980000000000003,0.0001,completed,15.359828141783028,16.219119226638025
+data/raw/data2/success/episode_000027.csv,failed,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0292,0.0001,start_not_found,,
+data/raw/data2/success/episode_000031.csv,success,,0.0005,0.0001,completed,13.319011815252416,14.39312567132116
+data/raw/data2/success/episode_000033.csv,failed,episode_000033.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0012199999999999989,0.0001,start_not_found,,
+data/raw/data2/success/episode_000036.csv,failed,episode_000036.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.04076999999999996,0.0001,start_not_found,,
+data/raw/data2/success/episode_000048.csv,success,,0.022469999999999882,0.0001,completed,14.316012725344645,15.164369034994698
+data/raw/data2/success/episode_000049.csv,success,,0.0007,0.0001,completed,12.93743372216331,13.997879109225876
+data/raw/data2/success/episode_000052.csv,failed,episode_000052.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,0.0007700000000000017,0.0001,start_not_found,,

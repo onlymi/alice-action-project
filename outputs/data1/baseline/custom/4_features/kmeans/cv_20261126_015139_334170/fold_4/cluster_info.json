@@ -1,0 +1,116 @@
+{
+  "feature_names": [
+    "pre_opening_mean_finger_position__hand_index",
+    "pre_opening_mean_finger_position__hand_middle",
+    "pre_opening_mean_finger_position__hand_pinky",
+    "pre_opening_mean_finger_position__hand_ring"
+  ],
+  "feature_config": {
+    "hand": "left",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_p"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_pinky": true,
+      "hand_ring": true,
+      "hand_thumb_y": true,
+      "hand_thumb_p": true
+    },
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2.0,
+    "post_opening_window_seconds": 1.0,
+    "post_velocity_group": "arm",
+    "still_speed_threshold": null,
+    "stage_column": null,
+    "stage_names": [],
+    "closed_positions": {
+      "hand_index": 1.5432607,
+      "hand_middle": 1.5707963,
+      "hand_pinky": 1.5707963,
+      "hand_ring": 1.5707963,
+      "hand_thumb_p": 0.9540282
+    },
+    "open_positions": {
+      "hand_index": 9.362675e-08,
+      "hand_middle": 0.0,
+      "hand_pinky": 0.0,
+      "hand_ring": 0.0,
+      "hand_thumb_p": 0.0
+    }
+  },
+  "model_parameters": {
+    "max_iter": 300,
+    "n_clusters": 3,
+    "n_init": 10,
+    "random_state": 42,
+    "tol": 0.0001
+  },
+  "classes": [
+    0,
+    1
+  ],
+  "cluster_class_counts_train": [
+    [
+      7,
+      8
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      9
+    ]
+  ],
+  "cluster_mapped_labels": [
+    1,
+    0,
+    1
+  ],
+  "scaler_mean": [
+    1.537893923552083,
+    1.5554637775416662,
+    1.5601220770312494,
+    1.5409377223958332
+  ],
+  "scaler_scale": [
+    0.010139858481647838,
+    0.012135995509577162,
+    0.011724075459342499,
+    0.01941665725215798
+  ],
+  "projection": "train_pca",
+  "pca_explained_variance_ratio": [
+    0.7822582633859115,
+    0.15538622399440213
+  ],
+  "note": "PCA fitted on Train only. Colors are full-space clusters; no 2D decision regions are drawn."
+}

@@ -1,0 +1,187 @@
+# LDA 기준 실험 로그
+
+- 시작 시각: 2026-11-24T15:50:17+09:00
+- 실행 모드: `cv`
+- 특징 모드: `custom`
+- 특징 버전: `motion_v3`
+- 모델: LDA
+- Solver: `lsqr`
+- Shrinkage: `auto`
+- 정규화: `StandardScaler`
+- 특징 수: 1
+- 특징: opening_duration_s
+- 증강: 없음
+
+## 실행 출력
+
+```text
+특징 버전: motion_v3
+특징 모드: custom
+입력 종류: state
+특징 수: 1
+사용하는 손: left
+
+사용한 특징:
+- opening_duration_s
+
+설정:
+{
+  "hand": "left",
+  "source": "state",
+  "timestamp_column": "timestamp",
+  "timestamp_scale_to_seconds": 1.0,
+  "position_unit": "rad",
+  "finger_joint_suffixes": [
+    "hand_index",
+    "hand_middle",
+    "hand_pinky",
+    "hand_ring",
+    "hand_thumb_p"
+  ],
+  "wrist_joint_suffixes": [
+    "wr_y",
+    "wr_p",
+    "wr_r"
+  ],
+  "arm_joint_suffixes": [
+    "sh_p",
+    "sh_r",
+    "sh_y",
+    "el_p"
+  ],
+  "validate_urdf_limits": false,
+  "finger_mapping_confirmed": false,
+  "joint_limit_tolerance_rad": 1e-06,
+  "opening_calibration": "manual",
+  "closed_at_upper": {
+    "hand_index": true,
+    "hand_middle": true,
+    "hand_pinky": true,
+    "hand_ring": true,
+    "hand_thumb_y": true,
+    "hand_thumb_p": true
+  },
+  "opening_start_ratio": 0.1,
+  "opening_complete_ratio": 0.9,
+  "opening_hold_seconds": 0.1,
+  "pre_opening_window_seconds": 0.5,
+  "post_opening_window_seconds": 0.5,
+  "post_velocity_group": "wrist",
+  "still_speed_threshold": null,
+  "stage_column": null,
+  "stage_names": [],
+  "closed_positions": {
+    "hand_index": 1.5432607,
+    "hand_middle": 1.5707963,
+    "hand_pinky": 1.5707963,
+    "hand_ring": 1.5707963,
+    "hand_thumb_p": 0.9540282
+  },
+  "open_positions": {
+    "hand_index": 9.362675e-08,
+    "hand_middle": 0.0,
+    "hand_pinky": 0.0,
+    "hand_ring": 0.0,
+    "hand_thumb_p": 0.0
+  }
+}
+
+========================================
+Fold 1
+Train: (32, 1)
+Valid: (8, 1)
+Train accuracy: 0.5938
+
+[Fold 1 Valid]
+accuracy: 0.5000
+balanced_accuracy: 0.4000
+macro_f1: 0.3333
+failure_recall: 0.0000
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[0 3]
+ [1 4]]
+
+========================================
+Fold 2
+Train: (32, 1)
+Valid: (8, 1)
+Train accuracy: 0.5938
+
+[Fold 2 Valid]
+accuracy: 0.5000
+balanced_accuracy: 0.4667
+macro_f1: 0.4667
+failure_recall: 0.3333
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[1 2]
+ [2 3]]
+
+========================================
+Fold 3
+Train: (32, 1)
+Valid: (8, 1)
+Train accuracy: 0.5625
+
+[Fold 3 Valid]
+accuracy: 0.6250
+balanced_accuracy: 0.5667
+macro_f1: 0.5636
+failure_recall: 0.3333
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[1 2]
+ [1 4]]
+
+========================================
+Fold 4
+Train: (32, 1)
+Valid: (8, 1)
+Train accuracy: 0.5938
+
+[Fold 4 Valid]
+accuracy: 0.5000
+balanced_accuracy: 0.5000
+macro_f1: 0.3333
+failure_recall: 0.0000
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[0 4]
+ [0 4]]
+
+========================================
+Fold 5
+Train: (32, 1)
+Valid: (8, 1)
+Train accuracy: 0.5625
+
+[Fold 5 Valid]
+accuracy: 0.5000
+balanced_accuracy: 0.5000
+macro_f1: 0.3333
+failure_recall: 0.0000
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[0 4]
+ [0 4]]
+
+[5-fold 평균 ± 표본 표준편차]
+accuracy: 0.5250 ± 0.0559
+balanced_accuracy: 0.4867 ± 0.0606
+macro_f1: 0.4061 ± 0.1053
+failure_recall: 0.1333 ± 0.1826
+
+[Development 전체 OOF]
+accuracy: 0.5250
+balanced_accuracy: 0.4719
+macro_f1: 0.4203
+failure_recall: 0.1176
+혼동행렬: 행=실제, 열=예측 / 순서=[실패, 성공]
+[[ 2 15]
+ [ 4 19]]
+
+검증 결과 저장 위치: /Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/custom/1_features/cv_20261124_155017_960069
+
+```
+
+## 실행 상태
+
+- 상태: 성공
+- 종료 시각: 2026-11-24T15:50:19+09:00
+- 실행 시간: 1.04초

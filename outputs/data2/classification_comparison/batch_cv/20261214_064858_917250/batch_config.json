@@ -1,0 +1,2364 @@
+{
+  "feature_groups": {
+    "G1_grasp_orientation": [
+      "release_object_tilt_deg",
+      "grasp_max_hand_closure"
+    ],
+    "G2_rotational_motion": [
+      "release_object_tilt_deg",
+      "axial_roll_transfer"
+    ],
+    "G3_rotation_release": [
+      "release_object_tilt_deg",
+      "axial_roll_transfer",
+      "opening_finger_progress_dispersion_mean",
+      "post_release_palm_angular_speed_max"
+    ]
+  },
+  "models": {
+    "logistic_l2": {
+      "name": "logistic_regression",
+      "description": "Logistic Regression",
+      "requested_parameters": {
+        "penalty": "l2",
+        "C": 0.01,
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": "balanced"
+      },
+      "estimator_class": "LogisticRegression",
+      "resolved_parameters": {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 2000,
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "linear_svm": {
+      "name": "linear_svm",
+      "description": "Linear SVM (LinearSVC)",
+      "requested_parameters": {
+        "C": 0.1,
+        "class_weight": "balanced"
+      },
+      "estimator_class": "LinearSVC",
+      "resolved_parameters": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 20000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "rbf_svm": {
+      "name": "rbf_svm",
+      "description": "RBF 커널 C-SVM (SVC)",
+      "requested_parameters": {
+        "C": 1.0,
+        "gamma": "scale",
+        "class_weight": "balanced"
+      },
+      "estimator_class": "SVC",
+      "resolved_parameters": {
+        "C": 1.0,
+        "break_ties": false,
+        "cache_size": 200,
+        "class_weight": "balanced",
+        "coef0": 0.0,
+        "decision_function_shape": "ovr",
+        "degree": 3,
+        "gamma": "scale",
+        "kernel": "rbf",
+        "max_iter": -1,
+        "probability": "deprecated",
+        "random_state": 42,
+        "shrinking": true,
+        "tol": 0.001,
+        "verbose": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    }
+  },
+  "feature_config": {
+    "hand": "auto",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "column_mapping": {
+      "state.l_sh_p": "observation.state.l_sh_p",
+      "state.l_sh_r": "observation.state.l_sh_r",
+      "state.l_sh_y": "observation.state.l_sh_y",
+      "state.l_el_p": "observation.state.l_el_p",
+      "state.l_wr_y": "observation.state.l_wr_y",
+      "state.l_wr_p": "observation.state.l_wr_p",
+      "state.l_wr_r": "observation.state.l_wr_r",
+      "state.l_hand_index": "observation.state.left_index",
+      "state.l_hand_middle": "observation.state.left_middle",
+      "state.l_hand_ring": "observation.state.left_ring",
+      "state.l_hand_pinky": "observation.state.left_pinky",
+      "state.l_hand_thumb_p": "observation.state.left_thumb",
+      "state.l_hand_thumb_y": "observation.state.left_thumb_aux",
+      "state.r_sh_p": "observation.state.r_sh_p",
+      "state.r_sh_r": "observation.state.r_sh_r",
+      "state.r_sh_y": "observation.state.r_sh_y",
+      "state.r_el_p": "observation.state.r_el_p",
+      "state.r_wr_y": "observation.state.r_wr_y",
+      "state.r_wr_p": "observation.state.r_wr_p",
+      "state.r_wr_r": "observation.state.r_wr_r",
+      "state.r_hand_index": "observation.state.right_index",
+      "state.r_hand_middle": "observation.state.right_middle",
+      "state.r_hand_ring": "observation.state.right_ring",
+      "state.r_hand_pinky": "observation.state.right_pinky",
+      "state.r_hand_thumb_p": "observation.state.right_thumb",
+      "state.r_hand_thumb_y": "observation.state.right_thumb_aux",
+      "action.l_sh_p": "action.l_sh_p",
+      "action.l_sh_r": "action.l_sh_r",
+      "action.l_sh_y": "action.l_sh_y",
+      "action.l_el_p": "action.l_el_p",
+      "action.l_wr_y": "action.l_wr_y",
+      "action.l_wr_p": "action.l_wr_p",
+      "action.l_wr_r": "action.l_wr_r",
+      "action.l_hand_index": "action.left_index",
+      "action.l_hand_middle": "action.left_middle",
+      "action.l_hand_ring": "action.left_ring",
+      "action.l_hand_pinky": "action.left_pinky",
+      "action.l_hand_thumb_p": "action.left_thumb",
+      "action.l_hand_thumb_y": "action.left_thumb_aux",
+      "action.r_sh_p": "action.r_sh_p",
+      "action.r_sh_r": "action.r_sh_r",
+      "action.r_sh_y": "action.r_sh_y",
+      "action.r_el_p": "action.r_el_p",
+      "action.r_wr_y": "action.r_wr_y",
+      "action.r_wr_p": "action.r_wr_p",
+      "action.r_wr_r": "action.r_wr_r",
+      "action.r_hand_index": "action.right_index",
+      "action.r_hand_middle": "action.right_middle",
+      "action.r_hand_ring": "action.right_ring",
+      "action.r_hand_pinky": "action.right_pinky",
+      "action.r_hand_thumb_p": "action.right_thumb",
+      "action.r_hand_thumb_y": "action.right_thumb_aux"
+    },
+    "statistics_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p",
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_ring",
+      "hand_pinky"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_ring": true,
+      "hand_pinky": true,
+      "hand_thumb_p": false
+    },
+    "opening_reference_mode": "episode_tail",
+    "opening_reference_tail_seconds": 0.5,
+    "opening_reference_closed_quantile": 0.9,
+    "opening_reference_fallback_suffixes": [],
+    "opening_event_selection": "last",
+    "phase_segmentation_mode": "time_based",
+    "phase_smoothing_seconds": 0.2,
+    "phase_grasp_hold_seconds": 0.2,
+    "phase_transition_hold_seconds": 0.1,
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2.0,
+    "post_opening_window_seconds": 1.0,
+    "post_release_window_seconds": 0.4,
+    "pre_opening_low_wrist_height_threshold_m": -0.22,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.01,
+    "post_opening_peak_window_seconds": 0.2,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
+    "palm_tilt_axis": "z",
+    "palm_motion_speed_threshold_m_s": 0.01,
+    "palm_motion_hold_seconds": 0.2,
+    "palm_path_min_travel_m": 0.001,
+    "post_velocity_group": "wrist",
+    "still_speed_threshold": 0.01,
+    "stage_column": "stage",
+    "stage_names": [
+      "approach",
+      "grasp",
+      "lift",
+      "release"
+    ],
+    "closed_positions": {
+      "hand_index": 0.5532833,
+      "hand_middle": 0.6063667,
+      "hand_ring": 0.5992,
+      "hand_pinky": 1.09635,
+      "hand_thumb_p": -0.0043667
+    },
+    "open_positions": {
+      "hand_index": 0.0321,
+      "hand_middle": 0.0081667,
+      "hand_ring": 0.0055,
+      "hand_pinky": -0.0001,
+      "hand_thumb_p": 0.0001667
+    }
+  },
+  "robot_metadata": {
+    "urdf_path": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/alice_m1_urdf/alice_m1.urdf",
+    "urdf_sha256": "b8be8a2d6a554ad5545b483d71a21338c74c7ffbd844aa8d7aaa8d17eaeb7837",
+    "position_unit": "rad",
+    "velocity_unit": "rad/s",
+    "effort_unit": "N*m",
+    "finger_csv_mapping_candidates": {
+      "hand_index": "index_proximal_joint",
+      "hand_middle": "middle_proximal_joint",
+      "hand_pinky": "pinky_proximal_joint",
+      "hand_ring": "ring_proximal_joint",
+      "hand_thumb_y": "thumb_metacarpal_joint",
+      "hand_thumb_p": "thumb_proximal_joint"
+    },
+    "joints": {
+      "l_sh_p": {
+        "name": "l_sh_p",
+        "joint_type": "revolute",
+        "parent_link": "torso_link",
+        "child_link": "left_arm_link_1",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.24,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -3.141592653589793,
+        "upper": 3.141592653589793,
+        "velocity": 13.3,
+        "effort": 120.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_sh_r": {
+        "name": "l_sh_r",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_1",
+        "child_link": "left_arm_link_2",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.2617993877991494,
+        "upper": 3.141592653589793,
+        "velocity": 13.3,
+        "effort": 120.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_sh_y": {
+        "name": "l_sh_y",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_2",
+        "child_link": "left_arm_link_3",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.3962634015954636,
+        "upper": 1.3962634015954636,
+        "velocity": 16.02,
+        "effort": 60.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_el_p": {
+        "name": "l_el_p",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_3",
+        "child_link": "left_arm_link_4",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.26
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -2.0943951023931953,
+        "upper": 0.0,
+        "velocity": 16.02,
+        "effort": 60.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_wr_y": {
+        "name": "l_wr_y",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_4",
+        "child_link": "left_arm_link_5",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.255
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.3962634015954636,
+        "upper": 1.3962634015954636,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_wr_p": {
+        "name": "l_wr_p",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_5",
+        "child_link": "left_arm_link_6",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.6981317007977318,
+        "upper": 0.6981317007977318,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_wr_r": {
+        "name": "l_wr_r",
+        "joint_type": "revolute",
+        "parent_link": "left_arm_link_6",
+        "child_link": "left_arm_link_7",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.5707963267948966,
+        "upper": 0.3490658503988659,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "l_hand": {
+        "name": "l_hand",
+        "joint_type": "fixed",
+        "parent_link": "left_arm_link_7",
+        "child_link": "left_base_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.077
+        ],
+        "origin_rpy": [
+          0.0,
+          3.1416,
+          1.5708
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_thumb_metacarpal_joint": {
+        "name": "left_thumb_metacarpal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_base_link",
+        "child_link": "left_thumb_metacarpal_link",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0045,
+          -0.019,
+          0.027825
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.16787
+        ],
+        "lower": 0.0,
+        "upper": 1.57,
+        "velocity": 2.6175,
+        "effort": 0.5,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_thumb_proximal_joint": {
+        "name": "left_thumb_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_thumb_metacarpal_link",
+        "child_link": "left_thumb_proximal_link",
+        "axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          -0.014227,
+          0.0
+        ],
+        "origin_rpy": [
+          -0.17488,
+          0.23736,
+          -0.16787
+        ],
+        "lower": 0.0,
+        "upper": 1.03,
+        "velocity": 2.5303,
+        "effort": 1.1,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_thumb_distal_joint": {
+        "name": "left_thumb_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_thumb_proximal_link",
+        "child_link": "left_thumb_distal_link",
+        "axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          -0.052,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.03,
+        "velocity": 2.5303,
+        "effort": 1.1,
+        "mimic_joint": "left_thumb_proximal_joint",
+        "mimic_multiplier": 1.0,
+        "mimic_offset": 0.0
+      },
+      "left_thumb_tip_joint": {
+        "name": "left_thumb_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_thumb_distal_link",
+        "child_link": "left_thumb_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          -0.026529,
+          -0.0017734
+        ],
+        "origin_rpy": [
+          0.06675,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_thumb_touch_joint": {
+        "name": "left_thumb_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_thumb_distal_link",
+        "child_link": "left_thumb_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          -0.013836,
+          0.0076686
+        ],
+        "origin_rpy": [
+          0.17488,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_index_proximal_joint": {
+        "name": "left_index_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_base_link",
+        "child_link": "left_index_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0021349,
+          -0.029578,
+          0.080876
+        ],
+        "origin_rpy": [
+          0.11819,
+          0.14743,
+          0.17422
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_index_distal_joint": {
+        "name": "left_index_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_index_proximal_link",
+        "child_link": "left_index_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.032
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "left_index_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "left_index_tip_joint": {
+        "name": "left_index_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_index_distal_link",
+        "child_link": "left_index_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.011097,
+          0.0,
+          0.035739
+        ],
+        "origin_rpy": [
+          0.0,
+          0.48723,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_index_touch_joint": {
+        "name": "left_index_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_index_distal_link",
+        "child_link": "left_index_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.014497,
+          0.0,
+          0.023303
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_middle_proximal_joint": {
+        "name": "left_middle_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_base_link",
+        "child_link": "left_middle_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0045935,
+          -0.010061,
+          0.084993
+        ],
+        "origin_rpy": [
+          0.039468,
+          0.1483,
+          0.057975
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_middle_distal_joint": {
+        "name": "left_middle_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_middle_proximal_link",
+        "child_link": "left_middle_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.037
+        ],
+        "origin_rpy": [
+          0.0,
+          0.12654,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "left_middle_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "left_middle_tip_joint": {
+        "name": "left_middle_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_middle_distal_link",
+        "child_link": "left_middle_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0073534,
+          0.0,
+          0.041703
+        ],
+        "origin_rpy": [
+          0.0,
+          0.34907,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_middle_touch_joint": {
+        "name": "left_middle_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_middle_distal_link",
+        "child_link": "left_middle_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.012493,
+          0.0,
+          0.028393
+        ],
+        "origin_rpy": [
+          0.0,
+          0.34907,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_ring_proximal_joint": {
+        "name": "left_ring_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_base_link",
+        "child_link": "left_ring_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0046877,
+          0.010026,
+          0.083982
+        ],
+        "origin_rpy": [
+          -0.039462,
+          0.14721,
+          -0.057932
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_ring_distal_joint": {
+        "name": "left_ring_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_ring_proximal_link",
+        "child_link": "left_ring_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.035
+        ],
+        "origin_rpy": [
+          0.0,
+          0.12654,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "left_ring_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "left_ring_tip_joint": {
+        "name": "left_ring_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_ring_distal_link",
+        "child_link": "left_ring_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0071824,
+          0.0,
+          0.040734
+        ],
+        "origin_rpy": [
+          0.0,
+          0.34907,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_ring_touch_joint": {
+        "name": "left_ring_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_ring_distal_link",
+        "child_link": "left_ring_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.012028,
+          0.0,
+          0.027796
+        ],
+        "origin_rpy": [
+          0.0,
+          0.34907,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_pinky_proximal_joint": {
+        "name": "left_pinky_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_base_link",
+        "child_link": "left_pinky_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0023733,
+          0.029356,
+          0.078694
+        ],
+        "origin_rpy": [
+          -0.11815,
+          0.14491,
+          -0.17392
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_pinky_distal_joint": {
+        "name": "left_pinky_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "left_pinky_proximal_link",
+        "child_link": "left_pinky_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.029
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "left_pinky_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "left_pinky_tip_joint": {
+        "name": "left_pinky_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_pinky_distal_link",
+        "child_link": "left_pinky_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.010221,
+          0.0,
+          0.032918
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_pinky_touch_joint": {
+        "name": "left_pinky_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "left_pinky_distal_link",
+        "child_link": "left_pinky_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.01401,
+          0.0,
+          0.021124
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_sh_p": {
+        "name": "r_sh_p",
+        "joint_type": "revolute",
+        "parent_link": "torso_link",
+        "child_link": "right_arm_link_1",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          -0.24,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -3.141592653589793,
+        "upper": 3.141592653589793,
+        "velocity": 13.3,
+        "effort": 120.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_sh_r": {
+        "name": "r_sh_r",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_1",
+        "child_link": "right_arm_link_2",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -3.141592653589793,
+        "upper": 0.2617993877991494,
+        "velocity": 13.3,
+        "effort": 120.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_sh_y": {
+        "name": "r_sh_y",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_2",
+        "child_link": "right_arm_link_3",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.3962634015954636,
+        "upper": 1.3962634015954636,
+        "velocity": 16.02,
+        "effort": 60.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_el_p": {
+        "name": "r_el_p",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_3",
+        "child_link": "right_arm_link_4",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.26
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -2.0943951023931953,
+        "upper": 0.0,
+        "velocity": 16.02,
+        "effort": 60.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_wr_y": {
+        "name": "r_wr_y",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_4",
+        "child_link": "right_arm_link_5",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.255
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.3962634015954636,
+        "upper": 1.3962634015954636,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_wr_p": {
+        "name": "r_wr_p",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_5",
+        "child_link": "right_arm_link_6",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.6981317007977318,
+        "upper": 0.6981317007977318,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_wr_r": {
+        "name": "r_wr_r",
+        "joint_type": "revolute",
+        "parent_link": "right_arm_link_6",
+        "child_link": "right_arm_link_7",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.3490658503988659,
+        "upper": 1.5707963267948966,
+        "velocity": 8.69,
+        "effort": 34.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "r_hand": {
+        "name": "r_hand",
+        "joint_type": "fixed",
+        "parent_link": "right_arm_link_7",
+        "child_link": "right_base_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.077
+        ],
+        "origin_rpy": [
+          0.0,
+          3.1416,
+          -1.5708
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_thumb_metacarpal_joint": {
+        "name": "right_thumb_metacarpal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_base_link",
+        "child_link": "right_thumb_metacarpal_link",
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "origin_xyz": [
+          0.005619,
+          0.019867,
+          0.027825
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          -0.16787
+        ],
+        "lower": 0.0,
+        "upper": 1.57,
+        "velocity": 2.6175,
+        "effort": 0.5,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_thumb_proximal_joint": {
+        "name": "right_thumb_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_thumb_metacarpal_link",
+        "child_link": "right_thumb_proximal_link",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.014227,
+          0.0
+        ],
+        "origin_rpy": [
+          0.17488,
+          0.23736,
+          0.16787
+        ],
+        "lower": 0.0,
+        "upper": 1.03,
+        "velocity": 2.5303,
+        "effort": 1.1,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_thumb_distal_joint": {
+        "name": "right_thumb_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_thumb_proximal_link",
+        "child_link": "right_thumb_distal_link",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.052,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.03,
+        "velocity": 2.5303,
+        "effort": 1.1,
+        "mimic_joint": "right_thumb_proximal_joint",
+        "mimic_multiplier": 1.0,
+        "mimic_offset": 0.0
+      },
+      "right_thumb_tip_joint": {
+        "name": "right_thumb_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_thumb_distal_link",
+        "child_link": "right_thumb_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0265287811635831,
+          -0.00177344281307929
+        ],
+        "origin_rpy": [
+          -0.0667504507189062,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_thumb_touch_joint": {
+        "name": "right_thumb_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_thumb_distal_link",
+        "child_link": "right_thumb_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0137927522748974,
+          0.00767659940411662
+        ],
+        "origin_rpy": [
+          -0.0667504507189062,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_index_proximal_joint": {
+        "name": "right_index_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_base_link",
+        "child_link": "right_index_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0021181,
+          0.029568,
+          0.080876
+        ],
+        "origin_rpy": [
+          -0.11819,
+          0.14743,
+          -0.17422
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_index_distal_joint": {
+        "name": "right_index_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_index_proximal_link",
+        "child_link": "right_index_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.032
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "right_index_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "right_index_tip_joint": {
+        "name": "right_index_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_index_distal_link",
+        "child_link": "right_index_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.011097,
+          0.0,
+          0.035739
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_index_touch_joint": {
+        "name": "right_index_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_index_distal_link",
+        "child_link": "right_index_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.014497,
+          0.0,
+          0.023303
+        ],
+        "origin_rpy": [
+          1.7145,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_middle_proximal_joint": {
+        "name": "right_middle_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_base_link",
+        "child_link": "right_middle_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0045767,
+          0.010051,
+          0.084993
+        ],
+        "origin_rpy": [
+          -0.039468,
+          0.1483,
+          -0.057975
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_middle_distal_joint": {
+        "name": "right_middle_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_middle_proximal_link",
+        "child_link": "right_middle_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.037
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "right_middle_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "right_middle_tip_joint": {
+        "name": "right_middle_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_middle_distal_link",
+        "child_link": "right_middle_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.012558,
+          0.0,
+          0.040442
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_middle_touch_joint": {
+        "name": "right_middle_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_middle_distal_link",
+        "child_link": "right_middle_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.015975871997898,
+          0.0,
+          0.0265894268903603
+        ],
+        "origin_rpy": [
+          0.0,
+          0.475602221168456,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_ring_proximal_joint": {
+        "name": "right_ring_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_base_link",
+        "child_link": "right_ring_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0046709,
+          -0.010037,
+          0.083982
+        ],
+        "origin_rpy": [
+          0.039462,
+          0.14721,
+          0.057932
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_ring_distal_joint": {
+        "name": "right_ring_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_ring_proximal_link",
+        "child_link": "right_ring_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.035
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "right_ring_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "right_ring_tip_joint": {
+        "name": "right_ring_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_ring_distal_link",
+        "child_link": "right_ring_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.012266,
+          0.0,
+          0.039501
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_ring_touch_joint": {
+        "name": "right_ring_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_ring_distal_link",
+        "child_link": "right_ring_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0154392324697935,
+          0.0,
+          0.0260561041381566
+        ],
+        "origin_rpy": [
+          0.0,
+          0.475602221168648,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_pinky_proximal_joint": {
+        "name": "right_pinky_proximal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_base_link",
+        "child_link": "right_pinky_proximal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.0023566,
+          -0.029366,
+          0.078694
+        ],
+        "origin_rpy": [
+          0.11815,
+          0.14491,
+          0.17392
+        ],
+        "lower": 0.0,
+        "upper": 1.41,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_pinky_distal_joint": {
+        "name": "right_pinky_distal_joint",
+        "joint_type": "revolute",
+        "parent_link": "right_pinky_proximal_link",
+        "child_link": "right_pinky_distal_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.029
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.63,
+        "velocity": 2.2685,
+        "effort": 2.0,
+        "mimic_joint": "right_pinky_proximal_joint",
+        "mimic_multiplier": 1.155,
+        "mimic_offset": 0.0
+      },
+      "right_pinky_tip_joint": {
+        "name": "right_pinky_tip_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_pinky_distal_link",
+        "child_link": "right_pinky_tip_link",
+        "axis": null,
+        "origin_xyz": [
+          0.010221,
+          0.0,
+          0.032918
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_pinky_touch_joint": {
+        "name": "right_pinky_touch_joint",
+        "joint_type": "fixed",
+        "parent_link": "right_pinky_distal_link",
+        "child_link": "right_pinky_touch_link",
+        "axis": null,
+        "origin_xyz": [
+          0.01401,
+          0.0,
+          0.021124
+        ],
+        "origin_rpy": [
+          0.0,
+          0.4756,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "head_y": {
+        "name": "head_y",
+        "joint_type": "revolute",
+        "parent_link": "torso_link",
+        "child_link": "head_yaw",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.08
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.7853981633974483,
+        "upper": 0.7853981633974483,
+        "velocity": 24.92,
+        "effort": 10.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "head_p": {
+        "name": "head_p",
+        "joint_type": "revolute",
+        "parent_link": "head_yaw",
+        "child_link": "head_pitch",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.8726646259971648,
+        "upper": 0.8726646259971648,
+        "velocity": 24.92,
+        "effort": 10.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_cam": {
+        "name": "zed_cam",
+        "joint_type": "fixed",
+        "parent_link": "head_pitch",
+        "child_link": "zed_cam_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0723,
+          0.0,
+          0.1244
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_center_camera_joint": {
+        "name": "zed_center_camera_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_cam_link",
+        "child_link": "zed_camera_center",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.016
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_right_camera_joint": {
+        "name": "zed_right_camera_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_camera_center",
+        "child_link": "zed_right_camera_frame",
+        "axis": null,
+        "origin_xyz": [
+          -0.01,
+          -0.06,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_left_camera_joint": {
+        "name": "zed_left_camera_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_camera_center",
+        "child_link": "zed_left_camera_frame",
+        "axis": null,
+        "origin_xyz": [
+          -0.01,
+          0.06,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_imu_joint": {
+        "name": "zed_imu_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_camera_center",
+        "child_link": "zed_imu_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_right_camera_optical_joint": {
+        "name": "zed_right_camera_optical_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_right_camera_frame",
+        "child_link": "zed_right_camera_optical_frame",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          -1.57,
+          0.0,
+          -1.57
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "zed_left_camera_optical_joint": {
+        "name": "zed_left_camera_optical_joint",
+        "joint_type": "fixed",
+        "parent_link": "zed_left_camera_frame",
+        "child_link": "zed_left_camera_optical_frame",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          -1.57,
+          0.0,
+          -1.57
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "waist_y": {
+        "name": "waist_y",
+        "joint_type": "revolute",
+        "parent_link": "upper_torso_link",
+        "child_link": "torso_link",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin_xyz": [
+          0.035,
+          0.0,
+          0.38
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -0.7853981633974483,
+        "upper": 0.7853981633974483,
+        "velocity": 13.3,
+        "effort": 120.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "waist_upper_pitch": {
+        "name": "waist_upper_pitch",
+        "joint_type": "revolute",
+        "parent_link": "upper_torso_mimic_link",
+        "child_link": "upper_torso_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.28
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.4835298641951802,
+        "upper": 0.0,
+        "velocity": 10.47,
+        "effort": 320.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "upper_torso_mimic": {
+        "name": "upper_torso_mimic",
+        "joint_type": "revolute",
+        "parent_link": "lower_torso_mimic_link",
+        "child_link": "upper_torso_mimic_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.2312
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.4835298641951802,
+        "velocity": 10.47,
+        "effort": 1000.0,
+        "mimic_joint": "waist_upper_pitch",
+        "mimic_multiplier": -1.0,
+        "mimic_offset": 0.0
+      },
+      "lower_torso_mimic": {
+        "name": "lower_torso_mimic",
+        "joint_type": "revolute",
+        "parent_link": "lower_torso_link",
+        "child_link": "lower_torso_mimic_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.0,
+          0.28
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": 0.0,
+        "upper": 1.4835298641951802,
+        "velocity": 10.47,
+        "effort": 1000.0,
+        "mimic_joint": "waist_lower_pitch",
+        "mimic_multiplier": -1.0,
+        "mimic_offset": 0.0
+      },
+      "waist_lower_pitch": {
+        "name": "waist_lower_pitch",
+        "joint_type": "revolute",
+        "parent_link": "base_link",
+        "child_link": "lower_torso_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          -0.15,
+          0.0,
+          0.21
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": -1.4835298641951802,
+        "upper": 0.0,
+        "velocity": 10.47,
+        "effort": 320.0,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "imu_fixed": {
+        "name": "imu_fixed",
+        "joint_type": "fixed",
+        "parent_link": "base_link",
+        "child_link": "imu_link",
+        "axis": null,
+        "origin_xyz": [
+          -0.08,
+          0.0,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "left_wheel_joint": {
+        "name": "left_wheel_joint",
+        "joint_type": "continuous",
+        "parent_link": "base_link",
+        "child_link": "left_wheel_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          0.222,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "right_wheel_joint": {
+        "name": "right_wheel_joint",
+        "joint_type": "continuous",
+        "parent_link": "base_link",
+        "child_link": "right_wheel_link",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin_xyz": [
+          0.0,
+          -0.222,
+          0.0
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      },
+      "base_joint": {
+        "name": "base_joint",
+        "joint_type": "fixed",
+        "parent_link": "base_footprint",
+        "child_link": "base_link",
+        "axis": null,
+        "origin_xyz": [
+          0.0,
+          0.0,
+          -0.127
+        ],
+        "origin_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lower": null,
+        "upper": null,
+        "velocity": null,
+        "effort": null,
+        "mimic_joint": null,
+        "mimic_multiplier": null,
+        "mimic_offset": null
+      }
+    }
+  },
+  "split_dir": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/splits_data2",
+  "augmentation": {
+    "enabled": false,
+    "save_timeseries": true,
+    "include_fingers": false,
+    "copies_per_original": 3,
+    "amplitude_rad": 0.005,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42,
+    "method": "smooth",
+    "warp_segments_range": [
+      1,
+      1
+    ],
+    "warp_rows_range": [
+      1,
+      3
+    ],
+    "max_gap_seconds": null
+  },
+  "dataset": {
+    "name": "data2",
+    "raw_dir": "data/raw/data2",
+    "split_dir": "data/splits_data2",
+    "output_root": "outputs/data2/classification_comparison",
+    "expected_counts": {
+      "success": 17,
+      "fail": 26
+    },
+    "test_counts": {
+      "success": 4,
+      "fail": 4
+    },
+    "n_splits": 5,
+    "seed": 42
+  },
+  "group_augmentation": {
+    "G1_grasp_orientation": {
+      "enabled": false,
+      "save_timeseries": true,
+      "include_fingers": false,
+      "copies_per_original": 3,
+      "amplitude_rad": 0.005,
+      "knot_spacing_seconds": 0.5,
+      "seed": 42,
+      "method": "smooth",
+      "warp_segments_range": [
+        1,
+        1
+      ],
+      "warp_rows_range": [
+        1,
+        3
+      ],
+      "max_gap_seconds": null
+    },
+    "G2_rotational_motion": {
+      "enabled": false,
+      "save_timeseries": true,
+      "include_fingers": false,
+      "copies_per_original": 3,
+      "amplitude_rad": 0.005,
+      "knot_spacing_seconds": 0.5,
+      "seed": 42,
+      "method": "smooth",
+      "warp_segments_range": [
+        1,
+        1
+      ],
+      "warp_rows_range": [
+        1,
+        3
+      ],
+      "max_gap_seconds": null
+    },
+    "G3_rotation_release": {
+      "enabled": false,
+      "save_timeseries": true,
+      "include_fingers": false,
+      "copies_per_original": 3,
+      "amplitude_rad": 0.005,
+      "knot_spacing_seconds": 0.5,
+      "seed": 42,
+      "method": "smooth",
+      "warp_segments_range": [
+        1,
+        1
+      ],
+      "warp_rows_range": [
+        1,
+        3
+      ],
+      "max_gap_seconds": null
+    }
+  }
+}

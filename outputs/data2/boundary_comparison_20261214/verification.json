@@ -1,0 +1,11 @@
+{
+  "boundary_records_checked": 240,
+  "train_valid_intersections": 0,
+  "B0_matching_previous_predictions": 35,
+  "fixed_folds": 5,
+  "repeated_folds": 50,
+  "nested_inner_folds": 20,
+  "nested_outer_folds": 5,
+  "test_evaluation": false,
+  "augmentation": false
+}

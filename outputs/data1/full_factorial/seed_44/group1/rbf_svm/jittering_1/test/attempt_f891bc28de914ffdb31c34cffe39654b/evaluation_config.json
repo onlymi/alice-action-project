@@ -1,0 +1,10 @@
+{
+  "protocol": "test",
+  "evaluation_split": "fixed_test",
+  "model_source": "development_refit",
+  "manifest_path": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/data1/full_factorial/splits/seed_44/test.csv",
+  "evaluated_episodes": 8,
+  "dataset": "data1",
+  "test_manifest": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/data1/full_factorial/splits/seed_44/test.csv",
+  "retrained": true
+}

@@ -1,0 +1,27 @@
+{
+  "name": "nu_svm",
+  "description": "ν-SVM (NuSVC, 기본 RBF 커널)",
+  "requested_parameters": {
+    "kernel": "linear"
+  },
+  "estimator_class": "NuSVC",
+  "resolved_parameters": {
+    "break_ties": false,
+    "cache_size": 200,
+    "class_weight": null,
+    "coef0": 0.0,
+    "decision_function_shape": "ovr",
+    "degree": 3,
+    "gamma": "scale",
+    "kernel": "linear",
+    "max_iter": -1,
+    "nu": 0.5,
+    "probability": "deprecated",
+    "random_state": 42,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

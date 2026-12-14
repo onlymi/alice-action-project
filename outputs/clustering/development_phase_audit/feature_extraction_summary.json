@@ -1,0 +1,42 @@
+{
+  "data1": {
+    "episode_count": 40,
+    "median_sampling_hz": 30.000000000000107,
+    "feature_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "phase_status_counts": {
+      "unverified": 240
+    }
+  },
+  "data2": {
+    "episode_count": 35,
+    "median_sampling_hz": 9.310000000000075,
+    "feature_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "phase_status_counts": {
+      "unverified": 210
+    }
+  }
+}

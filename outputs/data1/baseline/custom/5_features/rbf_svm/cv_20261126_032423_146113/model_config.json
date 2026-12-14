@@ -1,0 +1,29 @@
+{
+  "name": "rbf_svm",
+  "description": "RBF 커널 C-SVM (SVC)",
+  "requested_parameters": {
+    "C": 3,
+    "gamma": "scale",
+    "class_weight": null
+  },
+  "estimator_class": "SVC",
+  "resolved_parameters": {
+    "C": 3,
+    "break_ties": false,
+    "cache_size": 200,
+    "class_weight": null,
+    "coef0": 0.0,
+    "decision_function_shape": "ovr",
+    "degree": 3,
+    "gamma": "scale",
+    "kernel": "rbf",
+    "max_iter": -1,
+    "probability": "deprecated",
+    "random_state": 42,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

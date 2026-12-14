@@ -1,0 +1,4 @@
+feature_group,logistic_l2,linear_svm,rbf_svm
+G1_grasp_orientation,0.7100 ± 0.2133,0.7100 ± 0.2133,0.8000 ± 0.2092
+G2_rotational_motion,0.6200 ± 0.3899,0.6200 ± 0.3899,0.7500 ± 0.3062
+G3_rotation_release,0.6000 ± 0.4243,0.6000 ± 0.4243,0.7700 ± 0.3074

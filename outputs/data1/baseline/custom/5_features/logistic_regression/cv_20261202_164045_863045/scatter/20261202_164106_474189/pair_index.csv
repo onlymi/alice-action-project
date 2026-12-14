@@ -1,0 +1,11 @@
+pair,x_feature,y_feature,pdf_page,panel
+1,approach_tracking_error_std,grasp_lift_thumb_finger_gap_mean,1,1
+2,approach_tracking_error_std,lift_hand_closure_slope,1,2
+3,approach_tracking_error_std,post_release_palm_angular_speed_max,1,3
+4,approach_tracking_error_std,transport_palm_y_velocity_mean,1,4
+5,grasp_lift_thumb_finger_gap_mean,lift_hand_closure_slope,1,5
+6,grasp_lift_thumb_finger_gap_mean,post_release_palm_angular_speed_max,1,6
+7,grasp_lift_thumb_finger_gap_mean,transport_palm_y_velocity_mean,2,1
+8,lift_hand_closure_slope,post_release_palm_angular_speed_max,2,2
+9,lift_hand_closure_slope,transport_palm_y_velocity_mean,2,3
+10,post_release_palm_angular_speed_max,transport_palm_y_velocity_mean,2,4

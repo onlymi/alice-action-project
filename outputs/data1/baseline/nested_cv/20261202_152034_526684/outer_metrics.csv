@@ -1,0 +1,6 @@
+fold,group,model_variant,inner_score,accuracy,balanced_accuracy,macro_f1,failure_recall,correct,n_valid
+1,phase_motion_and_speeds_10,rbf_svm_C1,0.8083333333333333,0.75,0.7333333333333334,0.7333333333333334,0.6666666666666666,6,8
+2,phase_motion_and_speeds_10,rbf_svm_C1,0.8145833333333333,1.0,1.0,1.0,1.0,8,8
+3,phase_motion_and_speeds_10,rbf_svm_C1,0.8083333333333333,0.875,0.9,0.873015873015873,1.0,7,8
+4,phase_motion_and_speeds_10,rbf_svm_C1,0.7041666666666666,0.75,0.75,0.75,0.75,6,8
+5,phase_motion_and_speeds_10,rbf_svm_C1,0.7791666666666666,0.875,0.875,0.873015873015873,0.75,7,8

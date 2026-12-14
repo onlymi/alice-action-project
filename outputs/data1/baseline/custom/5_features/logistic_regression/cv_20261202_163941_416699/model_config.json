@@ -1,0 +1,31 @@
+{
+  "name": "logistic_regression",
+  "description": "Logistic Regression",
+  "requested_parameters": {
+    "C": 1.0,
+    "solver": "saga",
+    "l1_ratio": 1.0,
+    "max_iter": 5000,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "estimator_class": "LogisticRegression",
+  "resolved_parameters": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": 1.0,
+    "max_iter": 5000,
+    "n_jobs": null,
+    "penalty": "deprecated",
+    "random_state": 42,
+    "solver": "saga",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

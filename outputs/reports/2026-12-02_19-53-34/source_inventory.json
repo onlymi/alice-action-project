@@ -1,0 +1,3557 @@
+{
+  "previous_report": "outputs/reports/2026-12-02_19-11-33/alice_palm_feature_followup_20261202.pdf",
+  "previous_inventory": "outputs/reports/2026-12-02_19-11-33/source_inventory.json",
+  "records": [
+    {
+      "id": "C01",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:45:39+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "pre_opening_tracking_error_slope",
+        "opening_palm_path_efficiency",
+        "post_opening_palm_tilt_range_rad",
+        "opening_finger_progress_dispersion_mean"
+      ],
+      "n_features": 15,
+      "metrics": {
+        "accuracy": 0.825,
+        "balanced_accuracy": 0.809462915601023,
+        "macro_f1": 0.8156682027649769,
+        "failure_recall": 0.7058823529411765
+      },
+      "fn": [
+        11,
+        13,
+        25,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        14
+      ],
+      "tp": 12,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 11.63,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "e2769a64f3774d8ecb50fdff77d35f8752cfbd009a935f56981e7039cbbcad4f",
+      "prediction_fingerprint": "e77832990e2cbe54e09d40f2eedb2a75c06b1a4af56c426bcbbafaa0ee9b1708",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11,
+        25
+      ],
+      "newly_correct_success": [
+        24
+      ],
+      "newly_wrong_success": [
+        14
+      ]
+    },
+    {
+      "id": "C02",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:46:38+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std"
+      ],
+      "n_features": 6,
+      "metrics": {
+        "accuracy": 0.8,
+        "balanced_accuracy": 0.7877237851662404,
+        "macro_f1": 0.7916666666666667,
+        "failure_recall": 0.7058823529411765
+      },
+      "fn": [
+        13,
+        25,
+        28,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        20,
+        24
+      ],
+      "tp": 12,
+      "tn": 20,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.5666666666666667,
+          "macro_f1": 0.5636363636363637,
+          "failure_recall": 0.3333333333333333
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 7.29,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "e1cabbc60b53659d0968f66f01dcc1d04188dcbeecaa6e2dbdc84d7e8782361e",
+      "prediction_fingerprint": "02ee3e675ec10d95980265f28d9c6971774767ad2825ee9864b1dc26a79e08ca",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        25,
+        28
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [
+        20
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:47:28+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "pre_opening_tracking_error_slope"
+      ],
+      "n_features": 12,
+      "metrics": {
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8388746803069054,
+        "macro_f1": 0.84375,
+        "failure_recall": 0.7647058823529411
+      },
+      "fn": [
+        11,
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 13,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 7.74,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "76eca17d175dfbcb5bbb1dcadd47259e93e095b7d4bcf7cdab21dede1182c0bb",
+      "prediction_fingerprint": "690963b2ba8e6db20b4313c6de7442274bb3861cf7c7113f89e59f2aca795088",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": []
+    },
+    {
+      "id": "C04",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:47:42+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "opening_palm_path_efficiency"
+      ],
+      "n_features": 12,
+      "metrics": {
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8388746803069054,
+        "macro_f1": 0.84375,
+        "failure_recall": 0.7647058823529411
+      },
+      "fn": [
+        11,
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 13,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 11.59,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "cdb042158f30c4695bca41b03d76dd6a9846b9241ea69661894515a1cf080a26",
+      "prediction_fingerprint": "690963b2ba8e6db20b4313c6de7442274bb3861cf7c7113f89e59f2aca795088",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": []
+    },
+    {
+      "id": "C05",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:47:58+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "post_opening_palm_tilt_range_rad"
+      ],
+      "n_features": 12,
+      "metrics": {
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8682864450127876,
+        "macro_f1": 0.871050934880722,
+        "failure_recall": 0.8235294117647058
+      },
+      "fn": [
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 14,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 11.97,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "fb00996e26bf5b5ffe9cca256d261596b18d4df10ee320e0db772321f3a96ed9",
+      "prediction_fingerprint": "b5d69ec2fa197282eaaea7978f8a4a3e2727624f5190df33383512df8eb29e95",
+      "same_predictions_as_reference": true,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [],
+      "newly_correct_success": [],
+      "newly_wrong_success": []
+    },
+    {
+      "id": "C06",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:48:36+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "post_opening_palm_tilt_range_rad"
+      ],
+      "n_features": 12,
+      "metrics": {
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8682864450127876,
+        "macro_f1": 0.871050934880722,
+        "failure_recall": 0.8235294117647058
+      },
+      "fn": [
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 14,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 11.68,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "fb00996e26bf5b5ffe9cca256d261596b18d4df10ee320e0db772321f3a96ed9",
+      "prediction_fingerprint": "b5d69ec2fa197282eaaea7978f8a4a3e2727624f5190df33383512df8eb29e95",
+      "duplicate_of": "C05",
+      "same_predictions_as_reference": true,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [],
+      "newly_correct_success": [],
+      "newly_wrong_success": []
+    },
+    {
+      "id": "C07",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:48:59+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "opening_finger_progress_dispersion_mean"
+      ],
+      "n_features": 12,
+      "metrics": {
+        "accuracy": 0.825,
+        "balanced_accuracy": 0.8171355498721227,
+        "macro_f1": 0.819471308833011,
+        "failure_recall": 0.7647058823529411
+      },
+      "fn": [
+        11,
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        23,
+        24
+      ],
+      "tp": 13,
+      "tn": 20,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 7.22,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "8c63111ea24a955888a0ac8ca8b1e29eb0a127b85baa86add17e82b8d53167d3",
+      "prediction_fingerprint": "d33789b89cd1d83f2f71523468601ea8c2dc034cb3bc189131116e585c0da96a",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [
+        23
+      ]
+    },
+    {
+      "id": "C08",
+      "kind": "single",
+      "folder": "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:49:23+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s",
+        "post_opening_palm_tilt_range_rad",
+        "opening_finger_progress_dispersion_mean"
+      ],
+      "n_features": 13,
+      "metrics": {
+        "accuracy": 0.8,
+        "balanced_accuracy": 0.7877237851662404,
+        "macro_f1": 0.7916666666666667,
+        "failure_recall": 0.7058823529411765
+      },
+      "fn": [
+        11,
+        13,
+        25,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        20,
+        24
+      ],
+      "tp": 12,
+      "tn": 20,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.625,
+          "balanced_accuracy": 0.625,
+          "macro_f1": 0.6190476190476191,
+          "failure_recall": 0.5
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 11.45,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "cf91a0398f3c64de42c8b7158a09073d39cde431e408ac5a97b2f666cb11e4ca",
+      "prediction_fingerprint": "27729e6207490e509b66e1b2c0a6c255177d0c0f481b6c2e6cc8024bccc2da3e",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11,
+        25
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [
+        20
+      ]
+    },
+    {
+      "id": "A01",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:57:34+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s"
+      ],
+      "n_features": 11,
+      "metrics": {
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8682864450127876,
+        "macro_f1": 0.871050934880722,
+        "failure_recall": 0.8235294117647058
+      },
+      "fn": [
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 14,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 7.69,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "d392701c1439552e6317c1eb7f4786169512bc0aba0a63e693e283e4cceba04f",
+      "prediction_fingerprint": "b5d69ec2fa197282eaaea7978f8a4a3e2727624f5190df33383512df8eb29e95",
+      "same_predictions_as_reference": true,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [],
+      "newly_correct_success": [],
+      "newly_wrong_success": [],
+      "augmentation_audit": [],
+      "method": "smooth"
+    },
+    {
+      "id": "A02",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T19:58:04+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s"
+      ],
+      "n_features": 11,
+      "metrics": {
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8682864450127876,
+        "macro_f1": 0.871050934880722,
+        "failure_recall": 0.8235294117647058
+      },
+      "fn": [
+        11,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 14,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 0.75
+        }
+      ],
+      "elapsed": 30.28,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": true,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "fingerprint": "d392701c1439552e6317c1eb7f4786169512bc0aba0a63e693e283e4cceba04f",
+      "prediction_fingerprint": "229484dbce800a068451cc670038f0f8513b8bc8142cd551e2f541690f5704dc",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [
+        13
+      ],
+      "newly_wrong_failure": [
+        11
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [],
+      "augmentation_audit": [
+        {
+          "fold": 1,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.025093797432494815,
+            "pre_opening_mean_finger_speed": 0.0546745081801382,
+            "tracking_error_mae": 0.00027473297444622626,
+            "post_opening_wrist_speed": 0.022148251975266636,
+            "post_opening_arm_speed": 0.020760135163214618,
+            "approach_tracking_error_std": 4.6850096709244895e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.020979354434129596,
+            "lift_hand_closure_slope": 0.014429107320655521,
+            "post_release_palm_angular_speed_max": 0.10642026149815287,
+            "transport_palm_y_velocity_mean": 0.036440669077866396,
+            "opening_finger_midpoint_spread_s": 0.001802823826535127
+          }
+        },
+        {
+          "fold": 2,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.027458381598007592,
+            "pre_opening_mean_finger_speed": 0.057964627743725294,
+            "tracking_error_mae": 0.00040725196533228646,
+            "post_opening_wrist_speed": 0.022603606122235845,
+            "post_opening_arm_speed": 0.020807815466497567,
+            "approach_tracking_error_std": 6.33693129593476e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.01399361464990003,
+            "lift_hand_closure_slope": 0.012230929748664729,
+            "post_release_palm_angular_speed_max": 0.12278469577198818,
+            "transport_palm_y_velocity_mean": 0.02781957811094608,
+            "opening_finger_midpoint_spread_s": 0.0020126742965326425
+          }
+        },
+        {
+          "fold": 3,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.026528188754356474,
+            "pre_opening_mean_finger_speed": 0.057666562796397515,
+            "tracking_error_mae": 0.0004554911348169919,
+            "post_opening_wrist_speed": 0.017418565633365343,
+            "post_opening_arm_speed": 0.021135054550948926,
+            "approach_tracking_error_std": 3.139683191591909e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.015463990825660292,
+            "lift_hand_closure_slope": 0.014546556264542215,
+            "post_release_palm_angular_speed_max": 0.10557838545812237,
+            "transport_palm_y_velocity_mean": 0.03249119550298158,
+            "opening_finger_midpoint_spread_s": 0.0017549973553263782
+          }
+        },
+        {
+          "fold": 4,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.024896509397131353,
+            "pre_opening_mean_finger_speed": 0.05899480803477087,
+            "tracking_error_mae": 0.0001897353854087519,
+            "post_opening_wrist_speed": 0.020679741913813155,
+            "post_opening_arm_speed": 0.02102751344568086,
+            "approach_tracking_error_std": 6.394566993763846e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.01690131541275007,
+            "lift_hand_closure_slope": 0.01303910462311302,
+            "post_release_palm_angular_speed_max": 0.10363166542909173,
+            "transport_palm_y_velocity_mean": 0.029942349950942332,
+            "opening_finger_midpoint_spread_s": 0.0020998037886159984
+          }
+        },
+        {
+          "fold": 5,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.02706035618576394,
+            "pre_opening_mean_finger_speed": 0.055886052501872285,
+            "tracking_error_mae": 0.0003352662615519982,
+            "post_opening_wrist_speed": 0.022100190999629576,
+            "post_opening_arm_speed": 0.022068405297694823,
+            "approach_tracking_error_std": 0.00014424872851801916,
+            "grasp_lift_thumb_finger_gap_mean": 0.012075647208003826,
+            "lift_hand_closure_slope": 0.012032764226751416,
+            "post_release_palm_angular_speed_max": 0.1143899965638805,
+            "transport_palm_y_velocity_mean": 0.03027669829602674,
+            "opening_finger_midpoint_spread_s": 0.001678270783404832
+          }
+        }
+      ],
+      "method": "smooth"
+    },
+    {
+      "id": "A03",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195857_664023",
+      "group": null,
+      "variant": null,
+      "status": "failed",
+      "error": "ValueError: 0001_label0_episode_000001_aug001.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "augmentation": {
+        "enabled": true,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.5,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "start": "2026-12-02T19:58:57+09:00",
+      "elapsed": 1.61,
+      "method": "smooth"
+    },
+    {
+      "id": "A04",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195931_820052",
+      "group": null,
+      "variant": null,
+      "status": "failed",
+      "error": "ValueError: 0003_label0_episode_000004_aug001.csv: 요청한 관찰 구간 전체가 에피소드 안에 있어야 합니다.",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "augmentation": {
+        "enabled": true,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 1,
+        "amplitude_rad": 0.3,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42
+      },
+      "start": "2026-12-02T19:59:31+09:00",
+      "elapsed": 1.69,
+      "method": "smooth"
+    },
+    {
+      "id": "A05",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T20:07:58+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s"
+      ],
+      "n_features": 11,
+      "metrics": {
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8388746803069054,
+        "macro_f1": 0.84375,
+        "failure_recall": 0.7647058823529411
+      },
+      "fn": [
+        11,
+        13,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        24
+      ],
+      "tp": 13,
+      "tn": 21,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.75,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 32.61,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": true,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.001,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42,
+        "method": "jittering"
+      },
+      "fingerprint": "d392701c1439552e6317c1eb7f4786169512bc0aba0a63e693e283e4cceba04f",
+      "prediction_fingerprint": "690963b2ba8e6db20b4313c6de7442274bb3861cf7c7113f89e59f2aca795088",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [],
+      "augmentation_audit": [
+        {
+          "fold": 1,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.003647628908586721,
+            "pre_opening_mean_finger_speed": 0.015476525749569219,
+            "tracking_error_mae": 7.238250694444497e-05,
+            "post_opening_wrist_speed": 0.0013086050206200263,
+            "post_opening_arm_speed": 0.002751440801406857,
+            "approach_tracking_error_std": 1.9154238380577246e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.00013844068193294076,
+            "lift_hand_closure_slope": 0.00010537044281292648,
+            "post_release_palm_angular_speed_max": 0.03326137926934725,
+            "transport_palm_y_velocity_mean": 0.00036892087692826596,
+            "opening_finger_midpoint_spread_s": 3.452508341519889e-05
+          }
+        },
+        {
+          "fold": 2,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.0037111325608049825,
+            "pre_opening_mean_finger_speed": 0.015149564422784298,
+            "tracking_error_mae": 7.238250694444538e-05,
+            "post_opening_wrist_speed": 0.0012559263557241343,
+            "post_opening_arm_speed": 0.0027508627125223738,
+            "approach_tracking_error_std": 1.8431436932253575e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.00016981645191556372,
+            "lift_hand_closure_slope": 0.0001602802916463636,
+            "post_release_palm_angular_speed_max": 0.02932796420512965,
+            "transport_palm_y_velocity_mean": 0.00047470452518194177,
+            "opening_finger_midpoint_spread_s": 3.9472010703071415e-05
+          }
+        },
+        {
+          "fold": 3,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.003457874358040236,
+            "pre_opening_mean_finger_speed": 0.015014581699756996,
+            "tracking_error_mae": 0.00010857376041666691,
+            "post_opening_wrist_speed": 0.0012702481553061602,
+            "post_opening_arm_speed": 0.0026534214406031195,
+            "approach_tracking_error_std": 1.734723475976807e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.00033578771020863554,
+            "lift_hand_closure_slope": 0.0004323957642399337,
+            "post_release_palm_angular_speed_max": 0.034037567194270514,
+            "transport_palm_y_velocity_mean": 0.0005018077738062281,
+            "opening_finger_midpoint_spread_s": 3.750486105931946e-05
+          }
+        },
+        {
+          "fold": 4,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.0034499907582087957,
+            "pre_opening_mean_finger_speed": 0.015272300887413931,
+            "tracking_error_mae": 9.938519914450457e-19,
+            "post_opening_wrist_speed": 0.0014330104059347996,
+            "post_opening_arm_speed": 0.002537792815761025,
+            "approach_tracking_error_std": 1.9154238380577246e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.00025300062303638846,
+            "lift_hand_closure_slope": 0.0002563982541567628,
+            "post_release_palm_angular_speed_max": 0.027433905290973087,
+            "transport_palm_y_velocity_mean": 0.0005157173143403795,
+            "opening_finger_midpoint_spread_s": 3.908642648893975e-05
+          }
+        },
+        {
+          "fold": 5,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.0035678611490206195,
+            "pre_opening_mean_finger_speed": 0.015529347456903467,
+            "tracking_error_mae": 3.6191253472223116e-05,
+            "post_opening_wrist_speed": 0.001445799752563556,
+            "post_opening_arm_speed": 0.002658281707949526,
+            "approach_tracking_error_std": 1.6263032587282567e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.00017601078890639292,
+            "lift_hand_closure_slope": 0.0003015505041241622,
+            "post_release_palm_angular_speed_max": 0.033122107239427205,
+            "transport_palm_y_velocity_mean": 0.0005925934981179787,
+            "opening_finger_midpoint_spread_s": 3.5146908614965465e-05
+          }
+        }
+      ],
+      "method": "jittering"
+    },
+    {
+      "id": "A06",
+      "kind": "augmentation",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183",
+      "group": null,
+      "variant": null,
+      "status": "success",
+      "error": null,
+      "start": "2026-12-02T20:08:40+09:00",
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "palm_path_min_travel_m": 0.0001,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s"
+      ],
+      "n_features": 11,
+      "metrics": {
+        "accuracy": 0.775,
+        "balanced_accuracy": 0.7659846547314578,
+        "macro_f1": 0.7678916827852997,
+        "failure_recall": 0.7058823529411765
+      },
+      "fn": [
+        11,
+        13,
+        25,
+        35,
+        44
+      ],
+      "fp": [
+        2,
+        14,
+        24,
+        36
+      ],
+      "tp": 12,
+      "tn": 19,
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.7333333333333334,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.6666666666666666
+        },
+        {
+          "fold": 2,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.9,
+          "macro_f1": 0.873015873015873,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.5,
+          "failure_recall": 0.5
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7333333333333334,
+          "failure_recall": 0.5
+        }
+      ],
+      "elapsed": 29.46,
+      "train_accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "augmentation": {
+        "enabled": true,
+        "save_timeseries": false,
+        "include_fingers": true,
+        "copies_per_original": 3,
+        "amplitude_rad": 0.05,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42,
+        "method": "jittering"
+      },
+      "fingerprint": "d392701c1439552e6317c1eb7f4786169512bc0aba0a63e693e283e4cceba04f",
+      "prediction_fingerprint": "4764c9013220aad6b20e896999b4f4b9a6afe6bcfdd61d68a946909e9d0bcb8b",
+      "same_predictions_as_reference": false,
+      "newly_correct_failure": [],
+      "newly_wrong_failure": [
+        11,
+        25
+      ],
+      "newly_correct_success": [],
+      "newly_wrong_success": [
+        14,
+        36
+      ],
+      "augmentation_audit": [
+        {
+          "fold": 1,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.8963038322266756,
+            "pre_opening_mean_finger_speed": 0.9623388769381601,
+            "tracking_error_mae": 0.00041533964113296874,
+            "post_opening_wrist_speed": 0.8018524923746115,
+            "post_opening_arm_speed": 0.8596385814093747,
+            "approach_tracking_error_std": 9.312383644019676e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.009221501243380453,
+            "lift_hand_closure_slope": 0.008418633533220475,
+            "post_release_palm_angular_speed_max": 4.292476725915898,
+            "transport_palm_y_velocity_mean": 0.030716812086016287,
+            "opening_finger_midpoint_spread_s": 0.0017227864903880767
+          }
+        },
+        {
+          "fold": 2,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.8995667264065169,
+            "pre_opening_mean_finger_speed": 0.966360898418952,
+            "tracking_error_mae": 0.000499671209419949,
+            "post_opening_wrist_speed": 0.7817512668659177,
+            "post_opening_arm_speed": 0.860969350878003,
+            "approach_tracking_error_std": 0.00010453782403345966,
+            "grasp_lift_thumb_finger_gap_mean": 0.007014880665743586,
+            "lift_hand_closure_slope": 0.006155509387708238,
+            "post_release_palm_angular_speed_max": 4.219992172295034,
+            "transport_palm_y_velocity_mean": 0.026133715736165544,
+            "opening_finger_midpoint_spread_s": 0.0019886662641429667
+          }
+        },
+        {
+          "fold": 3,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.8850996783238573,
+            "pre_opening_mean_finger_speed": 0.9574946306318526,
+            "tracking_error_mae": 0.00033896080320168384,
+            "post_opening_wrist_speed": 0.7884268696292601,
+            "post_opening_arm_speed": 0.8668956576084078,
+            "approach_tracking_error_std": 2.2045444173871922e-18,
+            "grasp_lift_thumb_finger_gap_mean": 0.011025472478366619,
+            "lift_hand_closure_slope": 0.011184157000585665,
+            "post_release_palm_angular_speed_max": 4.413575495561523,
+            "transport_palm_y_velocity_mean": 0.028186910556868925,
+            "opening_finger_midpoint_spread_s": 0.0018542079924913264
+          }
+        },
+        {
+          "fold": 4,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.8944014956552593,
+            "pre_opening_mean_finger_speed": 0.9617081935867283,
+            "tracking_error_mae": 0.00023892446096847854,
+            "post_opening_wrist_speed": 0.79291632310153,
+            "post_opening_arm_speed": 0.8573990839382825,
+            "approach_tracking_error_std": 0.00010893265433604121,
+            "grasp_lift_thumb_finger_gap_mean": 0.011022784187885807,
+            "lift_hand_closure_slope": 0.011368780587217844,
+            "post_release_palm_angular_speed_max": 4.310229962906765,
+            "transport_palm_y_velocity_mean": 0.02729722050520249,
+            "opening_finger_midpoint_spread_s": 0.0018278362175834506
+          }
+        },
+        {
+          "fold": 5,
+          "n_augmented": 96,
+          "mean_abs_delta": {
+            "pre_opening_arm_speed": 0.8930569482344767,
+            "pre_opening_mean_finger_speed": 0.9618496164550066,
+            "tracking_error_mae": 0.0003668199838742731,
+            "post_opening_wrist_speed": 0.785701060398753,
+            "post_opening_arm_speed": 0.8680580163415216,
+            "approach_tracking_error_std": 3.1684656479674614e-05,
+            "grasp_lift_thumb_finger_gap_mean": 0.008752142177933091,
+            "lift_hand_closure_slope": 0.008253132199635013,
+            "post_release_palm_angular_speed_max": 4.2629473503340565,
+            "transport_palm_y_velocity_mean": 0.02828243955242272,
+            "opening_finger_midpoint_spread_s": 0.0018164914305927409
+          }
+        }
+      ],
+      "method": "jittering"
+    }
+  ],
+  "reference": {
+    "id": "S08",
+    "kind": "single",
+    "folder": "outputs/baseline/custom/11_features/extra_trees/cv_20261202_190106_063974",
+    "group": null,
+    "variant": null,
+    "status": "success",
+    "error": null,
+    "start": "2026-12-02T19:01:06+09:00",
+    "model": {
+      "name": "extra_trees",
+      "description": "Extra Trees",
+      "requested_parameters": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": null,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "estimator_class": "ExtraTreesClassifier",
+      "resolved_parameters": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": null,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "preprocessing": "StandardScaler",
+      "sklearn_version": "1.9.1"
+    },
+    "feature_config": {
+      "hand": "left",
+      "source": "state",
+      "timestamp_column": "timestamp",
+      "timestamp_scale_to_seconds": 1.0,
+      "position_unit": "rad",
+      "finger_joint_suffixes": [
+        "hand_index",
+        "hand_middle",
+        "hand_pinky",
+        "hand_ring",
+        "hand_thumb_p"
+      ],
+      "wrist_joint_suffixes": [
+        "wr_y",
+        "wr_p",
+        "wr_r"
+      ],
+      "arm_joint_suffixes": [
+        "sh_p",
+        "sh_r",
+        "sh_y",
+        "el_p"
+      ],
+      "validate_urdf_limits": false,
+      "finger_mapping_confirmed": false,
+      "joint_limit_tolerance_rad": 1e-06,
+      "opening_calibration": "manual",
+      "closed_at_upper": {
+        "hand_index": true,
+        "hand_middle": true,
+        "hand_pinky": true,
+        "hand_ring": true,
+        "hand_thumb_y": true,
+        "hand_thumb_p": true
+      },
+      "opening_start_ratio": 0.1,
+      "opening_complete_ratio": 0.9,
+      "opening_hold_seconds": 0.1,
+      "pre_opening_window_seconds": 2.0,
+      "post_opening_window_seconds": 1.0,
+      "post_release_window_seconds": 0.4,
+      "pre_opening_low_wrist_height_threshold_m": -0.23,
+      "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+      "post_opening_peak_window_seconds": 0.7,
+      "post_opening_wrist_angle_change_window_seconds": 0.25,
+      "palm_tilt_axis": "x",
+      "palm_motion_speed_threshold_m_s": 0.02,
+      "palm_motion_hold_seconds": 0.1,
+      "post_velocity_group": "arm",
+      "still_speed_threshold": 0.01,
+      "stage_column": "stage",
+      "stage_names": [
+        "approach",
+        "grasp",
+        "lift",
+        "release"
+      ],
+      "closed_positions": {
+        "hand_index": 1.5432607,
+        "hand_middle": 1.5707963,
+        "hand_pinky": 1.5707963,
+        "hand_ring": 1.5707963,
+        "hand_thumb_p": 0.9540282
+      },
+      "open_positions": {
+        "hand_index": 9.362675e-08,
+        "hand_middle": 0.0,
+        "hand_pinky": 0.0,
+        "hand_ring": 0.0,
+        "hand_thumb_p": 0.0
+      }
+    },
+    "features": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "opening_finger_midpoint_spread_s"
+    ],
+    "n_features": 11,
+    "metrics": {
+      "accuracy": 0.875,
+      "balanced_accuracy": 0.8682864450127876,
+      "macro_f1": 0.871050934880722,
+      "failure_recall": 0.8235294117647058
+    },
+    "fn": [
+      13,
+      35,
+      44
+    ],
+    "fp": [
+      2,
+      24
+    ],
+    "tp": 14,
+    "tn": 21,
+    "folds": [
+      {
+        "fold": 1,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.7333333333333334,
+        "macro_f1": 0.7333333333333334,
+        "failure_recall": 0.6666666666666666
+      },
+      {
+        "fold": 2,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "failure_recall": 1.0
+      },
+      {
+        "fold": 3,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "failure_recall": 1.0
+      },
+      {
+        "fold": 4,
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.875,
+        "macro_f1": 0.873015873015873,
+        "failure_recall": 1.0
+      },
+      {
+        "fold": 5,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.75,
+        "macro_f1": 0.7333333333333334,
+        "failure_recall": 0.5
+      }
+    ],
+    "elapsed": 7.24,
+    "train_accuracy": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "augmentation": {
+      "enabled": false,
+      "save_timeseries": false,
+      "include_fingers": true,
+      "copies_per_original": 3,
+      "amplitude_rad": 0.05,
+      "knot_spacing_seconds": 0.5,
+      "seed": 42
+    },
+    "fingerprint": "d392701c1439552e6317c1eb7f4786169512bc0aba0a63e693e283e4cceba04f",
+    "prediction_fingerprint": "b5d69ec2fa197282eaaea7978f8a4a3e2727624f5190df33383512df8eb29e95",
+    "duplicate_of": "B1-F-extra_trees"
+  },
+  "tests": [
+    {
+      "id": "T01",
+      "folder": "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062",
+      "metrics": {
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.625,
+        "macro_f1": 0.5636363636363637,
+        "failure_recall": 0.25
+      },
+      "model": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "feature_config": {
+        "hand": "left",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_pinky",
+          "hand_ring",
+          "hand_thumb_p"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_pinky": true,
+          "hand_ring": true,
+          "hand_thumb_y": true,
+          "hand_thumb_p": true
+        },
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.23,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+        "post_opening_peak_window_seconds": 0.7,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "x",
+        "palm_motion_speed_threshold_m_s": 0.02,
+        "palm_motion_hold_seconds": 0.1,
+        "post_velocity_group": "arm",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 1.5432607,
+          "hand_middle": 1.5707963,
+          "hand_pinky": 1.5707963,
+          "hand_ring": 1.5707963,
+          "hand_thumb_p": 0.9540282
+        },
+        "open_positions": {
+          "hand_index": 9.362675e-08,
+          "hand_middle": 0.0,
+          "hand_pinky": 0.0,
+          "hand_ring": 0.0,
+          "hand_thumb_p": 0.0
+        }
+      },
+      "predictions": [
+        {
+          "episode": 10,
+          "label": 0,
+          "prediction": 1
+        },
+        {
+          "episode": 15,
+          "label": 0,
+          "prediction": 0
+        },
+        {
+          "episode": 18,
+          "label": 0,
+          "prediction": 1
+        },
+        {
+          "episode": 48,
+          "label": 0,
+          "prediction": 1
+        },
+        {
+          "episode": 26,
+          "label": 1,
+          "prediction": 1
+        },
+        {
+          "episode": 30,
+          "label": 1,
+          "prediction": 1
+        },
+        {
+          "episode": 34,
+          "label": 1,
+          "prediction": 1
+        },
+        {
+          "episode": 47,
+          "label": 1,
+          "prediction": 1
+        }
+      ],
+      "training_n": 40,
+      "test_n": 8
+    }
+  ],
+  "sources": {
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/experiment_log.md": "5b1a11ab83ac5df540dc16a5fba5d82e8ca6ea10f1019d723402cc780b570271",
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/oof_metrics.csv": "cf58eee52bfc10fa8e59e5aa26a710087899e37ea753427efd14db2101ee1c22",
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/oof_predictions.csv": "3d975c6d203ece6ece3a7c87119ea99469109d78a3616b6c4e47c24eefb7a709",
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/cv_metrics.csv": "d7cd415a20eabb2439501b8250c8e8e39038e25b00b6e4278f3d1b42c57b81c0",
+    "outputs/baseline/custom/15_features/extra_trees/cv_20261202_194539_234491/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/experiment_log.md": "9072b6e017a7957cdb4d624f61de2ecb760a8e691566d48d173373db41ef47e1",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/oof_metrics.csv": "6652cfaf2e8bfc93eb57e55bae72cd7941f54d41ddb15b78c55f111587cce954",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/oof_predictions.csv": "62b084653e3f9a2d858b86fe4fa8589485e0666b441f5c2f5b53ef3db41f4b6d",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/cv_metrics.csv": "ad4ee7290250a72ea3577a03209d9d815a82416e0cb65b2e45dabb3800c5b484",
+    "outputs/baseline/custom/6_features/extra_trees/cv_20261202_194638_167338/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/experiment_log.md": "1cff8071090defaea4f10e68b84057749b0ae76218ee36b1ad157f247412fcc1",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/oof_metrics.csv": "39d4cbd67de453a06453eb53b101786e4dbd35692140da22a89d741adf564961",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/oof_predictions.csv": "19f18783175720ed94652a476cd318e580dd7c0d94492fb90b8580e30dca1948",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/cv_metrics.csv": "a802d6556e7aa7f1030b281eacd060ef40f2379e42b5b8601c0ed6352b37f36d",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194728_554562/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/experiment_log.md": "707bf2505e1acafd90f8b092f4c11072badabddd932fa58dac4a07d580e5288f",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/oof_metrics.csv": "39d4cbd67de453a06453eb53b101786e4dbd35692140da22a89d741adf564961",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/oof_predictions.csv": "cc96cc5900013a9814fdddbbd10e7b1c692c4c5e46250e320d05e33b60aadce5",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/cv_metrics.csv": "a802d6556e7aa7f1030b281eacd060ef40f2379e42b5b8601c0ed6352b37f36d",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194742_665243/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/experiment_log.md": "0d8567adf3feed80b3ce5f3dc35fe6d5166bb7ff7912b6dd9739d1954c51a87c",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/oof_metrics.csv": "b661dfadfd2012725009fb2665eb3e6bf4e1660627ca63b6ba9e39fd41a154ba",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/oof_predictions.csv": "3ad4c92ef89810bd09c4f4e6233b1e27e29c11689be75c1cca652a75a1297984",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/cv_metrics.csv": "05af28771f04e04be01f2c12621dabbe89a064a6988451399a1124aface3d477",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194758_986666/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/experiment_log.md": "6c5d41894567a6cf73ac4fde03c24461c366f6d96e0375a31c40c4c63cdd43ae",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/oof_metrics.csv": "b661dfadfd2012725009fb2665eb3e6bf4e1660627ca63b6ba9e39fd41a154ba",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/oof_predictions.csv": "3ad4c92ef89810bd09c4f4e6233b1e27e29c11689be75c1cca652a75a1297984",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/cv_metrics.csv": "05af28771f04e04be01f2c12621dabbe89a064a6988451399a1124aface3d477",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194836_943625/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/experiment_log.md": "56a08d16c564656801da56f9c13561b0c35fd5f54155ee16a596e67755fb6b67",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/oof_metrics.csv": "f8b0fee1e51d64523ae3a985f8f3baf3ae1262de706c70f5228ee101f8d41ce7",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/oof_predictions.csv": "f8ae1ed78b2bc20e23b233e43dac3e2ada6f5fcccdce9b8b036315cc31c5cafb",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/cv_metrics.csv": "932259cbad1e1da9c1e1d9d8e655f5ab98b61b4c44febd30c9941f4aa80d769f",
+    "outputs/baseline/custom/12_features/extra_trees/cv_20261202_194859_975775/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/experiment_log.md": "11bf0142fade4c42d12a9261344fefd944f1bb39ac3bba1ce187415a5ce60f82",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/oof_metrics.csv": "6652cfaf2e8bfc93eb57e55bae72cd7941f54d41ddb15b78c55f111587cce954",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/oof_predictions.csv": "ddd28cd4459b466e9149d12f0d5586c1a64bc9cc7d4b8798b0e5bab673b7d6af",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/cv_metrics.csv": "c53bdfa33849b30ebf8f3c82e0947452d3847aa1bf34516d185688caa915bfbb",
+    "outputs/baseline/custom/13_features/extra_trees/cv_20261202_194923_337681/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/reports/2026-12-02_19-11-33/source_inventory.json": "62acbdd5c28bfe4c646f83fe8474a6eede027beb0019006e94b59f7b1d390ccd",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_190106_063974/oof_predictions.csv": "c39681c4e687067dc1471df351769b12e2e300de565e931a05deb2229b501ad6",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_190106_063974/model_config.json": "fc1361c04188262b05b6eabaaa2aab5059f3029917cafead8c6a0ca6493808e9",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_190106_063974/cv_metrics.csv": "05af28771f04e04be01f2c12621dabbe89a064a6988451399a1124aface3d477",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/test_predictions.csv": "4c4eafb8bcd4b011b07908e3f863a7f9ab2c0ce510200e20f6c4f48b81399a52",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/test_metrics.csv": "126114aba958f99a8de77f9e6f3eadc5ce0c29fd68e6a751ec6726b361c92e16",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/model_config.json": "fc1361c04188262b05b6eabaaa2aab5059f3029917cafead8c6a0ca6493808e9",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/experiment_log.md": "ce459b70c0aad3674a26a97a0096bd335128ff8f7c4dcf07de4f99f64e2ea6d5",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/development_features.csv": "abefd0c481ae36742f0450923f44365527bf7d8c3ac1eb8aec2e8c4555f65cf1",
+    "outputs/baseline/custom/11_features/extra_trees/test_20261202_190543_317062/test_features.csv": "59631892d5ec74ceac7b77c7a0e50e40dce986a6f2ea2a32ab8b0af96282c84d",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/experiment_log.md": "728069634a4b208b7ef22b708ac486315adb3c2ce3ec95e074529b7674badfa2",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/oof_metrics.csv": "b661dfadfd2012725009fb2665eb3e6bf4e1660627ca63b6ba9e39fd41a154ba",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/oof_predictions.csv": "c39681c4e687067dc1471df351769b12e2e300de565e931a05deb2229b501ad6",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/cv_metrics.csv": "05af28771f04e04be01f2c12621dabbe89a064a6988451399a1124aface3d477",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195734_780911/augmentation_config.json": "032d6e0eb25e2b0f23569f9215373cc6d171bf7cf1fd54dc603133c59eb5a376",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/experiment_log.md": "fcc1668e82fabe93df3ee90d1c4f0f8bedd2abbeb9964ee3f1ed3b4b3a943484",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/oof_metrics.csv": "b661dfadfd2012725009fb2665eb3e6bf4e1660627ca63b6ba9e39fd41a154ba",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/oof_predictions.csv": "6b12e76f4e15898534ef64275fd44bb73532dede5b76181eb1edabc07384e9c8",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/cv_metrics.csv": "746672181a87528d3882d8a2dd72cea1d66f8363a97841ac7d65ecce6e53c075",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/augmentation_config.json": "a20cf709b32b679e18bef64b755790d2402bbead5cdfdc8a20ee684c6b8c432c",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/fold_1/augmented_train_features.csv": "4801ae76a44ab657c62dc5a069af438cd4c2449029374d4a47bae7544b16f6c9",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/fold_2/augmented_train_features.csv": "814b5d778f7e1aab06db87e2531288203f8c3c393e45140f992d38d710c20183",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/fold_3/augmented_train_features.csv": "812d32e85dae1386730e581a785b3b4f8174f2a63f4983f20c6610eda6cd0a84",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/fold_4/augmented_train_features.csv": "4676e758056f2d9c9318c15f5e177d09fc83eba655b57c4f37b803ff4b52cac9",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195804_035097/fold_5/augmented_train_features.csv": "15deb4bebc6c7057b7565a57930600e900927d0c4a8cb81925b9d5ff8377f7d2",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195857_664023/experiment_log.md": "473509c6d58860e160de51a6c3549ac0eed9d18b5a0df605f23c5efb713fb0ef",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195857_664023/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195857_664023/augmentation_config.json": "448f35a8963e5f87ff26554015df26242de139c49634f535fda8f6f2f389054c",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195931_820052/experiment_log.md": "4b723b03995235c49d0a7b32c441f5ee2cf18b9f6168fa823c44b7eb4259cc63",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195931_820052/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_195931_820052/augmentation_config.json": "07a090cafc5c35cdce288e0887710fa43c0cd339190e7f6d39218bdc0c083f71",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/experiment_log.md": "a6f18d37102bd7e1b7e633c6efa090e2600a366501d2e5c5bf5b9349b49d02e8",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/oof_metrics.csv": "39d4cbd67de453a06453eb53b101786e4dbd35692140da22a89d741adf564961",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/oof_predictions.csv": "f4e4d1bd14f76feea8b9e677f98f48d491651f9fedbe0f0e7ddf972b4aff2ba1",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/cv_metrics.csv": "a802d6556e7aa7f1030b281eacd060ef40f2379e42b5b8601c0ed6352b37f36d",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/augmentation_config.json": "f31e2479492eee411bd215eb30191148ae04a0546f4b769eed6fd88cf59e83a6",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/fold_1/augmented_train_features.csv": "981b25b7dc58d185272d8d3d2570fda9b7412573c3c5831c4114c37a43716343",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/fold_2/augmented_train_features.csv": "e456cf73b979f9d9bf8da4ae59d4c8ffd1792303370a015eadadba497db5a757",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/fold_3/augmented_train_features.csv": "66be9ce6489ccce5eb1fc3d30b3c7180634712a8029495332fa9336a4d75140d",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/fold_4/augmented_train_features.csv": "434591fba2c6b4c1217f35eaca7e1b10bd19eaa05b281a20595b08a6695e794d",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200758_734397/fold_5/augmented_train_features.csv": "92f3a32e2ffc6d0d8d98fcc342ee4f4eb09d61f4b367b99a77be29884e8c3be7",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/experiment_log.md": "410ea2c885888bda48a261dc10c787472b2beb777442dfc22f7855a813ab43a6",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/oof_metrics.csv": "657b0a39cd4b17731f1108356f0ae418cd208449efe33bc5af4c90eb3f68e2df",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/oof_predictions.csv": "5d2a7ce52863f10dcc5ce9ff0f05af46d17caff36a641448ae77a7437d0b70c8",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/cv_metrics.csv": "e67bf8934d7f021641c7e1a1f03a5a8d88f9591ebd36a016afcb8df6d2d63bd9",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/augmentation_config.json": "ec7b1a54832f64a8adebba0dc1394f089c9b02dc5adcf01472c13c34f6d6f97b",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/fold_1/augmented_train_features.csv": "76520c08fe2e857bf6e8a2046173b84631c114a411c9fef82ff6d83a1fda0669",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/fold_2/augmented_train_features.csv": "a9a953ede2d03d5f2dddac41483bfd1c6f78b0f24d6c4439736b6f2122360d38",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/fold_3/augmented_train_features.csv": "809a4073c4462624e11155c28d52a4184d5f7d7ab84051158b79c0c5bacc55ff",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/fold_4/augmented_train_features.csv": "c45b05ad079a862c3ee4de97a4330e2dc9b09054d7bbad1587e18226eeb14133",
+    "outputs/baseline/custom/11_features/extra_trees/cv_20261202_200840_722183/fold_5/augmented_train_features.csv": "a6eddc78c32b858c8e8873a917972c8f1b2c7a441bd7144a9e2f9fde6010a0dd"
+  },
+  "generated_at": "2026-12-02T20:12:44.385031",
+  "previous_report_sha256": "25e98da554c4ac6c9f824fa5015c93c1e1da4fa108827fc0b20fa0ebf132d754",
+  "augmentation_followup_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "revision_source_pdf_sha256": "8f132ad6ab558d478f868f9202e1a83f2c7c2fc4ac757940be9573b53a81ee1f"
+}

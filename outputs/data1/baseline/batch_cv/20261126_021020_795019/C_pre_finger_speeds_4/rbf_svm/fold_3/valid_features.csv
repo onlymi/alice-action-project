@@ -1,0 +1,9 @@
+path,label,pre_opening_mean_finger_speed__hand_index,pre_opening_mean_finger_speed__hand_middle,pre_opening_mean_finger_speed__hand_pinky,pre_opening_mean_finger_speed__hand_ring
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000001.csv,0,0.01704294999999989,0.0,0.0,0.0
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000004.csv,0,0.18802765,0.12280975000000005,0.061168250000000035,0.09680325000000001
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000008.csv,0,0.11590410000000007,0.057118749999999996,0.015179600000000182,0.05012125000000012
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000014.csv,1,0.16673080000000007,0.09515755000000004,0.08293919999999988,0.0872179999999999
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000020.csv,1,0.059634550000000064,0.022883700000000062,0.012827699999999886,0.032758500000000135
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000023.csv,1,0.20592515,0.16421424999999978,0.12908529999999974,0.16742919999999972
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000037.csv,1,0.03747229999999979,0.025633899999999876,0.033491200000000276,0.036769649999999876
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000039.csv,1,0.022481850000000136,0.004777950000000031,0.0,0.005200700000000058

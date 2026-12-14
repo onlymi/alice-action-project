@@ -1,0 +1,17 @@
+{
+  "name": "lda",
+  "description": "LDA 선형 판별 분석",
+  "requested_parameters": {},
+  "estimator_class": "LinearDiscriminantAnalysis",
+  "resolved_parameters": {
+    "covariance_estimator": null,
+    "n_components": null,
+    "priors": null,
+    "shrinkage": "auto",
+    "solver": "lsqr",
+    "store_covariance": false,
+    "tol": 0.0001
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}

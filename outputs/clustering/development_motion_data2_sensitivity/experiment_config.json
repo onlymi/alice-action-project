@@ -1,0 +1,9 @@
+{
+  "source_matrix": "outputs/clustering/development_motion/clustering_features_data2_exploratory.csv",
+  "reference_config": "outputs/clustering/development_motion/experiment_config.json",
+  "verification": "exploratory",
+  "seed": 42,
+  "repeats": 10,
+  "max_missing": 0.35,
+  "reason": "Sensitivity to missingness threshold when phase detection failed in 10 of 35 episodes."
+}

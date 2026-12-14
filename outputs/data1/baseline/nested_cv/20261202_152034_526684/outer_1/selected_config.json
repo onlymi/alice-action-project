@@ -1,0 +1,55 @@
+{
+  "group": "phase_motion_and_speeds_10",
+  "model_variant": "rbf_svm_C1",
+  "inner_score": 0.8083333333333333,
+  "feature_names": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean"
+  ],
+  "model": {
+    "name": "rbf_svm",
+    "description": "RBF 커널 C-SVM (SVC)",
+    "requested_parameters": {
+      "C": 1.0,
+      "gamma": "scale",
+      "class_weight": null
+    },
+    "estimator_class": "SVC",
+    "resolved_parameters": {
+      "C": 1.0,
+      "break_ties": false,
+      "cache_size": 200,
+      "class_weight": null,
+      "coef0": 0.0,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": "scale",
+      "kernel": "rbf",
+      "max_iter": -1,
+      "probability": "deprecated",
+      "random_state": 42,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "preprocessing": "StandardScaler",
+    "sklearn_version": "1.9.1"
+  },
+  "augmentation": {
+    "enabled": false,
+    "save_timeseries": false,
+    "include_fingers": true,
+    "copies_per_original": 3,
+    "amplitude_rad": 0.05,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "input_csv": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/custom/5_features/logistic_regression/cv_20261202_164045_863045/oof_predictions.csv",
+  "feature_config": {},
+  "feature_groups": null,
+  "model_metadata": null,
+  "available_features": [
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean"
+  ],
+  "selected_features": [
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean"
+  ],
+  "pair_count": 10,
+  "page_count_per_pdf": 2,
+  "pairs_per_page": 6,
+  "point_count": 40,
+  "oof_error_count": 7
+}

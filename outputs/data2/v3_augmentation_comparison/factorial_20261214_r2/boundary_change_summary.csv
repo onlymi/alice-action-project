@@ -1,0 +1,10 @@
+augmentation,event,mean_change_seconds,mean_abs_change_seconds,max_abs_change_seconds,changed_count,n
+A1,grasp_start,0.0,0.0,0.0,0,105
+A1,opening_start,0.0,0.0,0.0,0,105
+A1,release,0.0,0.0,0.0,0,105
+A2,grasp_start,0.0,0.0,0.0,0,105
+A2,opening_start,0.0,0.0,0.0,0,105
+A2,release,0.0,0.0,0.0,0,105
+A3,grasp_start,0.13523809523809532,0.13523809523809532,0.40000000000000036,63,105
+A3,opening_start,0.17619047619047612,0.17619047619047612,0.40000000000000036,82,105
+A3,release,0.18857142857142836,0.18857142857142836,0.40000000000000036,83,105
