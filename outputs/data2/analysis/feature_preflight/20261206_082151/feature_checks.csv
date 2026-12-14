@@ -1,0 +1,386 @@
+path,feature,status,value,error
+data/raw/data2/fail/episode_000011.csv,pre_opening_arm_speed,success,0.041382249999999995,
+data/raw/data2/fail/episode_000011.csv,pre_opening_mean_finger_speed,success,0.56212425,
+data/raw/data2/fail/episode_000011.csv,tracking_error_mae,success,0.12203991027272726,
+data/raw/data2/fail/episode_000011.csv,post_opening_wrist_speed,success,0.09282166666666665,
+data/raw/data2/fail/episode_000011.csv,post_opening_arm_speed,success,0.15116400000000008,
+data/raw/data2/fail/episode_000011.csv,approach_tracking_error_std,success,0.2188329719738183,
+data/raw/data2/fail/episode_000011.csv,grasp_lift_thumb_finger_gap_mean,success,0.3044875,
+data/raw/data2/fail/episode_000011.csv,lift_hand_closure_slope,failed,,episode_000011.csv: 손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.
+data/raw/data2/fail/episode_000011.csv,post_release_palm_angular_speed_max,success,0.1599449567303831,
+data/raw/data2/fail/episode_000011.csv,transport_palm_y_velocity_mean,success,-0.0020340634340365944,
+data/raw/data2/fail/episode_000011.csv,opening_finger_midpoint_spread_s,success,0.3973142445723816,
+data/raw/data2/fail/episode_000013.csv,pre_opening_arm_speed,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,pre_opening_mean_finger_speed,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,tracking_error_mae,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,post_opening_wrist_speed,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,post_opening_arm_speed,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,approach_tracking_error_std,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,lift_hand_closure_slope,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,post_release_palm_angular_speed_max,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,transport_palm_y_velocity_mean,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000013.csv,opening_finger_midpoint_spread_s,failed,,episode_000013.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/fail/episode_000014.csv,pre_opening_arm_speed,success,0.074018,
+data/raw/data2/fail/episode_000014.csv,pre_opening_mean_finger_speed,success,0.44511025,
+data/raw/data2/fail/episode_000014.csv,tracking_error_mae,success,0.09859872296666669,
+data/raw/data2/fail/episode_000014.csv,post_opening_wrist_speed,success,0.07482866666666664,
+data/raw/data2/fail/episode_000014.csv,post_opening_arm_speed,success,0.049414500000000014,
+data/raw/data2/fail/episode_000014.csv,approach_tracking_error_std,success,0.28309396435309503,
+data/raw/data2/fail/episode_000014.csv,grasp_lift_thumb_finger_gap_mean,success,0.0037964285714285895,
+data/raw/data2/fail/episode_000014.csv,lift_hand_closure_slope,success,-0.047622866666666444,
+data/raw/data2/fail/episode_000014.csv,post_release_palm_angular_speed_max,success,0.21223807286002036,
+data/raw/data2/fail/episode_000014.csv,transport_palm_y_velocity_mean,success,0.03357677719096667,
+data/raw/data2/fail/episode_000014.csv,opening_finger_midpoint_spread_s,success,0.4001123703676015,
+data/raw/data2/fail/episode_000017.csv,pre_opening_arm_speed,success,0.056693500000000036,
+data/raw/data2/fail/episode_000017.csv,pre_opening_mean_finger_speed,success,0.072286,
+data/raw/data2/fail/episode_000017.csv,tracking_error_mae,success,0.05709626107142857,
+data/raw/data2/fail/episode_000017.csv,post_opening_wrist_speed,success,0.02554433333333334,
+data/raw/data2/fail/episode_000017.csv,post_opening_arm_speed,success,0.03475850000000002,
+data/raw/data2/fail/episode_000017.csv,approach_tracking_error_std,success,0.3823771083375125,
+data/raw/data2/fail/episode_000017.csv,grasp_lift_thumb_finger_gap_mean,success,0.09304715909090909,
+data/raw/data2/fail/episode_000017.csv,lift_hand_closure_slope,success,0.06355373048048049,
+data/raw/data2/fail/episode_000017.csv,post_release_palm_angular_speed_max,success,0.16543504617296775,
+data/raw/data2/fail/episode_000017.csv,transport_palm_y_velocity_mean,success,0.00856397760160042,
+data/raw/data2/fail/episode_000017.csv,opening_finger_midpoint_spread_s,success,0.10050000455001928,
+data/raw/data2/fail/episode_000018.csv,pre_opening_arm_speed,success,0.03275499999999995,
+data/raw/data2/fail/episode_000018.csv,pre_opening_mean_finger_speed,success,0.08301475000000005,
+data/raw/data2/fail/episode_000018.csv,tracking_error_mae,success,0.04717333395833332,
+data/raw/data2/fail/episode_000018.csv,post_opening_wrist_speed,success,0.02587766666666654,
+data/raw/data2/fail/episode_000018.csv,post_opening_arm_speed,success,0.023522249999999884,
+data/raw/data2/fail/episode_000018.csv,approach_tracking_error_std,success,0.2972518994232174,
+data/raw/data2/fail/episode_000018.csv,grasp_lift_thumb_finger_gap_mean,success,0.03868563829787231,
+data/raw/data2/fail/episode_000018.csv,lift_hand_closure_slope,success,0.02753325705128213,
+data/raw/data2/fail/episode_000018.csv,post_release_palm_angular_speed_max,success,0.131418821285041,
+data/raw/data2/fail/episode_000018.csv,transport_palm_y_velocity_mean,success,0.009388881049272971,
+data/raw/data2/fail/episode_000018.csv,opening_finger_midpoint_spread_s,success,0.14734904542025973,
+data/raw/data2/fail/episode_000019.csv,pre_opening_arm_speed,success,0.06761750000000005,
+data/raw/data2/fail/episode_000019.csv,pre_opening_mean_finger_speed,success,0.0741590000000001,
+data/raw/data2/fail/episode_000019.csv,tracking_error_mae,success,0.08103043222500002,
+data/raw/data2/fail/episode_000019.csv,post_opening_wrist_speed,success,0.03447799999999993,
+data/raw/data2/fail/episode_000019.csv,post_opening_arm_speed,success,0.017625499999999808,
+data/raw/data2/fail/episode_000019.csv,approach_tracking_error_std,success,0.29878414380432494,
+data/raw/data2/fail/episode_000019.csv,grasp_lift_thumb_finger_gap_mean,success,0.18783798076923078,
+data/raw/data2/fail/episode_000019.csv,lift_hand_closure_slope,success,0.05483058562367866,
+data/raw/data2/fail/episode_000019.csv,post_release_palm_angular_speed_max,success,0.16395433292719966,
+data/raw/data2/fail/episode_000019.csv,transport_palm_y_velocity_mean,success,0.009659177524397756,
+data/raw/data2/fail/episode_000019.csv,opening_finger_midpoint_spread_s,success,0.12370359470458503,
+data/raw/data2/fail/episode_000022.csv,pre_opening_arm_speed,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,pre_opening_mean_finger_speed,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,tracking_error_mae,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,post_opening_wrist_speed,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,post_opening_arm_speed,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,approach_tracking_error_std,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,lift_hand_closure_slope,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,post_release_palm_angular_speed_max,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,transport_palm_y_velocity_mean,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000022.csv,opening_finger_midpoint_spread_s,failed,,episode_000022.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000023.csv,pre_opening_arm_speed,success,0.0723867499999999,
+data/raw/data2/fail/episode_000023.csv,pre_opening_mean_finger_speed,success,0.06801874999999998,
+data/raw/data2/fail/episode_000023.csv,tracking_error_mae,success,0.08369362249999997,
+data/raw/data2/fail/episode_000023.csv,post_opening_wrist_speed,success,0.037066333333333326,
+data/raw/data2/fail/episode_000023.csv,post_opening_arm_speed,success,0.00842225000000012,
+data/raw/data2/fail/episode_000023.csv,approach_tracking_error_std,success,0.31606791395362205,
+data/raw/data2/fail/episode_000023.csv,grasp_lift_thumb_finger_gap_mean,success,-0.45491089743589735,
+data/raw/data2/fail/episode_000023.csv,lift_hand_closure_slope,success,0.008974014112903335,
+data/raw/data2/fail/episode_000023.csv,post_release_palm_angular_speed_max,success,0.17312207896989115,
+data/raw/data2/fail/episode_000023.csv,transport_palm_y_velocity_mean,success,0.0003847978025844418,
+data/raw/data2/fail/episode_000023.csv,opening_finger_midpoint_spread_s,success,0.4036639603561589,
+data/raw/data2/fail/episode_000029.csv,pre_opening_arm_speed,success,0.10815600000000003,
+data/raw/data2/fail/episode_000029.csv,pre_opening_mean_finger_speed,success,0.08556750000000002,
+data/raw/data2/fail/episode_000029.csv,tracking_error_mae,success,0.104272033125,
+data/raw/data2/fail/episode_000029.csv,post_opening_wrist_speed,success,0.04862033333333332,
+data/raw/data2/fail/episode_000029.csv,post_opening_arm_speed,success,0.03182250000000006,
+data/raw/data2/fail/episode_000029.csv,approach_tracking_error_std,success,0.41808735826962823,
+data/raw/data2/fail/episode_000029.csv,grasp_lift_thumb_finger_gap_mean,success,0.0882472222222222,
+data/raw/data2/fail/episode_000029.csv,lift_hand_closure_slope,success,0.0721923013718947,
+data/raw/data2/fail/episode_000029.csv,post_release_palm_angular_speed_max,success,0.19233955602725444,
+data/raw/data2/fail/episode_000029.csv,transport_palm_y_velocity_mean,success,0.02126953429657823,
+data/raw/data2/fail/episode_000029.csv,opening_finger_midpoint_spread_s,success,0.17134140166690237,
+data/raw/data2/fail/episode_000034.csv,pre_opening_arm_speed,success,0.10100199999999997,
+data/raw/data2/fail/episode_000034.csv,pre_opening_mean_finger_speed,success,0.06847075000000001,
+data/raw/data2/fail/episode_000034.csv,tracking_error_mae,success,0.08582459775757577,
+data/raw/data2/fail/episode_000034.csv,post_opening_wrist_speed,success,0.05729533333333337,
+data/raw/data2/fail/episode_000034.csv,post_opening_arm_speed,success,0.03689474999999998,
+data/raw/data2/fail/episode_000034.csv,approach_tracking_error_std,success,0.2804061320505846,
+data/raw/data2/fail/episode_000034.csv,grasp_lift_thumb_finger_gap_mean,success,-0.15455166666666667,
+data/raw/data2/fail/episode_000034.csv,lift_hand_closure_slope,success,0.04920649166666659,
+data/raw/data2/fail/episode_000034.csv,post_release_palm_angular_speed_max,success,0.20391622844990157,
+data/raw/data2/fail/episode_000034.csv,transport_palm_y_velocity_mean,success,0.01517059076676673,
+data/raw/data2/fail/episode_000034.csv,opening_finger_midpoint_spread_s,success,0.6591763392711183,
+data/raw/data2/fail/episode_000035.csv,pre_opening_arm_speed,success,0.11405150000000001,
+data/raw/data2/fail/episode_000035.csv,pre_opening_mean_finger_speed,success,0.09058250000000002,
+data/raw/data2/fail/episode_000035.csv,tracking_error_mae,success,0.024698237412083338,
+data/raw/data2/fail/episode_000035.csv,post_opening_wrist_speed,success,0.03702066666666665,
+data/raw/data2/fail/episode_000035.csv,post_opening_arm_speed,success,0.04827449999999994,
+data/raw/data2/fail/episode_000035.csv,approach_tracking_error_std,success,0.3698241017801529,
+data/raw/data2/fail/episode_000035.csv,grasp_lift_thumb_finger_gap_mean,success,0.0668016129032258,
+data/raw/data2/fail/episode_000035.csv,lift_hand_closure_slope,success,0.0735015305128204,
+data/raw/data2/fail/episode_000035.csv,post_release_palm_angular_speed_max,success,0.18785230391306915,
+data/raw/data2/fail/episode_000035.csv,transport_palm_y_velocity_mean,success,0.10481233685389611,
+data/raw/data2/fail/episode_000035.csv,opening_finger_midpoint_spread_s,success,0.185227746533128,
+data/raw/data2/fail/episode_000037.csv,pre_opening_arm_speed,success,0.09691474999999998,
+data/raw/data2/fail/episode_000037.csv,pre_opening_mean_finger_speed,success,0.06765450000000031,
+data/raw/data2/fail/episode_000037.csv,tracking_error_mae,success,0.03446317259259259,
+data/raw/data2/fail/episode_000037.csv,post_opening_wrist_speed,success,0.026898666666666637,
+data/raw/data2/fail/episode_000037.csv,post_opening_arm_speed,success,0.026587499999999965,
+data/raw/data2/fail/episode_000037.csv,approach_tracking_error_std,success,0.37486821105344575,
+data/raw/data2/fail/episode_000037.csv,grasp_lift_thumb_finger_gap_mean,success,0.010705147058823524,
+data/raw/data2/fail/episode_000037.csv,lift_hand_closure_slope,success,0.051379865124977345,
+data/raw/data2/fail/episode_000037.csv,post_release_palm_angular_speed_max,success,0.12573430972762872,
+data/raw/data2/fail/episode_000037.csv,transport_palm_y_velocity_mean,success,0.045034729731444956,
+data/raw/data2/fail/episode_000037.csv,opening_finger_midpoint_spread_s,success,0.17314922700854574,
+data/raw/data2/fail/episode_000040.csv,pre_opening_arm_speed,success,0.10483999999999999,
+data/raw/data2/fail/episode_000040.csv,pre_opening_mean_finger_speed,success,0.06621524999999995,
+data/raw/data2/fail/episode_000040.csv,tracking_error_mae,success,0.08660683500000002,
+data/raw/data2/fail/episode_000040.csv,post_opening_wrist_speed,success,0.04571333333333336,
+data/raw/data2/fail/episode_000040.csv,post_opening_arm_speed,success,0.029081250000000006,
+data/raw/data2/fail/episode_000040.csv,approach_tracking_error_std,success,0.33460857889306017,
+data/raw/data2/fail/episode_000040.csv,grasp_lift_thumb_finger_gap_mean,success,-0.22256328124999997,
+data/raw/data2/fail/episode_000040.csv,lift_hand_closure_slope,success,0.028740598176638283,
+data/raw/data2/fail/episode_000040.csv,post_release_palm_angular_speed_max,success,0.23073391062526544,
+data/raw/data2/fail/episode_000040.csv,transport_palm_y_velocity_mean,success,0.01962024390563209,
+data/raw/data2/fail/episode_000040.csv,opening_finger_midpoint_spread_s,success,0.3266792524541735,
+data/raw/data2/fail/episode_000041.csv,pre_opening_arm_speed,success,0.09552250000000002,
+data/raw/data2/fail/episode_000041.csv,pre_opening_mean_finger_speed,success,0.08058400000000002,
+data/raw/data2/fail/episode_000041.csv,tracking_error_mae,success,0.1090397405,
+data/raw/data2/fail/episode_000041.csv,post_opening_wrist_speed,success,0.037734999999999984,
+data/raw/data2/fail/episode_000041.csv,post_opening_arm_speed,success,0.0184145,
+data/raw/data2/fail/episode_000041.csv,approach_tracking_error_std,success,0.3116751674346676,
+data/raw/data2/fail/episode_000041.csv,grasp_lift_thumb_finger_gap_mean,success,-0.022119531250000005,
+data/raw/data2/fail/episode_000041.csv,lift_hand_closure_slope,success,0.008025655384615358,
+data/raw/data2/fail/episode_000041.csv,post_release_palm_angular_speed_max,success,0.24035986082285124,
+data/raw/data2/fail/episode_000041.csv,transport_palm_y_velocity_mean,success,0.004286389066448991,
+data/raw/data2/fail/episode_000041.csv,opening_finger_midpoint_spread_s,success,0.19647212935836045,
+data/raw/data2/fail/episode_000042.csv,pre_opening_arm_speed,success,0.11348250000000001,
+data/raw/data2/fail/episode_000042.csv,pre_opening_mean_finger_speed,success,0.033595250000000035,
+data/raw/data2/fail/episode_000042.csv,tracking_error_mae,success,0.1347405006814815,
+data/raw/data2/fail/episode_000042.csv,post_opening_wrist_speed,success,0.07295600000000001,
+data/raw/data2/fail/episode_000042.csv,post_opening_arm_speed,success,0.025090750000000037,
+data/raw/data2/fail/episode_000042.csv,approach_tracking_error_std,success,0.24856073209108173,
+data/raw/data2/fail/episode_000042.csv,grasp_lift_thumb_finger_gap_mean,success,0.04476750000000003,
+data/raw/data2/fail/episode_000042.csv,lift_hand_closure_slope,success,0.057439025693913966,
+data/raw/data2/fail/episode_000042.csv,post_release_palm_angular_speed_max,success,0.37426016403773144,
+data/raw/data2/fail/episode_000042.csv,transport_palm_y_velocity_mean,success,0.017465729158289717,
+data/raw/data2/fail/episode_000042.csv,opening_finger_midpoint_spread_s,success,0.2318148409348435,
+data/raw/data2/fail/episode_000045.csv,pre_opening_arm_speed,success,0.09269300000000003,
+data/raw/data2/fail/episode_000045.csv,pre_opening_mean_finger_speed,success,0.08267374999999996,
+data/raw/data2/fail/episode_000045.csv,tracking_error_mae,success,0.1593607611851852,
+data/raw/data2/fail/episode_000045.csv,post_opening_wrist_speed,success,0.05735099999999987,
+data/raw/data2/fail/episode_000045.csv,post_opening_arm_speed,success,0.019412500000000034,
+data/raw/data2/fail/episode_000045.csv,approach_tracking_error_std,success,0.32555132069228354,
+data/raw/data2/fail/episode_000045.csv,grasp_lift_thumb_finger_gap_mean,success,-0.2474351351351351,
+data/raw/data2/fail/episode_000045.csv,lift_hand_closure_slope,success,0.03231080497311806,
+data/raw/data2/fail/episode_000045.csv,post_release_palm_angular_speed_max,success,0.36764529364756066,
+data/raw/data2/fail/episode_000045.csv,transport_palm_y_velocity_mean,success,0.014991567015526019,
+data/raw/data2/fail/episode_000045.csv,opening_finger_midpoint_spread_s,success,0.35835770322897176,
+data/raw/data2/fail/episode_000046.csv,pre_opening_arm_speed,success,0.09120924999999999,
+data/raw/data2/fail/episode_000046.csv,pre_opening_mean_finger_speed,success,0.05927074999999994,
+data/raw/data2/fail/episode_000046.csv,tracking_error_mae,success,0.15267223866666668,
+data/raw/data2/fail/episode_000046.csv,post_opening_wrist_speed,success,0.017099666666666666,
+data/raw/data2/fail/episode_000046.csv,post_opening_arm_speed,success,0.024904999999999986,
+data/raw/data2/fail/episode_000046.csv,approach_tracking_error_std,success,0.4283890908362478,
+data/raw/data2/fail/episode_000046.csv,grasp_lift_thumb_finger_gap_mean,success,-0.05437142857142855,
+data/raw/data2/fail/episode_000046.csv,lift_hand_closure_slope,success,0.054153826683087054,
+data/raw/data2/fail/episode_000046.csv,post_release_palm_angular_speed_max,success,0.20462133717315603,
+data/raw/data2/fail/episode_000046.csv,transport_palm_y_velocity_mean,success,0.006390279388185245,
+data/raw/data2/fail/episode_000046.csv,opening_finger_midpoint_spread_s,success,0.5862801513922609,
+data/raw/data2/fail/episode_000047.csv,pre_opening_arm_speed,success,0.07865375000000012,
+data/raw/data2/fail/episode_000047.csv,pre_opening_mean_finger_speed,success,0.1207077500000001,
+data/raw/data2/fail/episode_000047.csv,tracking_error_mae,success,0.16358715666666668,
+data/raw/data2/fail/episode_000047.csv,post_opening_wrist_speed,success,0.014535333333333317,
+data/raw/data2/fail/episode_000047.csv,post_opening_arm_speed,success,0.019813749999999932,
+data/raw/data2/fail/episode_000047.csv,approach_tracking_error_std,success,0.33526618781884526,
+data/raw/data2/fail/episode_000047.csv,grasp_lift_thumb_finger_gap_mean,success,-0.044835185185185186,
+data/raw/data2/fail/episode_000047.csv,lift_hand_closure_slope,success,0.009861243274853866,
+data/raw/data2/fail/episode_000047.csv,post_release_palm_angular_speed_max,success,0.30691444435076026,
+data/raw/data2/fail/episode_000047.csv,transport_palm_y_velocity_mean,success,0.0035468297849633457,
+data/raw/data2/fail/episode_000047.csv,opening_finger_midpoint_spread_s,success,0.22329268344783415,
+data/raw/data2/fail/episode_000050.csv,pre_opening_arm_speed,success,0.09766500000000002,
+data/raw/data2/fail/episode_000050.csv,pre_opening_mean_finger_speed,success,0.054483500000000004,
+data/raw/data2/fail/episode_000050.csv,tracking_error_mae,success,0.1806723962962963,
+data/raw/data2/fail/episode_000050.csv,post_opening_wrist_speed,success,0.03403533333333334,
+data/raw/data2/fail/episode_000050.csv,post_opening_arm_speed,success,0.01905450000000006,
+data/raw/data2/fail/episode_000050.csv,approach_tracking_error_std,success,0.37680903702072605,
+data/raw/data2/fail/episode_000050.csv,grasp_lift_thumb_finger_gap_mean,success,-0.06186499999999999,
+data/raw/data2/fail/episode_000050.csv,lift_hand_closure_slope,success,0.04357005421245411,
+data/raw/data2/fail/episode_000050.csv,post_release_palm_angular_speed_max,success,0.38876559400736693,
+data/raw/data2/fail/episode_000050.csv,transport_palm_y_velocity_mean,success,0.044781463693067874,
+data/raw/data2/fail/episode_000050.csv,opening_finger_midpoint_spread_s,success,0.42230324769479743,
+data/raw/data2/fail/episode_000051.csv,pre_opening_arm_speed,success,0.07752450000000002,
+data/raw/data2/fail/episode_000051.csv,pre_opening_mean_finger_speed,success,0.32287725,
+data/raw/data2/fail/episode_000051.csv,tracking_error_mae,success,0.0837950103030303,
+data/raw/data2/fail/episode_000051.csv,post_opening_wrist_speed,success,0.026971999999999944,
+data/raw/data2/fail/episode_000051.csv,post_opening_arm_speed,success,0.04499799999999993,
+data/raw/data2/fail/episode_000051.csv,approach_tracking_error_std,success,0.37535230737168584,
+data/raw/data2/fail/episode_000051.csv,grasp_lift_thumb_finger_gap_mean,success,0.35689891304347826,
+data/raw/data2/fail/episode_000051.csv,lift_hand_closure_slope,success,0.128751626715686,
+data/raw/data2/fail/episode_000051.csv,post_release_palm_angular_speed_max,success,0.16584637983783998,
+data/raw/data2/fail/episode_000051.csv,transport_palm_y_velocity_mean,success,0.022153265187055727,
+data/raw/data2/fail/episode_000051.csv,opening_finger_midpoint_spread_s,success,0.42926700753752023,
+data/raw/data2/fail/episode_000053.csv,pre_opening_arm_speed,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,pre_opening_mean_finger_speed,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,tracking_error_mae,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,post_opening_wrist_speed,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,post_opening_arm_speed,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,approach_tracking_error_std,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,lift_hand_closure_slope,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,post_release_palm_angular_speed_max,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,transport_palm_y_velocity_mean,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000053.csv,opening_finger_midpoint_spread_s,failed,,episode_000053.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/fail/episode_000055.csv,pre_opening_arm_speed,success,0.03709375,
+data/raw/data2/fail/episode_000055.csv,pre_opening_mean_finger_speed,success,0.045088750000000025,
+data/raw/data2/fail/episode_000055.csv,tracking_error_mae,success,0.14812733381818183,
+data/raw/data2/fail/episode_000055.csv,post_opening_wrist_speed,success,0.07145266666666662,
+data/raw/data2/fail/episode_000055.csv,post_opening_arm_speed,success,0.01104974999999998,
+data/raw/data2/fail/episode_000055.csv,approach_tracking_error_std,success,0.38300711105831947,
+data/raw/data2/fail/episode_000055.csv,grasp_lift_thumb_finger_gap_mean,success,0.35539924242424237,
+data/raw/data2/fail/episode_000055.csv,lift_hand_closure_slope,success,0.03936974011857704,
+data/raw/data2/fail/episode_000055.csv,post_release_palm_angular_speed_max,success,0.3964925154706771,
+data/raw/data2/fail/episode_000055.csv,transport_palm_y_velocity_mean,success,0.03366142639832585,
+data/raw/data2/fail/episode_000055.csv,opening_finger_midpoint_spread_s,success,0.6023735204712501,
+data/raw/data2/success/episode_000003.csv,pre_opening_arm_speed,success,0.02178449999999997,
+data/raw/data2/success/episode_000003.csv,pre_opening_mean_finger_speed,success,0.611134,
+data/raw/data2/success/episode_000003.csv,tracking_error_mae,success,0.09640030203703703,
+data/raw/data2/success/episode_000003.csv,post_opening_wrist_speed,success,0.04955666666666666,
+data/raw/data2/success/episode_000003.csv,post_opening_arm_speed,success,0.026706499999999984,
+data/raw/data2/success/episode_000003.csv,approach_tracking_error_std,success,0.23077503198228289,
+data/raw/data2/success/episode_000003.csv,grasp_lift_thumb_finger_gap_mean,success,0.1515875,
+data/raw/data2/success/episode_000003.csv,lift_hand_closure_slope,failed,,episode_000003.csv: 손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.
+data/raw/data2/success/episode_000003.csv,post_release_palm_angular_speed_max,success,0.16260868833162823,
+data/raw/data2/success/episode_000003.csv,transport_palm_y_velocity_mean,success,-0.0022549137378620556,
+data/raw/data2/success/episode_000003.csv,opening_finger_midpoint_spread_s,success,0.3120778995437057,
+data/raw/data2/success/episode_000004.csv,pre_opening_arm_speed,success,0.09353350000000002,
+data/raw/data2/success/episode_000004.csv,pre_opening_mean_finger_speed,success,0.022485249999999877,
+data/raw/data2/success/episode_000004.csv,tracking_error_mae,success,0.03040276624242423,
+data/raw/data2/success/episode_000004.csv,post_opening_wrist_speed,success,0.019491666666666654,
+data/raw/data2/success/episode_000004.csv,post_opening_arm_speed,success,0.009774000000000048,
+data/raw/data2/success/episode_000004.csv,approach_tracking_error_std,success,0.31459297636386774,
+data/raw/data2/success/episode_000004.csv,grasp_lift_thumb_finger_gap_mean,success,0.03338475609756099,
+data/raw/data2/success/episode_000004.csv,lift_hand_closure_slope,success,0.039444327926441904,
+data/raw/data2/success/episode_000004.csv,post_release_palm_angular_speed_max,success,0.08779392896410952,
+data/raw/data2/success/episode_000004.csv,transport_palm_y_velocity_mean,success,0.027443911544133733,
+data/raw/data2/success/episode_000004.csv,opening_finger_midpoint_spread_s,success,0.06470313781322545,
+data/raw/data2/success/episode_000006.csv,pre_opening_arm_speed,success,0.08553150000000002,
+data/raw/data2/success/episode_000006.csv,pre_opening_mean_finger_speed,success,0.08044650000000006,
+data/raw/data2/success/episode_000006.csv,tracking_error_mae,success,0.016424923749999994,
+data/raw/data2/success/episode_000006.csv,post_opening_wrist_speed,success,0.016790333333333376,
+data/raw/data2/success/episode_000006.csv,post_opening_arm_speed,success,0.03462350000000011,
+data/raw/data2/success/episode_000006.csv,approach_tracking_error_std,success,0.2988540121095653,
+data/raw/data2/success/episode_000006.csv,grasp_lift_thumb_finger_gap_mean,success,0.02217109375000003,
+data/raw/data2/success/episode_000006.csv,lift_hand_closure_slope,success,0.010090353405797121,
+data/raw/data2/success/episode_000006.csv,post_release_palm_angular_speed_max,success,0.05911983369972412,
+data/raw/data2/success/episode_000006.csv,transport_palm_y_velocity_mean,success,0.015023333572775395,
+data/raw/data2/success/episode_000006.csv,opening_finger_midpoint_spread_s,success,0.16883270877663392,
+data/raw/data2/success/episode_000007.csv,pre_opening_arm_speed,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,pre_opening_mean_finger_speed,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,tracking_error_mae,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,post_opening_wrist_speed,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,post_opening_arm_speed,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,approach_tracking_error_std,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,lift_hand_closure_slope,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,post_release_palm_angular_speed_max,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,transport_palm_y_velocity_mean,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000007.csv,opening_finger_midpoint_spread_s,failed,,episode_000007.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000009.csv,pre_opening_arm_speed,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,pre_opening_mean_finger_speed,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,tracking_error_mae,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,post_opening_wrist_speed,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,post_opening_arm_speed,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,approach_tracking_error_std,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,lift_hand_closure_slope,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,post_release_palm_angular_speed_max,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,transport_palm_y_velocity_mean,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000009.csv,opening_finger_midpoint_spread_s,failed,,episode_000009.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000024.csv,pre_opening_arm_speed,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,pre_opening_mean_finger_speed,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,tracking_error_mae,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,post_opening_wrist_speed,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,post_opening_arm_speed,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,approach_tracking_error_std,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,lift_hand_closure_slope,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,post_release_palm_angular_speed_max,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,transport_palm_y_velocity_mean,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000024.csv,opening_finger_midpoint_spread_s,failed,,episode_000024.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found
+data/raw/data2/success/episode_000027.csv,pre_opening_arm_speed,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,pre_opening_mean_finger_speed,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,tracking_error_mae,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,post_opening_wrist_speed,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,post_opening_arm_speed,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,approach_tracking_error_std,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,lift_hand_closure_slope,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,post_release_palm_angular_speed_max,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,transport_palm_y_velocity_mean,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000027.csv,opening_finger_midpoint_spread_s,failed,,episode_000027.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,pre_opening_arm_speed,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,pre_opening_mean_finger_speed,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,tracking_error_mae,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,post_opening_wrist_speed,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,post_opening_arm_speed,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,approach_tracking_error_std,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,grasp_lift_thumb_finger_gap_mean,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,lift_hand_closure_slope,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,post_release_palm_angular_speed_max,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,transport_palm_y_velocity_mean,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000031.csv,opening_finger_midpoint_spread_s,failed,,episode_000031.csv: 개방을 확정할 수 없습니다. 검출 상태: incomplete
+data/raw/data2/success/episode_000033.csv,pre_opening_arm_speed,success,0.09251400000000005,
+data/raw/data2/success/episode_000033.csv,pre_opening_mean_finger_speed,success,0.07281275000000005,
+data/raw/data2/success/episode_000033.csv,tracking_error_mae,success,0.07559735303703705,
+data/raw/data2/success/episode_000033.csv,post_opening_wrist_speed,success,0.04015800000000002,
+data/raw/data2/success/episode_000033.csv,post_opening_arm_speed,success,0.012901500000000031,
+data/raw/data2/success/episode_000033.csv,approach_tracking_error_std,success,0.3602870161999879,
+data/raw/data2/success/episode_000033.csv,grasp_lift_thumb_finger_gap_mean,success,0.04497285714285715,
+data/raw/data2/success/episode_000033.csv,lift_hand_closure_slope,success,0.06804226494252864,
+data/raw/data2/success/episode_000033.csv,post_release_palm_angular_speed_max,success,0.19182229675852966,
+data/raw/data2/success/episode_000033.csv,transport_palm_y_velocity_mean,success,0.03536552299495473,
+data/raw/data2/success/episode_000033.csv,opening_finger_midpoint_spread_s,success,0.18085786462376596,
+data/raw/data2/success/episode_000036.csv,pre_opening_arm_speed,success,0.14861475000000002,
+data/raw/data2/success/episode_000036.csv,pre_opening_mean_finger_speed,success,0.10015049999999996,
+data/raw/data2/success/episode_000036.csv,tracking_error_mae,success,0.05782140329629629,
+data/raw/data2/success/episode_000036.csv,post_opening_wrist_speed,success,0.025826999999999933,
+data/raw/data2/success/episode_000036.csv,post_opening_arm_speed,success,0.02250974999999994,
+data/raw/data2/success/episode_000036.csv,approach_tracking_error_std,success,0.34110520078578754,
+data/raw/data2/success/episode_000036.csv,grasp_lift_thumb_finger_gap_mean,success,0.10504838709677419,
+data/raw/data2/success/episode_000036.csv,lift_hand_closure_slope,success,0.10684818666666669,
+data/raw/data2/success/episode_000036.csv,post_release_palm_angular_speed_max,success,0.13282042549362302,
+data/raw/data2/success/episode_000036.csv,transport_palm_y_velocity_mean,success,0.02953573234829182,
+data/raw/data2/success/episode_000036.csv,opening_finger_midpoint_spread_s,success,0.16926621142134302,
+data/raw/data2/success/episode_000048.csv,pre_opening_arm_speed,success,0.11494975,
+data/raw/data2/success/episode_000048.csv,pre_opening_mean_finger_speed,success,0.19302224999999995,
+data/raw/data2/success/episode_000048.csv,tracking_error_mae,success,0.14404400036666667,
+data/raw/data2/success/episode_000048.csv,post_opening_wrist_speed,success,0.04570600000000006,
+data/raw/data2/success/episode_000048.csv,post_opening_arm_speed,success,0.03932425000000002,
+data/raw/data2/success/episode_000048.csv,approach_tracking_error_std,success,0.3396416915674113,
+data/raw/data2/success/episode_000048.csv,grasp_lift_thumb_finger_gap_mean,success,-0.062489285714285726,
+data/raw/data2/success/episode_000048.csv,lift_hand_closure_slope,success,0.037599102564102406,
+data/raw/data2/success/episode_000048.csv,post_release_palm_angular_speed_max,success,0.289182116216557,
+data/raw/data2/success/episode_000048.csv,transport_palm_y_velocity_mean,success,0.02073364950472914,
+data/raw/data2/success/episode_000048.csv,opening_finger_midpoint_spread_s,success,0.5125962155002313,
+data/raw/data2/success/episode_000049.csv,pre_opening_arm_speed,success,0.08217674999999999,
+data/raw/data2/success/episode_000049.csv,pre_opening_mean_finger_speed,success,0.14141849999999992,
+data/raw/data2/success/episode_000049.csv,tracking_error_mae,success,0.13592520180000003,
+data/raw/data2/success/episode_000049.csv,post_opening_wrist_speed,success,0.06658433333333334,
+data/raw/data2/success/episode_000049.csv,post_opening_arm_speed,success,0.029772749999999973,
+data/raw/data2/success/episode_000049.csv,approach_tracking_error_std,success,0.3777226418178104,
+data/raw/data2/success/episode_000049.csv,grasp_lift_thumb_finger_gap_mean,success,-0.18872857142857144,
+data/raw/data2/success/episode_000049.csv,lift_hand_closure_slope,success,0.05409165681445007,
+data/raw/data2/success/episode_000049.csv,post_release_palm_angular_speed_max,success,0.2824056388776788,
+data/raw/data2/success/episode_000049.csv,transport_palm_y_velocity_mean,success,0.0010079836491067168,
+data/raw/data2/success/episode_000049.csv,opening_finger_midpoint_spread_s,success,0.4605692657482976,
+data/raw/data2/success/episode_000052.csv,pre_opening_arm_speed,success,0.09294250000000001,
+data/raw/data2/success/episode_000052.csv,pre_opening_mean_finger_speed,success,0.10131325000000002,
+data/raw/data2/success/episode_000052.csv,tracking_error_mae,success,0.1855286565,
+data/raw/data2/success/episode_000052.csv,post_opening_wrist_speed,success,0.08655166666666693,
+data/raw/data2/success/episode_000052.csv,post_opening_arm_speed,success,0.03691450000000006,
+data/raw/data2/success/episode_000052.csv,approach_tracking_error_std,success,0.29298993028118736,
+data/raw/data2/success/episode_000052.csv,grasp_lift_thumb_finger_gap_mean,success,-0.07934782608695651,
+data/raw/data2/success/episode_000052.csv,lift_hand_closure_slope,success,0.05480704970760236,
+data/raw/data2/success/episode_000052.csv,post_release_palm_angular_speed_max,success,0.3609331412526645,
+data/raw/data2/success/episode_000052.csv,transport_palm_y_velocity_mean,success,0.014165374202444412,
+data/raw/data2/success/episode_000052.csv,opening_finger_midpoint_spread_s,success,0.5995307989661036,

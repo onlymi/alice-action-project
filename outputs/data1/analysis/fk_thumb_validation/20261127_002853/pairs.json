@@ -1,0 +1,32 @@
+[
+  {
+    "fail_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/fail/episode_000028.csv",
+    "success_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/success/episode_000038.csv",
+    "fold": 1,
+    "standardized_distance": 1.7397051726028163
+  },
+  {
+    "fail_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/fail/episode_000035.csv",
+    "success_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/success/episode_000041.csv",
+    "fold": 1,
+    "standardized_distance": 1.3149527821162723
+  },
+  {
+    "fail_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/fail/episode_000025.csv",
+    "success_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/success/episode_000036.csv",
+    "fold": 4,
+    "standardized_distance": 1.5850038769827521
+  },
+  {
+    "fail_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/fail/episode_000044.csv",
+    "success_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/success/episode_000033.csv",
+    "fold": 5,
+    "standardized_distance": 1.3682547903787832
+  },
+  {
+    "fail_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/fail/episode_000045.csv",
+    "success_path": "/Users/smint/Documents/\u1112\u1161\u11ab\u110b\u1163\u11bc\u1103\u1162\u1112\u1161\u11a8\u1100\u116d(ERICA)/3\u1112\u1161\u11a8\u1102\u1167\u11ab 2\u1112\u1161\u11a8\u1100\u1175/\u1100\u1175\u1100\u1168\u1112\u1161\u11a8\u1109\u1173\u11b8/project/alice_action_project/data/raw/success/episode_000046.csv",
+    "fold": 5,
+    "standardized_distance": 0.7774573044116475
+  }
+]

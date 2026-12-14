@@ -1,0 +1,9 @@
+episode_id,path,label
+fail/episode_000005.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000005.csv,0
+fail/episode_000007.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000007.csv,0
+fail/episode_000012.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/fail/episode_000012.csv,0
+success/episode_000016.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000016.csv,1
+success/episode_000022.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000022.csv,1
+success/episode_000029.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000029.csv,1
+success/episode_000031.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000031.csv,1
+success/episode_000040.csv,/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/success/episode_000040.csv,1

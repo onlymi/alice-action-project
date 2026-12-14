@@ -1,0 +1,63 @@
+{
+  "status": "blocked",
+  "reason": "At least two nonconstant, distinct behavioral features are required.",
+  "feature_audit": {
+    "approach_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "approach_palm_speed_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_vertical_velocity_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "lift_vertical_acceleration_std": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_horizontal_speed_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "transport_straightness": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "placement_vertical_velocity_mean": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "retreat_duration": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    },
+    "retreat_path_length": {
+      "missing_fraction": 1.0,
+      "status": "excess_missing"
+    }
+  },
+  "domain_exclusions": {
+    "approach_duration": "excess_missing_in_a_domain",
+    "approach_palm_speed_mean": "excess_missing_in_a_domain",
+    "lift_duration": "excess_missing_in_a_domain",
+    "lift_vertical_velocity_mean": "excess_missing_in_a_domain",
+    "lift_vertical_acceleration_std": "excess_missing_in_a_domain",
+    "transport_duration": "excess_missing_in_a_domain",
+    "transport_horizontal_speed_mean": "excess_missing_in_a_domain",
+    "transport_straightness": "excess_missing_in_a_domain",
+    "placement_vertical_velocity_mean": "excess_missing_in_a_domain",
+    "retreat_duration": "excess_missing_in_a_domain",
+    "retreat_path_length": "excess_missing_in_a_domain"
+  }
+}

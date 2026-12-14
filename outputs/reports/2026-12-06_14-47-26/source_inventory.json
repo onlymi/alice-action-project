@@ -1,0 +1,821 @@
+{
+  "created_at": "2026-12-06T14:47:26.117937+09:00",
+  "scope": "data2 saved CV runs only; no retraining or Test evaluation",
+  "runs": [
+    {
+      "path": "outputs/data2/custom/11_features/extra_trees/cv_20261206_144138_657686",
+      "id": "ET11",
+      "model": "extra_trees",
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean",
+        "opening_finger_midpoint_spread_s"
+      ],
+      "feature_config": {
+        "hand": "right",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "column_mapping": {
+          "state.l_sh_p": "observation.state.l_sh_p",
+          "state.l_sh_r": "observation.state.l_sh_r",
+          "state.l_sh_y": "observation.state.l_sh_y",
+          "state.l_el_p": "observation.state.l_el_p",
+          "state.l_wr_y": "observation.state.l_wr_y",
+          "state.l_wr_p": "observation.state.l_wr_p",
+          "state.l_wr_r": "observation.state.l_wr_r",
+          "state.l_hand_index": "observation.state.left_index",
+          "state.l_hand_middle": "observation.state.left_middle",
+          "state.l_hand_ring": "observation.state.left_ring",
+          "state.l_hand_pinky": "observation.state.left_pinky",
+          "state.r_sh_p": "observation.state.r_sh_p",
+          "state.r_sh_r": "observation.state.r_sh_r",
+          "state.r_sh_y": "observation.state.r_sh_y",
+          "state.r_el_p": "observation.state.r_el_p",
+          "state.r_wr_y": "observation.state.r_wr_y",
+          "state.r_wr_p": "observation.state.r_wr_p",
+          "state.r_wr_r": "observation.state.r_wr_r",
+          "state.r_hand_index": "observation.state.right_index",
+          "state.r_hand_middle": "observation.state.right_middle",
+          "state.r_hand_ring": "observation.state.right_ring",
+          "state.r_hand_pinky": "observation.state.right_pinky",
+          "action.l_sh_p": "action.l_sh_p",
+          "action.l_sh_r": "action.l_sh_r",
+          "action.l_sh_y": "action.l_sh_y",
+          "action.l_el_p": "action.l_el_p",
+          "action.l_wr_y": "action.l_wr_y",
+          "action.l_wr_p": "action.l_wr_p",
+          "action.l_wr_r": "action.l_wr_r",
+          "action.l_hand_index": "action.left_index",
+          "action.l_hand_middle": "action.left_middle",
+          "action.l_hand_ring": "action.left_ring",
+          "action.l_hand_pinky": "action.left_pinky",
+          "action.r_sh_p": "action.r_sh_p",
+          "action.r_sh_r": "action.r_sh_r",
+          "action.r_sh_y": "action.r_sh_y",
+          "action.r_el_p": "action.r_el_p",
+          "action.r_wr_y": "action.r_wr_y",
+          "action.r_wr_p": "action.r_wr_p",
+          "action.r_wr_r": "action.r_wr_r",
+          "action.r_hand_index": "action.right_index",
+          "action.r_hand_middle": "action.right_middle",
+          "action.r_hand_ring": "action.right_ring",
+          "action.r_hand_pinky": "action.right_pinky",
+          "state.r_hand_thumb_p": "observation.state.right_thumb",
+          "state.r_hand_thumb_y": "observation.state.right_thumb_aux"
+        },
+        "statistics_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p",
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_ring",
+          "hand_pinky"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_ring": true,
+          "hand_pinky": true
+        },
+        "opening_reference_mode": "episode_tail",
+        "opening_reference_tail_seconds": 0.5,
+        "opening_reference_closed_quantile": 0.9,
+        "opening_event_selection": "last",
+        "phase_segmentation_mode": "time_based",
+        "phase_smoothing_seconds": 0.2,
+        "phase_grasp_hold_seconds": 0.2,
+        "phase_transition_hold_seconds": 0.1,
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.22,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.01,
+        "post_opening_peak_window_seconds": 0.2,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "z",
+        "palm_motion_speed_threshold_m_s": 0.01,
+        "palm_motion_hold_seconds": 0.2,
+        "palm_path_min_travel_m": 0.001,
+        "post_velocity_group": "wrist",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 0.5532833,
+          "hand_middle": 0.6063667,
+          "hand_ring": 0.5992,
+          "hand_pinky": 1.09635
+        },
+        "open_positions": {
+          "hand_index": 0.0321,
+          "hand_middle": 0.0081667,
+          "hand_ring": 0.0055,
+          "hand_pinky": -0.0001
+        }
+      },
+      "metadata": {
+        "name": "extra_trees",
+        "description": "Extra Trees",
+        "requested_parameters": {},
+        "estimator_class": "ExtraTreesClassifier",
+        "resolved_parameters": {
+          "bootstrap": false,
+          "ccp_alpha": 0.0,
+          "class_weight": null,
+          "criterion": "gini",
+          "max_depth": null,
+          "max_features": "sqrt",
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 100,
+          "n_jobs": null,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": true,
+        "include_fingers": false,
+        "copies_per_original": 1,
+        "amplitude_rad": 0.005,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42,
+        "method": "smooth"
+      },
+      "dataset": {
+        "name": "data2",
+        "raw_dir": "data/raw/data2",
+        "split_dir": "data/splits_data2",
+        "output_root": "outputs/data2",
+        "expected_counts": {
+          "success": 17,
+          "fail": 26
+        },
+        "test_counts": {
+          "success": 4,
+          "fail": 4
+        },
+        "n_splits": 5,
+        "seed": 42
+      },
+      "metrics": {
+        "accuracy": 0.6285714285714286,
+        "balanced_accuracy": 0.5944055944055944,
+        "macro_f1": 0.5955555555555556,
+        "failure_recall": 0.7272727272727273
+      },
+      "confusion": [
+        [
+          16,
+          6
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "success_recall": 0.46153846153846156,
+      "correct": 22,
+      "runtime_seconds": 5.48,
+      "started": "2026-12-06T14:41:38+09:00",
+      "ended": "2026-12-06T14:41:44+09:00",
+      "fold_metrics": [
+        {
+          "fold": 1,
+          "accuracy": 0.42857142857142855,
+          "balanced_accuracy": 0.41666666666666663,
+          "macro_f1": 0.41666666666666663,
+          "failure_recall": 0.5
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.7142857142857143,
+          "balanced_accuracy": 0.7083333333333333,
+          "macro_f1": 0.7083333333333333,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.5714285714285714,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36363636363636365,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.7142857142857143,
+          "balanced_accuracy": 0.65,
+          "macro_f1": 0.65,
+          "failure_recall": 0.8
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.7142857142857143,
+          "balanced_accuracy": 0.8,
+          "macro_f1": 0.7083333333333333,
+          "failure_recall": 0.6
+        }
+      ],
+      "fold_summary": {
+        "accuracy": {
+          "mean": 0.6285714285714286,
+          "sample_sd": 0.127775312999988,
+          "min": 0.42857142857142855,
+          "max": 0.7142857142857143
+        },
+        "balanced_accuracy": {
+          "mean": 0.615,
+          "sample_sd": 0.15550098249064395,
+          "min": 0.41666666666666663,
+          "max": 0.8
+        },
+        "macro_f1": {
+          "mean": 0.5693939393939393,
+          "sample_sd": 0.1664087191219749,
+          "min": 0.36363636363636365,
+          "max": 0.7083333333333333
+        },
+        "failure_recall": {
+          "mean": 0.73,
+          "sample_sd": 0.19235384061671346,
+          "min": 0.5,
+          "max": 1.0
+        }
+      },
+      "errors": [
+        {
+          "episode": "episode_000013",
+          "label": 0,
+          "prediction": 1,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000041",
+          "label": 0,
+          "prediction": 1,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000031",
+          "label": 1,
+          "prediction": 0,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000049",
+          "label": 1,
+          "prediction": 0,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000011",
+          "label": 0,
+          "prediction": 1,
+          "fold": 2
+        },
+        {
+          "episode": "episode_000048",
+          "label": 1,
+          "prediction": 0,
+          "fold": 2
+        },
+        {
+          "episode": "episode_000007",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000033",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000036",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000018",
+          "label": 0,
+          "prediction": 1,
+          "fold": 4
+        },
+        {
+          "episode": "episode_000052",
+          "label": 1,
+          "prediction": 0,
+          "fold": 4
+        },
+        {
+          "episode": "episode_000022",
+          "label": 0,
+          "prediction": 1,
+          "fold": 5
+        },
+        {
+          "episode": "episode_000051",
+          "label": 0,
+          "prediction": 1,
+          "fold": 5
+        }
+      ],
+      "hashes": {
+        "opening_finger_crossings.csv": "4188ee3f95fcdec2f4d99f675746d3acf2422cbdadca002cce23cf8930866fe1",
+        "dataset_config.json": "387677144a78dff071f3db006860daeea6ed3e8004f485ca01570590989d7cae",
+        "oof_predictions.csv": "c8f2cea5d0970d5d450765c3023312c7e4cb60f126003c445e86ba45d349d260",
+        "robot_joint_info.json": "d3d3f4347760cc629782911588e22ddb7c222b129e71dba6b0b479b63bab44d4",
+        "augmentation_config.json": "b2ad2e646f508f52d27a94e038a1b02ad16e61e852b7a33dc7897794bbb9ac40",
+        "experiment_log.md": "a36848a0525457c8323a26eabb6082efa8e093f42e138742944b6f41672a73cf",
+        "cv_metrics.csv": "ea4498e78a3f50399413ef91c8e99c87a02fbe4d908f62ae22fce35e0ad87eaf",
+        "oof_metrics.csv": "4cf2e70c30a54ed3f33c646d762a1fa700d91e6ff8a9c2206d9ea7301db37613",
+        "opening_reference_positions.csv": "6ade982940c4a3dee7c0256c0f40d42f735352b1ba642d2d8141bec3e80100ef",
+        "model_config.json": "c51f30ae513b1f1a308e447e9c016af391cb0e6980903c3d69fb9fc15975e45a",
+        "opening_progress_samples.csv": "841f614af29bad1c4e01bc4308e1da517ca5c4aa285955f4339d4a1734e9b65b",
+        "opening_wrist_angle_changes.csv": "b9bbed959d51b6ddb0e6bc05f93a819b0b5dc86286471fe0af9c468a1e41eb34",
+        "opening_events.csv": "9549b59213e3b6c031974a88ccbbeb56cbe789820bcf68f3e8536a52cccea905"
+      }
+    },
+    {
+      "path": "outputs/data2/custom/10_features/rbf_svm/cv_20261206_144328_228436",
+      "id": "RBF10",
+      "model": "rbf_svm",
+      "features": [
+        "pre_opening_arm_speed",
+        "pre_opening_mean_finger_speed",
+        "tracking_error_mae",
+        "post_opening_wrist_speed",
+        "post_opening_arm_speed",
+        "approach_tracking_error_std",
+        "grasp_lift_thumb_finger_gap_mean",
+        "lift_hand_closure_slope",
+        "post_release_palm_angular_speed_max",
+        "transport_palm_y_velocity_mean"
+      ],
+      "feature_config": {
+        "hand": "right",
+        "source": "state",
+        "timestamp_column": "timestamp",
+        "timestamp_scale_to_seconds": 1.0,
+        "column_mapping": {
+          "state.l_sh_p": "observation.state.l_sh_p",
+          "state.l_sh_r": "observation.state.l_sh_r",
+          "state.l_sh_y": "observation.state.l_sh_y",
+          "state.l_el_p": "observation.state.l_el_p",
+          "state.l_wr_y": "observation.state.l_wr_y",
+          "state.l_wr_p": "observation.state.l_wr_p",
+          "state.l_wr_r": "observation.state.l_wr_r",
+          "state.l_hand_index": "observation.state.left_index",
+          "state.l_hand_middle": "observation.state.left_middle",
+          "state.l_hand_ring": "observation.state.left_ring",
+          "state.l_hand_pinky": "observation.state.left_pinky",
+          "state.r_sh_p": "observation.state.r_sh_p",
+          "state.r_sh_r": "observation.state.r_sh_r",
+          "state.r_sh_y": "observation.state.r_sh_y",
+          "state.r_el_p": "observation.state.r_el_p",
+          "state.r_wr_y": "observation.state.r_wr_y",
+          "state.r_wr_p": "observation.state.r_wr_p",
+          "state.r_wr_r": "observation.state.r_wr_r",
+          "state.r_hand_index": "observation.state.right_index",
+          "state.r_hand_middle": "observation.state.right_middle",
+          "state.r_hand_ring": "observation.state.right_ring",
+          "state.r_hand_pinky": "observation.state.right_pinky",
+          "action.l_sh_p": "action.l_sh_p",
+          "action.l_sh_r": "action.l_sh_r",
+          "action.l_sh_y": "action.l_sh_y",
+          "action.l_el_p": "action.l_el_p",
+          "action.l_wr_y": "action.l_wr_y",
+          "action.l_wr_p": "action.l_wr_p",
+          "action.l_wr_r": "action.l_wr_r",
+          "action.l_hand_index": "action.left_index",
+          "action.l_hand_middle": "action.left_middle",
+          "action.l_hand_ring": "action.left_ring",
+          "action.l_hand_pinky": "action.left_pinky",
+          "action.r_sh_p": "action.r_sh_p",
+          "action.r_sh_r": "action.r_sh_r",
+          "action.r_sh_y": "action.r_sh_y",
+          "action.r_el_p": "action.r_el_p",
+          "action.r_wr_y": "action.r_wr_y",
+          "action.r_wr_p": "action.r_wr_p",
+          "action.r_wr_r": "action.r_wr_r",
+          "action.r_hand_index": "action.right_index",
+          "action.r_hand_middle": "action.right_middle",
+          "action.r_hand_ring": "action.right_ring",
+          "action.r_hand_pinky": "action.right_pinky",
+          "state.r_hand_thumb_p": "observation.state.right_thumb",
+          "state.r_hand_thumb_y": "observation.state.right_thumb_aux"
+        },
+        "statistics_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p",
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "position_unit": "rad",
+        "finger_joint_suffixes": [
+          "hand_index",
+          "hand_middle",
+          "hand_ring",
+          "hand_pinky"
+        ],
+        "wrist_joint_suffixes": [
+          "wr_y",
+          "wr_p",
+          "wr_r"
+        ],
+        "arm_joint_suffixes": [
+          "sh_p",
+          "sh_r",
+          "sh_y",
+          "el_p"
+        ],
+        "validate_urdf_limits": false,
+        "finger_mapping_confirmed": false,
+        "joint_limit_tolerance_rad": 1e-06,
+        "opening_calibration": "manual",
+        "closed_at_upper": {
+          "hand_index": true,
+          "hand_middle": true,
+          "hand_ring": true,
+          "hand_pinky": true
+        },
+        "opening_reference_mode": "episode_tail",
+        "opening_reference_tail_seconds": 0.5,
+        "opening_reference_closed_quantile": 0.9,
+        "opening_event_selection": "last",
+        "phase_segmentation_mode": "time_based",
+        "phase_smoothing_seconds": 0.2,
+        "phase_grasp_hold_seconds": 0.2,
+        "phase_transition_hold_seconds": 0.1,
+        "opening_start_ratio": 0.1,
+        "opening_complete_ratio": 0.9,
+        "opening_hold_seconds": 0.1,
+        "pre_opening_window_seconds": 2.0,
+        "post_opening_window_seconds": 1.0,
+        "post_release_window_seconds": 0.4,
+        "pre_opening_low_wrist_height_threshold_m": -0.22,
+        "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.01,
+        "post_opening_peak_window_seconds": 0.2,
+        "post_opening_wrist_angle_change_window_seconds": 0.25,
+        "palm_tilt_axis": "z",
+        "palm_motion_speed_threshold_m_s": 0.01,
+        "palm_motion_hold_seconds": 0.2,
+        "palm_path_min_travel_m": 0.001,
+        "post_velocity_group": "wrist",
+        "still_speed_threshold": 0.01,
+        "stage_column": "stage",
+        "stage_names": [
+          "approach",
+          "grasp",
+          "lift",
+          "release"
+        ],
+        "closed_positions": {
+          "hand_index": 0.5532833,
+          "hand_middle": 0.6063667,
+          "hand_ring": 0.5992,
+          "hand_pinky": 1.09635
+        },
+        "open_positions": {
+          "hand_index": 0.0321,
+          "hand_middle": 0.0081667,
+          "hand_ring": 0.0055,
+          "hand_pinky": -0.0001
+        }
+      },
+      "metadata": {
+        "name": "rbf_svm",
+        "description": "RBF 커널 C-SVM (SVC)",
+        "requested_parameters": {},
+        "estimator_class": "SVC",
+        "resolved_parameters": {
+          "C": 1.0,
+          "break_ties": false,
+          "cache_size": 200,
+          "class_weight": null,
+          "coef0": 0.0,
+          "decision_function_shape": "ovr",
+          "degree": 3,
+          "gamma": "scale",
+          "kernel": "rbf",
+          "max_iter": -1,
+          "probability": "deprecated",
+          "random_state": 42,
+          "shrinking": true,
+          "tol": 0.001,
+          "verbose": false
+        },
+        "preprocessing": "StandardScaler",
+        "sklearn_version": "1.9.1"
+      },
+      "augmentation": {
+        "enabled": false,
+        "save_timeseries": true,
+        "include_fingers": false,
+        "copies_per_original": 1,
+        "amplitude_rad": 0.005,
+        "knot_spacing_seconds": 0.5,
+        "seed": 42,
+        "method": "smooth"
+      },
+      "dataset": {
+        "name": "data2",
+        "raw_dir": "data/raw/data2",
+        "split_dir": "data/splits_data2",
+        "output_root": "outputs/data2",
+        "expected_counts": {
+          "success": 17,
+          "fail": 26
+        },
+        "test_counts": {
+          "success": 4,
+          "fail": 4
+        },
+        "n_splits": 5,
+        "seed": 42
+      },
+      "metrics": {
+        "accuracy": 0.6285714285714286,
+        "balanced_accuracy": 0.5314685314685315,
+        "macro_f1": 0.4950055493895672,
+        "failure_recall": 0.9090909090909091
+      },
+      "confusion": [
+        [
+          20,
+          2
+        ],
+        [
+          11,
+          2
+        ]
+      ],
+      "success_recall": 0.15384615384615385,
+      "correct": 22,
+      "runtime_seconds": 4.99,
+      "started": "2026-12-06T14:43:28+09:00",
+      "ended": "2026-12-06T14:43:33+09:00",
+      "fold_metrics": [
+        {
+          "fold": 1,
+          "accuracy": 0.5714285714285714,
+          "balanced_accuracy": 0.5416666666666666,
+          "macro_f1": 0.5333333333333333,
+          "failure_recall": 0.75
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.5714285714285714,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36363636363636365,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.5714285714285714,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.36363636363636365,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.7142857142857143,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.4166666666666667,
+          "failure_recall": 1.0
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.7142857142857143,
+          "balanced_accuracy": 0.65,
+          "macro_f1": 0.65,
+          "failure_recall": 0.8
+        }
+      ],
+      "fold_summary": {
+        "accuracy": {
+          "mean": 0.6285714285714286,
+          "sample_sd": 0.07824607964359519,
+          "min": 0.5714285714285714,
+          "max": 0.7142857142857143
+        },
+        "balanced_accuracy": {
+          "mean": 0.5383333333333333,
+          "sample_sd": 0.06497862896539311,
+          "min": 0.5,
+          "max": 0.65
+        },
+        "macro_f1": {
+          "mean": 0.4654545454545455,
+          "sample_sd": 0.12427660283760508,
+          "min": 0.36363636363636365,
+          "max": 0.65
+        },
+        "failure_recall": {
+          "mean": 0.9099999999999999,
+          "sample_sd": 0.12449899597988731,
+          "min": 0.75,
+          "max": 1.0
+        }
+      },
+      "errors": [
+        {
+          "episode": "episode_000013",
+          "label": 0,
+          "prediction": 1,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000031",
+          "label": 1,
+          "prediction": 0,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000049",
+          "label": 1,
+          "prediction": 0,
+          "fold": 1
+        },
+        {
+          "episode": "episode_000003",
+          "label": 1,
+          "prediction": 0,
+          "fold": 2
+        },
+        {
+          "episode": "episode_000006",
+          "label": 1,
+          "prediction": 0,
+          "fold": 2
+        },
+        {
+          "episode": "episode_000048",
+          "label": 1,
+          "prediction": 0,
+          "fold": 2
+        },
+        {
+          "episode": "episode_000007",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000033",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000036",
+          "label": 1,
+          "prediction": 0,
+          "fold": 3
+        },
+        {
+          "episode": "episode_000027",
+          "label": 1,
+          "prediction": 0,
+          "fold": 4
+        },
+        {
+          "episode": "episode_000052",
+          "label": 1,
+          "prediction": 0,
+          "fold": 4
+        },
+        {
+          "episode": "episode_000022",
+          "label": 0,
+          "prediction": 1,
+          "fold": 5
+        },
+        {
+          "episode": "episode_000024",
+          "label": 1,
+          "prediction": 0,
+          "fold": 5
+        }
+      ],
+      "hashes": {
+        "opening_finger_crossings.csv": "4188ee3f95fcdec2f4d99f675746d3acf2422cbdadca002cce23cf8930866fe1",
+        "dataset_config.json": "387677144a78dff071f3db006860daeea6ed3e8004f485ca01570590989d7cae",
+        "oof_predictions.csv": "e5ca961a9f347d34b57e15be5ad98e618edde2be8fa698d90788c2465791f8a4",
+        "robot_joint_info.json": "d3d3f4347760cc629782911588e22ddb7c222b129e71dba6b0b479b63bab44d4",
+        "augmentation_config.json": "b2ad2e646f508f52d27a94e038a1b02ad16e61e852b7a33dc7897794bbb9ac40",
+        "experiment_log.md": "f99f63e32d06fe4502795cb2d06615fdd0b5832a1a5ef698303d6f86f38dcbb9",
+        "cv_metrics.csv": "578cd28a23451316669ab63900335211bfab3861979ec38802b9e0833659856a",
+        "oof_metrics.csv": "8ce78ed6cb51b096f57586819986cc24b2390001cffce6baddab44c4e9885128",
+        "opening_reference_positions.csv": "6ade982940c4a3dee7c0256c0f40d42f735352b1ba642d2d8141bec3e80100ef",
+        "model_config.json": "0c2f0cf4e47d4a5b269e3e44d9e7568cb30eacc04de3f0854d8821a0c318a1c4",
+        "opening_progress_samples.csv": "841f614af29bad1c4e01bc4308e1da517ca5c4aa285955f4339d4a1734e9b65b",
+        "opening_wrist_angle_changes.csv": "b9bbed959d51b6ddb0e6bc05f93a819b0b5dc86286471fe0af9c468a1e41eb34",
+        "opening_events.csv": "9549b59213e3b6c031974a88ccbbeb56cbe789820bcf68f3e8536a52cccea905"
+      }
+    }
+  ],
+  "changes": {
+    "new_failure_detection_ET_to_RBF": [
+      "F-000011",
+      "F-000018",
+      "F-000041",
+      "F-000051"
+    ],
+    "new_missed_failure_ET_to_RBF": [],
+    "new_success_false_alarm_ET_to_RBF": [
+      "S-000003",
+      "S-000006",
+      "S-000024",
+      "S-000027"
+    ],
+    "resolved_success_false_alarm_ET_to_RBF": [],
+    "common_missed_failures": [
+      "F-000013",
+      "F-000022"
+    ],
+    "common_false_alarms": [
+      "S-000007",
+      "S-000031",
+      "S-000033",
+      "S-000036",
+      "S-000048",
+      "S-000049",
+      "S-000052"
+    ]
+  },
+  "dataset_split_hashes": {
+    "data/splits_data2/test.csv": "94bbf9c77051648825069b043be7261449e5253eaf6bd2bdaa8ab2daaa6ab90a",
+    "data/splits_data2/metadata.json": "d79094328889d6273ab4802f62f1da3eb02c3728748c22228da156b25519577a",
+    "data/splits_data2/development.csv": "f71529fd9af7c57089ebb537c455ac206b4badbadd6dc18178a700d38ccc128e",
+    "data/splits_data2/fold_4/valid.csv": "3b5180a491679bbca08b28f7474804b05604abb4cb4dec836da6edbc6b1b0091",
+    "data/splits_data2/fold_4/train.csv": "09af17ed98d39efaaaa3f00fc1c5b18740995578c3826f42fab59e199507342b",
+    "data/splits_data2/fold_3/valid.csv": "37d438f6062ae9848ac4ec3e70984dca6ac3f518dc85605c89e3a519cbfc50cf",
+    "data/splits_data2/fold_3/train.csv": "63946ba43e143863e4d7629f0c272a5703f95c4d4a129429ecae74933cb00808",
+    "data/splits_data2/fold_2/valid.csv": "19aee1f77ddf831e894d747b700d6b670fcd8eab2c1289e83bcf7d67be7f8922",
+    "data/splits_data2/fold_2/train.csv": "b47f39accbfde241a369ef92b7ae24ce5b15d0662d7f0d4358ffd3a946bd836e",
+    "data/splits_data2/fold_5/valid.csv": "db2b9017b068a84f313f2824cf1f11e4e2750e9857577bdc02d72089aa271e8b",
+    "data/splits_data2/fold_5/train.csv": "ea0c9417d316f7e035b6c13c4ff75efe88d963375a33f74b4d7cc8899cb0c03b",
+    "data/splits_data2/fold_1/valid.csv": "ec0cc1109046a726c0b05a2dd455bc2aaa2f84460705c0046aabe984214449bc",
+    "data/splits_data2/fold_1/train.csv": "5f7b12194e17f5b90e8bf36ab17a6745663107f4a1ccbb566e4c0ed2039832ac"
+  },
+  "common_features_identical": true,
+  "feature_config_identical": true,
+  "failed_logs_currently_retained": 0,
+  "test_results_currently_retained": 0
+}

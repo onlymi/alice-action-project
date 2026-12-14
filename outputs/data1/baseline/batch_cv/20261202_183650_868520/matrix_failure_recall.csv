@@ -1,0 +1,8 @@
+feature_group,rbf_svm,decision_tree,extra_trees,nu_svm_rbf,knn_3,logistic_regression_l2
+A_speeds_tracking_phase_motion_10,0.7333 ± 0.3084,0.6833 ± 0.3249,0.7833 ± 0.2173,0.8333 ± 0.1559,0.8333 ± 0.2357,0.7167 ± 0.2981
+B_speeds_tracking_phase_motion_plus_start_palm_tilt_11,0.6833 ± 0.3249,0.6833 ± 0.3249,0.7833 ± 0.2173,0.7167 ± 0.2981,0.8333 ± 0.2357,0.6167 ± 0.3613
+C_speeds_tracking_phase_motion_plus_palm_tilt_change_11,0.7333 ± 0.3084,0.6833 ± 0.3249,0.8333 ± 0.2357,0.8333 ± 0.1559,0.8333 ± 0.2357,0.6500 ± 0.2528
+D_speeds_tracking_phase_motion_plus_palm_vertical_velocity_11,0.7167 ± 0.2981,0.6833 ± 0.3249,0.7833 ± 0.2173,0.8333 ± 0.1559,0.7667 ± 0.3249,0.6667 ± 0.3118
+E_speeds_tracking_phase_motion_plus_post_palm_horizontal_displacement_11,0.8333 ± 0.1559,0.6833 ± 0.3249,0.8333 ± 0.2357,0.8333 ± 0.1559,0.7667 ± 0.3249,0.6667 ± 0.3118
+F_speeds_tracking_phase_motion_plus_finger_midpoint_spread_11,0.7167 ± 0.2981,0.6833 ± 0.3249,0.8333 ± 0.2357,0.7833 ± 0.2173,0.8333 ± 0.2357,0.7833 ± 0.2173
+G_speeds_tracking_phase_motion_plus_palm_motion_onset_delay_12,0.6833 ± 0.3249,0.6833 ± 0.3249,0.7333 ± 0.2528,0.7833 ± 0.2173,0.7167 ± 0.2981,0.6833 ± 0.3249

@@ -1,0 +1,19 @@
+{
+  "enabled": false,
+  "save_timeseries": true,
+  "include_fingers": false,
+  "copies_per_original": 1,
+  "amplitude_rad": 0.005,
+  "knot_spacing_seconds": 0.5,
+  "seed": 42,
+  "method": "smooth",
+  "warp_segments_range": [
+    1,
+    1
+  ],
+  "warp_rows_range": [
+    1,
+    3
+  ],
+  "max_gap_seconds": null
+}

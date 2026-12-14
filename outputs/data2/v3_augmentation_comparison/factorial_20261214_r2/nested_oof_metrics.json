@@ -1,0 +1,10 @@
+{
+  "accuracy": 0.7428571428571429,
+  "balanced_accuracy": 0.7482517482517483,
+  "macro_f1": 0.735071488645921,
+  "fail_precision": 0.8421052631578947,
+  "fail_recall": 0.7272727272727273,
+  "success_precision": 0.625,
+  "success_recall": 0.7692307692307693,
+  "confusion_matrix": "[[16, 6], [3, 10]]"
+}

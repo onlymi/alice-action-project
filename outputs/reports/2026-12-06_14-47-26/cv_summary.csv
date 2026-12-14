@@ -1,0 +1,3 @@
+run,model,features,accuracy,balanced_accuracy,macro_f1,failure_recall,success_recall,failure_detected,missed_failure,false_alarm,success_detected,runtime_seconds,path
+ET11,extra_trees,11,0.6285714285714286,0.5944055944055944,0.5955555555555556,0.7272727272727273,0.46153846153846156,16,6,7,6,5.48,outputs/data2/custom/11_features/extra_trees/cv_20261206_144138_657686
+RBF10,rbf_svm,10,0.6285714285714286,0.5314685314685315,0.4950055493895672,0.9090909090909091,0.15384615384615385,20,2,11,2,4.99,outputs/data2/custom/10_features/rbf_svm/cv_20261206_144328_228436

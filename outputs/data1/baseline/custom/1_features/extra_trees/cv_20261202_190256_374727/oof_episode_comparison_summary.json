@@ -1,0 +1,10 @@
+{
+  "reference_oof": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/custom/5_features/rbf_svm/cv_20261126_025515_716535/oof_predictions.csv",
+  "candidate_oof": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/custom/1_features/extra_trees/cv_20261202_190256_374727/oof_predictions.csv",
+  "episodes": 40,
+  "newly_detected_failure": 2,
+  "newly_missed_failure": 6,
+  "new_success_false_alarm": 12,
+  "resolved_success_false_alarm": 1,
+  "unchanged": 19
+}

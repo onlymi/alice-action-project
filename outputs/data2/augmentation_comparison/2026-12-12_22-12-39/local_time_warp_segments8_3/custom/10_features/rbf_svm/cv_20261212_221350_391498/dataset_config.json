@@ -1,0 +1,16 @@
+{
+  "name": "data2",
+  "raw_dir": "data/raw/data2",
+  "split_dir": "data/splits_data2",
+  "output_root": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/data2/augmentation_comparison/2026-12-12_22-12-39/local_time_warp_segments8_3",
+  "expected_counts": {
+    "success": 17,
+    "fail": 26
+  },
+  "test_counts": {
+    "success": 4,
+    "fail": 4
+  },
+  "n_splits": 5,
+  "seed": 42
+}

@@ -1,0 +1,202 @@
+{
+  "split": "original Development",
+  "seed": 42,
+  "repeats": 10,
+  "resample_fraction": 0.8,
+  "max_missing": 0.25,
+  "scaler": "RobustScaler",
+  "imputer": "median",
+  "evidence": {},
+  "candidates": [
+    {
+      "method": "kmeans",
+      "k": 2,
+      "variant": "k-means++"
+    },
+    {
+      "method": "kmeans",
+      "k": 2,
+      "variant": "random"
+    },
+    {
+      "method": "kmeans",
+      "k": 3,
+      "variant": "k-means++"
+    },
+    {
+      "method": "kmeans",
+      "k": 3,
+      "variant": "random"
+    },
+    {
+      "method": "kmeans",
+      "k": 4,
+      "variant": "k-means++"
+    },
+    {
+      "method": "kmeans",
+      "k": 4,
+      "variant": "random"
+    },
+    {
+      "method": "kmeans",
+      "k": 5,
+      "variant": "k-means++"
+    },
+    {
+      "method": "kmeans",
+      "k": 5,
+      "variant": "random"
+    },
+    {
+      "method": "gmm",
+      "k": 2,
+      "variant": "full"
+    },
+    {
+      "method": "gmm",
+      "k": 2,
+      "variant": "tied"
+    },
+    {
+      "method": "gmm",
+      "k": 2,
+      "variant": "diag"
+    },
+    {
+      "method": "gmm",
+      "k": 2,
+      "variant": "spherical"
+    },
+    {
+      "method": "gmm",
+      "k": 3,
+      "variant": "full"
+    },
+    {
+      "method": "gmm",
+      "k": 3,
+      "variant": "tied"
+    },
+    {
+      "method": "gmm",
+      "k": 3,
+      "variant": "diag"
+    },
+    {
+      "method": "gmm",
+      "k": 3,
+      "variant": "spherical"
+    },
+    {
+      "method": "gmm",
+      "k": 4,
+      "variant": "full"
+    },
+    {
+      "method": "gmm",
+      "k": 4,
+      "variant": "tied"
+    },
+    {
+      "method": "gmm",
+      "k": 4,
+      "variant": "diag"
+    },
+    {
+      "method": "gmm",
+      "k": 4,
+      "variant": "spherical"
+    },
+    {
+      "method": "gmm",
+      "k": 5,
+      "variant": "full"
+    },
+    {
+      "method": "gmm",
+      "k": 5,
+      "variant": "tied"
+    },
+    {
+      "method": "gmm",
+      "k": 5,
+      "variant": "diag"
+    },
+    {
+      "method": "gmm",
+      "k": 5,
+      "variant": "spherical"
+    },
+    {
+      "method": "hierarchical",
+      "k": 2,
+      "variant": "ward"
+    },
+    {
+      "method": "hierarchical",
+      "k": 2,
+      "variant": "complete"
+    },
+    {
+      "method": "hierarchical",
+      "k": 2,
+      "variant": "average"
+    },
+    {
+      "method": "hierarchical",
+      "k": 3,
+      "variant": "ward"
+    },
+    {
+      "method": "hierarchical",
+      "k": 3,
+      "variant": "complete"
+    },
+    {
+      "method": "hierarchical",
+      "k": 3,
+      "variant": "average"
+    },
+    {
+      "method": "hierarchical",
+      "k": 4,
+      "variant": "ward"
+    },
+    {
+      "method": "hierarchical",
+      "k": 4,
+      "variant": "complete"
+    },
+    {
+      "method": "hierarchical",
+      "k": 4,
+      "variant": "average"
+    },
+    {
+      "method": "hierarchical",
+      "k": 5,
+      "variant": "ward"
+    },
+    {
+      "method": "hierarchical",
+      "k": 5,
+      "variant": "complete"
+    },
+    {
+      "method": "hierarchical",
+      "k": 5,
+      "variant": "average"
+    }
+  ],
+  "historical_reference": {
+    "feature_count": 25,
+    "pca_components": 8,
+    "scaler": "RobustScaler",
+    "method": "gmm",
+    "k": 4,
+    "silhouette": 0.1374,
+    "ari": 0.257,
+    "nmi": 0.33
+  }
+}

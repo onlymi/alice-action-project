@@ -1,0 +1,2 @@
+accuracy,balanced_accuracy,macro_f1,failure_recall
+0.8,0.7877237851662404,0.7916666666666667,0.7058823529411765

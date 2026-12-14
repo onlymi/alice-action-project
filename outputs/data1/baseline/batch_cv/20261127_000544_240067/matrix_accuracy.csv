@@ -1,0 +1,5 @@
+feature_group,lda,linear_svm,rbf_svm,decision_tree_depth2_leaf2,decision_tree_depth2_leaf4,decision_tree_depth3_leaf2,decision_tree_depth3_leaf4
+A_baseline_5_no_aug,0.7250 ± 0.1046,0.7000 ± 0.0685,0.8250 ± 0.1425,0.6500 ± 0.1630,0.6750 ± 0.1425,0.6250 ± 0.1531,0.6500 ± 0.1369
+B_baseline_heights_7_no_aug,0.7000 ± 0.1425,0.7000 ± 0.0685,0.7000 ± 0.1677,0.6500 ± 0.1046,0.6750 ± 0.1425,0.6250 ± 0.0884,0.6250 ± 0.1531
+C_baseline_spatial_speeds_7_no_aug,0.7000 ± 0.0685,0.6500 ± 0.1046,0.7500 ± 0.1250,0.6750 ± 0.1425,0.6750 ± 0.1425,0.6250 ± 0.0884,0.6000 ± 0.1046
+D_baseline_thumb_progress_6_no_aug,0.6750 ± 0.0685,0.7750 ± 0.1046,0.8000 ± 0.1118,0.6750 ± 0.1896,0.6750 ± 0.1896,0.7250 ± 0.1369,0.7250 ± 0.1369

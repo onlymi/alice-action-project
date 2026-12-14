@@ -1,0 +1,32 @@
+{
+  "identity": "data/raw/data1/success/episode_000032.csv",
+  "copy": 2,
+  "label": 1,
+  "seed_entropy": [
+    42,
+    1349657978,
+    738346926,
+    37617742,
+    3655519891,
+    1996036608,
+    1389167805,
+    586134590,
+    794905130,
+    2
+  ],
+  "timeseries_sha256": "51f05d61baa56e83db0db9c6442319aeffd9300d84aa274501040dc7d6fe4b49",
+  "insertion_plan": [
+    {
+      "original_edge": 164,
+      "inserted_rows": 3,
+      "max_sample_overshoot": 0.0011618230224610393,
+      "boundary_max_abs_delta": {
+        "velocity": 0.32599169555053864,
+        "acceleration": 15.896572822265684,
+        "jerk": 268.9032320837434
+      }
+    }
+  ],
+  "duration_increase_seconds": 0.09999999999999964,
+  "plan_retries": 0
+}

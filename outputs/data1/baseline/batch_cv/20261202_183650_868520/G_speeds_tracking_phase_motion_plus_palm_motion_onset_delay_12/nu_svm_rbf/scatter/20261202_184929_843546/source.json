@@ -1,0 +1,229 @@
+{
+  "input_csv": "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/outputs/baseline/batch_cv/20261202_183650_868520/G_speeds_tracking_phase_motion_plus_palm_motion_onset_delay_12/nu_svm_rbf/oof_predictions.csv",
+  "feature_config": {
+    "hand": "left",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_p"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_pinky": true,
+      "hand_ring": true,
+      "hand_thumb_y": true,
+      "hand_thumb_p": true
+    },
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2.0,
+    "post_opening_window_seconds": 1.0,
+    "post_release_window_seconds": 0.4,
+    "pre_opening_low_wrist_height_threshold_m": -0.23,
+    "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+    "post_opening_peak_window_seconds": 0.7,
+    "post_opening_wrist_angle_change_window_seconds": 0.25,
+    "palm_tilt_axis": "x",
+    "palm_motion_speed_threshold_m_s": 0.02,
+    "palm_motion_hold_seconds": 0.1,
+    "post_velocity_group": "arm",
+    "still_speed_threshold": 0.01,
+    "stage_column": "stage",
+    "stage_names": [
+      "approach",
+      "grasp",
+      "lift",
+      "release"
+    ],
+    "closed_positions": {
+      "hand_index": 1.5432607,
+      "hand_middle": 1.5707963,
+      "hand_pinky": 1.5707963,
+      "hand_ring": 1.5707963,
+      "hand_thumb_p": 0.9540282
+    },
+    "open_positions": {
+      "hand_index": 9.362675e-08,
+      "hand_middle": 0.0,
+      "hand_pinky": 0.0,
+      "hand_ring": 0.0,
+      "hand_thumb_p": 0.0
+    }
+  },
+  "feature_groups": {
+    "A_speeds_tracking_phase_motion_10": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean"
+    ],
+    "B_speeds_tracking_phase_motion_plus_start_palm_tilt_11": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "opening_start_palm_tilt_rad"
+    ],
+    "C_speeds_tracking_phase_motion_plus_palm_tilt_change_11": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "opening_palm_tilt_change_rad"
+    ],
+    "D_speeds_tracking_phase_motion_plus_palm_vertical_velocity_11": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "opening_palm_vertical_velocity_mean"
+    ],
+    "E_speeds_tracking_phase_motion_plus_post_palm_horizontal_displacement_11": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "post_opening_palm_horizontal_displacement_m"
+    ],
+    "F_speeds_tracking_phase_motion_plus_finger_midpoint_spread_11": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "opening_finger_midpoint_spread_s"
+    ],
+    "G_speeds_tracking_phase_motion_plus_palm_motion_onset_delay_12": [
+      "pre_opening_arm_speed",
+      "pre_opening_mean_finger_speed",
+      "tracking_error_mae",
+      "post_opening_wrist_speed",
+      "post_opening_arm_speed",
+      "approach_tracking_error_std",
+      "grasp_lift_thumb_finger_gap_mean",
+      "lift_hand_closure_slope",
+      "post_release_palm_angular_speed_max",
+      "transport_palm_y_velocity_mean",
+      "palm_motion_onset_detected",
+      "palm_motion_onset_relative_to_opening_complete_s"
+    ]
+  },
+  "model_metadata": {
+    "name": "nu_svm",
+    "description": "ν-SVM (NuSVC, 기본 RBF 커널)",
+    "requested_parameters": {
+      "kernel": "rbf"
+    },
+    "estimator_class": "NuSVC",
+    "resolved_parameters": {
+      "break_ties": false,
+      "cache_size": 200,
+      "class_weight": null,
+      "coef0": 0.0,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": "scale",
+      "kernel": "rbf",
+      "max_iter": -1,
+      "nu": 0.5,
+      "probability": "deprecated",
+      "random_state": 42,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "preprocessing": "StandardScaler",
+    "sklearn_version": "1.9.1"
+  },
+  "available_features": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean",
+    "palm_motion_onset_detected",
+    "palm_motion_onset_relative_to_opening_complete_s"
+  ],
+  "selected_features": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean",
+    "palm_motion_onset_detected",
+    "palm_motion_onset_relative_to_opening_complete_s"
+  ],
+  "pair_count": 66,
+  "page_count_per_pdf": 11,
+  "pairs_per_page": 6,
+  "point_count": 40,
+  "oof_error_count": 7
+}

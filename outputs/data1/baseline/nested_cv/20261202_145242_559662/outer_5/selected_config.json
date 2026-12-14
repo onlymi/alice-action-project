@@ -1,0 +1,50 @@
+{
+  "group": "F_phase_tracking_grip_closure_palm_motion_5",
+  "model_variant": "extra_trees",
+  "inner_score": 0.8520833333333333,
+  "feature_names": [
+    "approach_tracking_error_std",
+    "grasp_lift_thumb_finger_gap_mean",
+    "lift_hand_closure_slope",
+    "post_release_palm_angular_speed_max",
+    "transport_palm_y_velocity_mean"
+  ],
+  "model": {
+    "name": "extra_trees",
+    "description": "Extra Trees",
+    "requested_parameters": {},
+    "estimator_class": "ExtraTreesClassifier",
+    "resolved_parameters": {
+      "bootstrap": false,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": null,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 100,
+      "n_jobs": null,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "preprocessing": "StandardScaler",
+    "sklearn_version": "1.9.1"
+  },
+  "augmentation": {
+    "enabled": false,
+    "save_timeseries": false,
+    "include_fingers": true,
+    "copies_per_original": 3,
+    "amplitude_rad": 0.05,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42
+  }
+}

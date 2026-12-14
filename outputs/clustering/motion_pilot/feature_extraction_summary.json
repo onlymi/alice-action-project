@@ -1,0 +1,116 @@
+{
+  "data1": {
+    "episode_count": 3,
+    "median_sampling_hz": 30.000000000000107,
+    "feature_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "phase_status_counts": {
+      "unverified": 18
+    },
+    "exploratory_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "exploratory_missing_fraction": {
+      "approach_duration": 1.0,
+      "approach_palm_speed_mean": 1.0,
+      "lift_duration": 1.0,
+      "lift_vertical_velocity_mean": 1.0,
+      "lift_vertical_acceleration_std": 1.0,
+      "transport_duration": 1.0,
+      "transport_horizontal_speed_mean": 1.0,
+      "transport_straightness": 1.0,
+      "placement_vertical_velocity_mean": 1.0,
+      "retreat_duration": 1.0,
+      "retreat_path_length": 1.0
+    },
+    "working_hands": {
+      "left": 3
+    },
+    "exploratory_detected": {
+      "approach": 0,
+      "grasp": 0,
+      "lift": 0,
+      "transport": 0,
+      "place_release": 0,
+      "retreat": 0
+    }
+  },
+  "data2": {
+    "episode_count": 3,
+    "median_sampling_hz": 9.309999999999997,
+    "feature_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "phase_status_counts": {
+      "unverified": 18
+    },
+    "exploratory_nonmissing": {
+      "approach_duration": 0,
+      "approach_palm_speed_mean": 0,
+      "lift_duration": 0,
+      "lift_vertical_velocity_mean": 0,
+      "lift_vertical_acceleration_std": 0,
+      "transport_duration": 0,
+      "transport_horizontal_speed_mean": 0,
+      "transport_straightness": 0,
+      "placement_vertical_velocity_mean": 0,
+      "retreat_duration": 0,
+      "retreat_path_length": 0
+    },
+    "exploratory_missing_fraction": {
+      "approach_duration": 1.0,
+      "approach_palm_speed_mean": 1.0,
+      "lift_duration": 1.0,
+      "lift_vertical_velocity_mean": 1.0,
+      "lift_vertical_acceleration_std": 1.0,
+      "transport_duration": 1.0,
+      "transport_horizontal_speed_mean": 1.0,
+      "transport_straightness": 1.0,
+      "placement_vertical_velocity_mean": 1.0,
+      "retreat_duration": 1.0,
+      "retreat_path_length": 1.0
+    },
+    "working_hands": {
+      "right": 3
+    },
+    "exploratory_detected": {
+      "approach": 0,
+      "grasp": 0,
+      "lift": 0,
+      "transport": 0,
+      "place_release": 0,
+      "retreat": 0
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "artifact_kind": "deployment",
+  "domain": "sim",
+  "dataset": "data2",
+  "training_count": 43,
+  "class_counts": {
+    "fail": 26,
+    "success": 17
+  },
+  "development_count": 35,
+  "existing_test_count": 8,
+  "includes_existing_test_set": true,
+  "augmentation_enabled": false,
+  "model": {
+    "name": "logistic_regression",
+    "description": "Logistic Regression",
+    "requested_parameters": {
+      "C": 0.01,
+      "penalty": "l2",
+      "solver": "lbfgs",
+      "class_weight": "balanced",
+      "max_iter": 2000
+    },
+    "estimator_class": "LogisticRegression",
+    "resolved_parameters": {
+      "C": 0.01,
+      "class_weight": "balanced",
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 2000,
+      "n_jobs": null,
+      "penalty": "l2",
+      "random_state": null,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "preprocessing": "StandardScaler",
+    "sklearn_version": "1.9.1"
+  },
+  "feature_names": [
+    "release_object_tilt_deg",
+    "axial_roll_transfer"
+  ],
+  "risk_features": [
+    "approach_speed_maxabs",
+    "cube_speed_tail_max",
+    "cube_upright_angle_release"
+  ],
+  "risk_rule": "at_least_two_features_override_to_fail",
+  "created_at_utc": "2026-12-14T00:43:20.916637+00:00",
+  "development_oof_note": "Prior Development 35 five-fold OOF for the selected boundary-comparison candidate; not an independent evaluation of this deployment model.",
+  "b2_boundary_limits": {
+    "approach_speed_maxabs": {
+      "success_min": 0.06116776531584788,
+      "success_max": 0.15292553978641044,
+      "upper_fail_count": 4,
+      "lower_fail_count": 0,
+      "upper": 0.27279639354805096,
+      "lower": null
+    },
+    "cube_speed_tail_max": {
+      "success_min": 0.01941424241281017,
+      "success_max": 0.04448878261973508,
+      "upper_fail_count": 7,
+      "lower_fail_count": 2,
+      "upper": 0.044738896597251186,
+      "lower": 0.01937721214551831
+    },
+    "cube_upright_angle_release": {
+      "success_min": 1.2453162596756135,
+      "success_max": 1.394691293542826,
+      "upper_fail_count": 0,
+      "lower_fail_count": 6,
+      "upper": null,
+      "lower": 1.2430962395714384
+    }
+  },
+  "development_5fold_boundary_oof_balanced_accuracy": 0.8548951048951049
+}

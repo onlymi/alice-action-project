@@ -1,0 +1,54 @@
+{
+  "group": "D_pre_post_speeds_tracking_error_finger_progress_rates_post_yaw_11",
+  "model_variant": "nu_svm_rbf",
+  "inner_score": 0.9125,
+  "feature_names": [
+    "state__pre_opening_arm_speed",
+    "state__pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "state__post_opening_wrist_speed",
+    "state__post_opening_arm_speed",
+    "state__opening_mean_finger_progress_rate__hand_index",
+    "state__opening_mean_finger_progress_rate__hand_middle",
+    "state__opening_mean_finger_progress_rate__hand_pinky",
+    "state__opening_mean_finger_progress_rate__hand_ring",
+    "state__opening_mean_finger_progress_rate__hand_thumb_p",
+    "state__post_opening_wrist_angle_change__wr_y"
+  ],
+  "model": {
+    "name": "nu_svm",
+    "description": "ν-SVM (NuSVC, 기본 RBF 커널)",
+    "requested_parameters": {
+      "kernel": "rbf"
+    },
+    "estimator_class": "NuSVC",
+    "resolved_parameters": {
+      "break_ties": false,
+      "cache_size": 200,
+      "class_weight": null,
+      "coef0": 0.0,
+      "decision_function_shape": "ovr",
+      "degree": 3,
+      "gamma": "scale",
+      "kernel": "rbf",
+      "max_iter": -1,
+      "nu": 0.5,
+      "probability": "deprecated",
+      "random_state": 42,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "preprocessing": "StandardScaler",
+    "sklearn_version": "1.9.1"
+  },
+  "augmentation": {
+    "enabled": false,
+    "save_timeseries": false,
+    "include_fingers": true,
+    "copies_per_original": 3,
+    "amplitude_rad": 0.05,
+    "knot_spacing_seconds": 0.5,
+    "seed": 42
+  }
+}

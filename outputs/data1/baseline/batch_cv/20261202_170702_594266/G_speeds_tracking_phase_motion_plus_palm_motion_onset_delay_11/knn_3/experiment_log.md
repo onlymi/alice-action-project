@@ -1,0 +1,166 @@
+모델: knn
+모델 메타데이터:
+{
+  "name": "knn",
+  "description": "KNN 최근접 이웃 분류",
+  "requested_parameters": {
+    "n_neighbors": 3
+  },
+  "estimator_class": "KNeighborsClassifier",
+  "resolved_parameters": {
+    "algorithm": "auto",
+    "leaf_size": 30,
+    "metric": "minkowski",
+    "metric_params": null,
+    "n_jobs": null,
+    "n_neighbors": 3,
+    "p": 2,
+    "weights": "uniform"
+  },
+  "preprocessing": "StandardScaler",
+  "sklearn_version": "1.9.1"
+}
+특징 버전: motion_v3
+특징 모드: custom
+입력 종류: state
+특징 수: 11
+
+증강 설정:
+{
+  "enabled": false,
+  "save_timeseries": false,
+  "include_fingers": true,
+  "copies_per_original": 3,
+  "amplitude_rad": 0.05,
+  "knot_spacing_seconds": 0.5,
+  "seed": 42
+}
+증강: 비활성 (원본만 학습)
+사용하는 손: left
+
+사용한 특징:
+- pre_opening_arm_speed
+- pre_opening_mean_finger_speed
+- tracking_error_mae
+- post_opening_wrist_speed
+- post_opening_arm_speed
+- approach_tracking_error_std
+- grasp_lift_thumb_finger_gap_mean
+- lift_hand_closure_slope
+- post_release_palm_angular_speed_max
+- transport_palm_y_velocity_mean
+- palm_motion_onset_relative_to_opening_complete_s
+
+설정:
+{
+  "hand": "left",
+  "source": "state",
+  "timestamp_column": "timestamp",
+  "timestamp_scale_to_seconds": 1.0,
+  "position_unit": "rad",
+  "finger_joint_suffixes": [
+    "hand_index",
+    "hand_middle",
+    "hand_pinky",
+    "hand_ring",
+    "hand_thumb_p"
+  ],
+  "wrist_joint_suffixes": [
+    "wr_y",
+    "wr_p",
+    "wr_r"
+  ],
+  "arm_joint_suffixes": [
+    "sh_p",
+    "sh_r",
+    "sh_y",
+    "el_p"
+  ],
+  "validate_urdf_limits": false,
+  "finger_mapping_confirmed": false,
+  "joint_limit_tolerance_rad": 1e-06,
+  "opening_calibration": "manual",
+  "closed_at_upper": {
+    "hand_index": true,
+    "hand_middle": true,
+    "hand_pinky": true,
+    "hand_ring": true,
+    "hand_thumb_y": true,
+    "hand_thumb_p": true
+  },
+  "opening_start_ratio": 0.1,
+  "opening_complete_ratio": 0.9,
+  "opening_hold_seconds": 0.1,
+  "pre_opening_window_seconds": 2.0,
+  "post_opening_window_seconds": 1.0,
+  "post_release_window_seconds": 0.4,
+  "pre_opening_low_wrist_height_threshold_m": -0.23,
+  "pre_opening_low_wrist_min_horizontal_speed_m_s": 0.03,
+  "post_opening_peak_window_seconds": 0.7,
+  "post_opening_wrist_angle_change_window_seconds": 0.25,
+  "palm_tilt_axis": "x",
+  "palm_motion_speed_threshold_m_s": 0.02,
+  "palm_motion_hold_seconds": 0.1,
+  "post_velocity_group": "arm",
+  "still_speed_threshold": 0.01,
+  "stage_column": "stage",
+  "stage_names": [
+    "approach",
+    "grasp",
+    "lift",
+    "release"
+  ],
+  "closed_positions": {
+    "hand_index": 1.5432607,
+    "hand_middle": 1.5707963,
+    "hand_pinky": 1.5707963,
+    "hand_ring": 1.5707963,
+    "hand_thumb_p": 0.9540282
+  },
+  "open_positions": {
+    "hand_index": 9.362675e-08,
+    "hand_middle": 0.0,
+    "hand_pinky": 0.0,
+    "hand_ring": 0.0,
+    "hand_thumb_p": 0.0
+  }
+}
+Traceback (most recent call last):
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/features/extractor.py", line 259, in _extract_single_source
+    features.update(palm_features(
+                    ~~~~~~~~~~~~~^
+        path, velocity_config, opening_config, opening_episode,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        start_time, complete_time, palm_names,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/features/palm.py", line 104, in palm_features
+    result['palm_motion_onset_relative_to_opening_complete_s'] = motion_onset(times, palm, start, complete, config)
+                                                                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/features/palm.py", line 58, in motion_onset
+    raise ValueError('관찰 구간에서 정지 후 유지 조건을 만족하는 손바닥 이동 시작을 찾지 못했습니다.')
+ValueError: 관찰 구간에서 정지 후 유지 조건을 만족하는 손바닥 이동 시작을 찾지 못했습니다.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/comparison/runner.py", line 184, in run_batch_cv
+    baseline.run_cv(folder)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/training/runner.py", line 646, in run_cv
+    X_train, y_train = load_dataset(train)
+                       ~~~~~~~~~~~~^^^^^^^
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/training/runner.py", line 351, in load_dataset
+    features = extract_episode_features(
+        path,
+        FEATURE_CONFIG,
+        feature_names=ACTIVE_FEATURE_NAMES,
+    )
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/features/extractor.py", line 46, in extract_episode_features
+    values = _extract_single_source(
+        path, config, base_names, opening_source=opening_source, velocity_source=velocity_source,
+    )
+  File "/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/src/features/extractor.py", line 283, in _extract_single_source
+    raise ValueError(f"{path.name}: {exc}") from exc
+ValueError: episode_000021.csv: 관찰 구간에서 정지 후 유지 조건을 만족하는 손바닥 이동 시작을 찾지 못했습니다.

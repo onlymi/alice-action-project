@@ -1,0 +1,5 @@
+feature_group,lda,linear_svm,rbf_svm,decision_tree_depth2_leaf2,decision_tree_depth2_leaf4,decision_tree_depth3_leaf2,decision_tree_depth3_leaf4
+A_baseline_5,0.7041 ± 0.1146,0.6799 ± 0.0834,0.8086 ± 0.1663,0.6236 ± 0.1650,0.6236 ± 0.1650,0.6172 ± 0.1532,0.6045 ± 0.1612
+B_baseline_opening_speeds_peaks_9,0.6574 ± 0.1436,0.4856 ± 0.2715,0.7239 ± 0.2005,0.5038 ± 0.0660,0.5368 ± 0.1424,0.5470 ± 0.0768,0.5359 ± 0.0672
+C_baseline_opening_speeds_peaks_duration_10,0.7041 ± 0.1146,0.6697 ± 0.2456,0.7493 ± 0.2300,0.4927 ± 0.0422,0.5063 ± 0.1366,0.5893 ± 0.0975,0.5156 ± 0.1005
+D_baseline_opening_speeds_peaks_wrist_angles_16,0.5951 ± 0.1565,0.4643 ± 0.3009,0.6473 ± 0.2800,0.5232 ± 0.0666,0.4835 ± 0.0912,0.5311 ± 0.1736,0.5276 ± 0.1452

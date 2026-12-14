@@ -1,0 +1,12 @@
+,approach_duration,approach_palm_speed_mean,lift_duration,lift_vertical_velocity_mean,lift_vertical_acceleration_std,transport_duration,transport_horizontal_speed_mean,transport_straightness,placement_vertical_velocity_mean,retreat_duration,retreat_path_length
+approach_duration,40,40,40,40,40,40,40,40,40,40,40
+approach_palm_speed_mean,40,40,40,40,40,40,40,40,40,40,40
+lift_duration,40,40,40,40,40,40,40,40,40,40,40
+lift_vertical_velocity_mean,40,40,40,40,40,40,40,40,40,40,40
+lift_vertical_acceleration_std,40,40,40,40,40,40,40,40,40,40,40
+transport_duration,40,40,40,40,40,40,40,40,40,40,40
+transport_horizontal_speed_mean,40,40,40,40,40,40,40,40,40,40,40
+transport_straightness,40,40,40,40,40,40,40,40,40,40,40
+placement_vertical_velocity_mean,40,40,40,40,40,40,40,40,40,40,40
+retreat_duration,40,40,40,40,40,40,40,40,40,40,40
+retreat_path_length,40,40,40,40,40,40,40,40,40,40,40

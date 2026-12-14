@@ -1,0 +1,36 @@
+episode,status,error,closed,opened,opening
+episode_000011,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000013,success,,-0.00449,0.0001,completed
+episode_000014,success,,-0.0036800000000000027,0.0001,completed
+episode_000017,success,,-0.012,0.0001,completed
+episode_000018,success,,-0.0032100000000000006,0.0001,completed
+episode_000019,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000022,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000023,success,,-0.0004,0.0001,completed
+episode_000029,success,,-0.0025,0.0001,completed
+episode_000034,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000035,success,,-0.00657,0.0001,completed
+episode_000037,success,,-0.0062,0.0001,completed
+episode_000040,success,,-0.0618,0.0001,completed
+episode_000041,success,,-0.0069,0.0001,completed
+episode_000042,success,,-0.0072,0.0001,completed
+episode_000045,success,,-0.0024,0.0001,completed
+episode_000046,success,,-0.0023600000000000006,0.0001,completed
+episode_000047,failed,episode_000047.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,-0.07405000000000003,0.0001,start_not_found
+episode_000050,success,,0.0,0.0001,completed
+episode_000051,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000053,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000055,failed,episode_000055.csv: 손 닫힘 기울기는 들기 단계 샘플이 3개 이상 필요합니다.,0.0,0.0001,completed
+episode_000003,success,,0.0,0.0001,completed
+episode_000004,success,,-0.005640000000000001,0.0001,completed
+episode_000006,success,,-0.00683,0.0001,completed
+episode_000007,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000009,success,,-0.0045,0.0001,completed
+episode_000024,failed,hand_thumb_p: 종료 자세와 닫힘 기준을 구별할 관측 범위가 부족합니다.,,,
+episode_000027,success,,-0.0052,0.0001,completed
+episode_000031,success,,-0.009430000000000001,0.0001,completed
+episode_000033,success,,-0.007220000000000002,0.0001,completed
+episode_000036,success,,-0.0035,0.0001,completed
+episode_000048,success,,-0.000180000000000004,0.0001,completed
+episode_000049,success,,-0.0038800000000000067,0.0001,completed
+episode_000052,failed,episode_000052.csv: 개방을 확정할 수 없습니다. 검출 상태: start_not_found,-0.10603000000000003,0.0001,start_not_found

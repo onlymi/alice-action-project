@@ -1,0 +1,16 @@
+{
+  "name": "combined",
+  "raw_dir": "data/raw",
+  "split_dir": "outputs/combined_splits",
+  "output_root": "outputs/combined",
+  "expected_counts": {
+    "success": 44,
+    "fail": 47
+  },
+  "test_counts": {
+    "success": 8,
+    "fail": 8
+  },
+  "n_splits": 5,
+  "seed": 42
+}

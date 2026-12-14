@@ -1,0 +1,160 @@
+{
+  "feature_names": [
+    "pre_opening_arm_speed",
+    "pre_opening_mean_finger_speed",
+    "tracking_error_mae",
+    "post_opening_wrist_speed",
+    "post_opening_arm_speed",
+    "opening_complete_finger_progress__hand_index",
+    "opening_complete_finger_progress__hand_middle",
+    "opening_complete_finger_progress__hand_pinky",
+    "opening_complete_finger_progress__hand_ring",
+    "opening_complete_finger_progress__hand_thumb_p",
+    "opening_mean_finger_progress_rate__hand_index",
+    "opening_mean_finger_progress_rate__hand_middle",
+    "opening_mean_finger_progress_rate__hand_pinky",
+    "opening_mean_finger_progress_rate__hand_ring",
+    "opening_mean_finger_progress_rate__hand_thumb_p",
+    "pre_opening_mean_finger_speed__hand_index",
+    "pre_opening_mean_finger_speed__hand_middle",
+    "pre_opening_mean_finger_speed__hand_pinky",
+    "pre_opening_mean_finger_speed__hand_ring",
+    "pre_opening_mean_finger_speed__hand_thumb_p"
+  ],
+  "feature_config": {
+    "hand": "left",
+    "source": "state",
+    "timestamp_column": "timestamp",
+    "timestamp_scale_to_seconds": 1.0,
+    "position_unit": "rad",
+    "finger_joint_suffixes": [
+      "hand_index",
+      "hand_middle",
+      "hand_pinky",
+      "hand_ring",
+      "hand_thumb_p"
+    ],
+    "wrist_joint_suffixes": [
+      "wr_y",
+      "wr_p",
+      "wr_r"
+    ],
+    "arm_joint_suffixes": [
+      "sh_p",
+      "sh_r",
+      "sh_y",
+      "el_p"
+    ],
+    "validate_urdf_limits": false,
+    "finger_mapping_confirmed": false,
+    "joint_limit_tolerance_rad": 1e-06,
+    "opening_calibration": "manual",
+    "closed_at_upper": {
+      "hand_index": true,
+      "hand_middle": true,
+      "hand_pinky": true,
+      "hand_ring": true,
+      "hand_thumb_y": true,
+      "hand_thumb_p": true
+    },
+    "opening_start_ratio": 0.1,
+    "opening_complete_ratio": 0.9,
+    "opening_hold_seconds": 0.1,
+    "pre_opening_window_seconds": 2.0,
+    "post_opening_window_seconds": 1.0,
+    "post_opening_peak_window_seconds": 0.7,
+    "post_velocity_group": "arm",
+    "still_speed_threshold": null,
+    "stage_column": null,
+    "stage_names": [],
+    "closed_positions": {
+      "hand_index": 1.5432607,
+      "hand_middle": 1.5707963,
+      "hand_pinky": 1.5707963,
+      "hand_ring": 1.5707963,
+      "hand_thumb_p": 0.9540282
+    },
+    "open_positions": {
+      "hand_index": 9.362675e-08,
+      "hand_middle": 0.0,
+      "hand_pinky": 0.0,
+      "hand_ring": 0.0,
+      "hand_thumb_p": 0.0
+    }
+  },
+  "model_parameters": {
+    "max_iter": 300,
+    "n_clusters": 2,
+    "n_init": 10,
+    "random_state": 42,
+    "tol": 0.0001
+  },
+  "classes": [
+    0,
+    1
+  ],
+  "cluster_class_counts_train": [
+    [
+      11,
+      16
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "cluster_mapped_labels": [
+    1,
+    0
+  ],
+  "scaler_mean": [
+    0.11398495348867191,
+    0.12254765364062498,
+    0.02016375437235362,
+    0.24522371161541665,
+    0.15142442823125002,
+    0.971962443590884,
+    0.9633962735572397,
+    0.989293617650328,
+    0.9687131035167482,
+    0.9881924691075694,
+    6.169341489509531,
+    6.424496213530848,
+    6.8804003430896765,
+    6.607234205292041,
+    3.17335564499193,
+    0.09088361703125004,
+    0.05996666156249994,
+    0.05264208593750004,
+    0.060815421874999956,
+    0.348430481796875
+  ],
+  "scaler_scale": [
+    0.03079764072693861,
+    0.0921764489486863,
+    0.009449090648631638,
+    0.06787873784970558,
+    0.023864896639373304,
+    0.03177409383300535,
+    0.030520952399094706,
+    0.020925267063832173,
+    0.028789382634273948,
+    0.026344581631130508,
+    4.066162224230295,
+    4.412500385726937,
+    4.9154132010320915,
+    4.6006507749520855,
+    2.562918613628349,
+    0.10751692986535738,
+    0.0812234184626551,
+    0.07185012600758266,
+    0.05934751235145615,
+    0.1739808035245866
+  ],
+  "projection": "train_pca",
+  "pca_explained_variance_ratio": [
+    0.36359521619017793,
+    0.20527092292402235
+  ],
+  "note": "PCA fitted on Train only. Colors are full-space clusters; no 2D decision regions are drawn."
+}

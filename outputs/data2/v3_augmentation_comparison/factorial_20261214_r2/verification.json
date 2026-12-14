@@ -1,0 +1,9 @@
+{
+  "outer_and_inner_split_checks": 25,
+  "train_valid_overlap": 0,
+  "audit_originals": 35,
+  "augmentation_copies": 315,
+  "g2_a0_prior_predictions_matching": 35,
+  "general_combinations": 36,
+  "nested_candidate_rows": 180
+}

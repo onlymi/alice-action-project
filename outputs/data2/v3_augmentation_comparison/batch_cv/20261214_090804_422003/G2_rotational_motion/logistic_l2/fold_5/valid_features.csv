@@ -1,0 +1,8 @@
+path,label,release_object_tilt_deg,axial_roll_transfer
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/fail/episode_000019.csv,0,36.97376911126964,0.41886716497326
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/fail/episode_000022.csv,0,36.204858130817506,0.4455689999010308
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/fail/episode_000023.csv,0,33.73784550415399,0.48660459838593817
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/fail/episode_000046.csv,0,34.99749904492403,0.412115404339023
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/fail/episode_000051.csv,0,25.163057855089217,0.3383563133398904
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/success/episode_000009.csv,1,32.528762616612774,0.32877327568494485
+/Users/smint/Documents/한양대학교(ERICA)/3학년 2학기/기계학습/project/alice_action_project/data/raw/data2/success/episode_000024.csv,1,28.566523282635554,0.440770548295122

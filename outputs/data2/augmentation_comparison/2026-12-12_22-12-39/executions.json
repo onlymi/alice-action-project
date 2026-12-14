@@ -1,0 +1,82 @@
+[
+  {
+    "condition": "none_0",
+    "exit_code": 0,
+    "elapsed_seconds": 7.95,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221241_542584"
+    ]
+  },
+  {
+    "condition": "smooth_1",
+    "exit_code": 0,
+    "elapsed_seconds": 13.52,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221241_542586"
+    ]
+  },
+  {
+    "condition": "smooth_3",
+    "exit_code": 0,
+    "elapsed_seconds": 24.39,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221241_542796"
+    ]
+  },
+  {
+    "condition": "smooth_5",
+    "exit_code": 0,
+    "elapsed_seconds": 32.94,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221248_981925"
+    ]
+  },
+  {
+    "condition": "local_time_warp_1",
+    "exit_code": 1,
+    "elapsed_seconds": 3.1,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221254_452817"
+    ]
+  },
+  {
+    "condition": "local_time_warp_3",
+    "exit_code": 1,
+    "elapsed_seconds": 3.11,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221257_648621"
+    ]
+  },
+  {
+    "condition": "local_time_warp_5",
+    "exit_code": 1,
+    "elapsed_seconds": 3.0,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221300_656626"
+    ]
+  },
+  {
+    "condition": "local_time_warp_segments8_1",
+    "exit_code": 0,
+    "elapsed_seconds": 15.32,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221350_391269"
+    ]
+  },
+  {
+    "condition": "local_time_warp_segments8_3",
+    "exit_code": 0,
+    "elapsed_seconds": 26.27,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221350_391498"
+    ]
+  },
+  {
+    "condition": "local_time_warp_segments8_5",
+    "exit_code": 0,
+    "elapsed_seconds": 37.03,
+    "result_folders": [
+      "custom/10_features/rbf_svm/cv_20261212_221350_391381"
+    ]
+  }
+]

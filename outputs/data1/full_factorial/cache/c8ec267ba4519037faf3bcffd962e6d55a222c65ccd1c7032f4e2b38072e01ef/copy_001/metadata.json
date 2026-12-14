@@ -1,0 +1,18 @@
+{
+  "identity": "data/raw/data1/fail/episode_000025.csv",
+  "copy": 1,
+  "label": 0,
+  "seed_entropy": [
+    42,
+    3437787168,
+    3518742509,
+    3712884273,
+    1612288803,
+    2972010094,
+    3030214222,
+    1371345880,
+    912217960,
+    1
+  ],
+  "timeseries_sha256": "ba03ed6b64463cac4a185ba77220b2b9ce3e630a7915640a0b33a64d95adfb20"
+}

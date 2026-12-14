@@ -1,0 +1,8 @@
+{
+  "condition": "local_time_warp_segments8_1",
+  "exit_code": 0,
+  "elapsed_seconds": 15.32,
+  "result_folders": [
+    "custom/10_features/rbf_svm/cv_20261212_221350_391269"
+  ]
+}

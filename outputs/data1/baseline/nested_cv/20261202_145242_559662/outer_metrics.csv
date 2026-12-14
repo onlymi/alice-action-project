@@ -1,0 +1,6 @@
+fold,group,model_variant,inner_score,accuracy,balanced_accuracy,macro_f1,failure_recall,correct,n_valid
+1,D_pre_post_speeds_tracking_error_finger_progress_rates_post_yaw_11,nu_svm_rbf,0.9125,0.625,0.5666666666666667,0.5636363636363637,0.3333333333333333,5,8
+2,E_pre_post_speeds_tracking_error_phase_motion_10,nu_svm_rbf,0.85625,1.0,1.0,1.0,1.0,8,8
+3,E_pre_post_speeds_tracking_error_phase_motion_10,nu_svm_rbf,0.825,0.875,0.9,0.873015873015873,1.0,7,8
+4,F_phase_tracking_grip_closure_palm_motion_5,logistic_regression_l2,0.8854166666666666,0.75,0.75,0.75,0.75,6,8
+5,F_phase_tracking_grip_closure_palm_motion_5,extra_trees,0.8520833333333333,0.625,0.625,0.5636363636363637,0.25,5,8
